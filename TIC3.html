@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="vert">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — TIC3</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Technologies de l'Information et de la Communication";
+const slides = [
+  {
+    title: "Sommaire — Technologies de l'Information et de la Communication",
+    content: `
+      <h2>TIC — 3e année, Groupe 2, Section Scientifique</h2>
+      <p><strong>Niveau :</strong> 3e année des Humanités (5e secondaire RDC)</p>
+      <div class="bloc theorie">
+        <div class="bloc-label">Statut documentaire</div>
+        <p>Ce cours est <strong>officiellement confirmé</strong> : il s'appuie sur le programme SPTIC, qui définit la matrice MTIC pour la 3e année (modules <strong>MTIC 5.1 à 5.8</strong>). Les contenus couverts sont : généralités sur les bases de données, requêtes, formulaires, états, intelligence artificielle, apprentissage automatique, algorithme MinMax et algorithmes appliqués en mathématiques / SVT / SPTIC.</p>
+      </div>
+      <h3>Leçons</h3>
+      <ol>
+        <li>Généralités sur les bases de données</li>
+        <li>Les requêtes</li>
+        <li>Les formulaires et les états</li>
+        <li>L'intelligence artificielle : notions de base</li>
+        <li>L'apprentissage automatique : notions de base</li>
+        <li>L'algorithme MinMax</li>
+        <li>Algorithmes appliqués en mathématiques, SVT et SPTIC</li>
+        <li>Atelier intégrateur et évaluation</li>
+      </ol>
+      <p><strong>Apprentissages visés :</strong> concevoir une base de données simple ; écrire des requêtes ; créer des formulaires et des états ; comprendre les notions de base de l'IA et de l'apprentissage automatique ; appliquer un algorithme simple (MinMax et algorithmes disciplinaires).</p>
+    `
+  },
+  {
+    title: "Leçon 1 — Généralités sur les bases de données",
+    content: `
+      <div class="bloc cas">
+        <div class="bloc-label">Situation de départ</div>
+        <p>Une école de Kinshasa veut gérer les résultats de ses élèves, les présences et les coordonnées des parents. Un cahier ne suffit plus : il faut organiser, stocker et interroger ces informations rapidement. C'est le rôle d'une base de données.</p>
+      </div>
+      <h3>Qu'est-ce qu'une base de données ?</h3>
+      <p>Une <strong>base de données</strong> (BD) est un ensemble organisé d'informations (données) stockées de manière structurée, permettant un accès rapide, la modification et l'interrogation. Elle est gérée par un <strong>SGBD</strong> (Système de Gestion de Base de Données).</p>
+      <h3>Vocabulaire essentiel</h3>
+      <ul>
+        <li><strong>Table</strong> : ensemble d'informations de même nature (ex. table « Élèves »).</li>
+        <li><strong>Enregistrement (ligne)</strong> : une entrée de la table (ex. un élève).</li>
+        <li><strong>Champ (colonne)</strong> : une caractéristique (ex. Nom, Prénom, Classe).</li>
+        <li><strong>Clé primaire</strong> : champ qui identifie de manière unique chaque enregistrement (ex. Numéro d'élève).</li>
+        <li><strong>Clé étrangère</strong> : champ qui fait référence à la clé primaire d'une autre table (permet les relations).</li>
+      </ul>
+      <h3>Types de données courants</h3>
+      <ul>
+        <li>Texte (chaînes de caractères).</li>
+        <li>Nombre (entier, décimal).</li>
+        <li>Date et heure.</li>
+        <li>Booléen (vrai / faux).</li>
+      </ul>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Une base de données organise les informations en tables liées. La clé primaire identifie un enregistrement ; la clé étrangère relie deux tables.</p>
+      </div>
+    `
+  },
+  {
+    title: "Leçon 2 — Les requêtes (1/2)",
+    content: `
+      <h3>Qu'est-ce qu'une requête ?</h3>
+      <p>Une <strong>requête</strong> est une demande adressée à la base pour extraire, filtrer, trier ou calculer des informations selon des critères précis.</p>
+      <h3>Structure d'une requête SQL simple</h3>
+      <pre>SELECT champ1, champ2
+FROM NomDeTable
+WHERE condition
+ORDER BY champ;</pre>
+      <ul>
+        <li><strong>SELECT</strong> : choisit les champs à afficher.</li>
+        <li><strong>FROM</strong> : indique la table source.</li>
+        <li><strong>WHERE</strong> : filtre les enregistrements répondant à une condition.</li>
+        <li><strong>ORDER BY</strong> : trie les résultats (croissant ou décroissant).</li>
+      </ul>
+      <h3>Exemple concret</h3>
+      <pre>SELECT Nom, Prénom FROM Élèves
+WHERE Classe = '3e Scientifique'
+ORDER BY Nom;</pre>
+      <p>Cette requête affiche le nom et le prénom de tous les élèves de la 3e scientifique, triés par nom.</p>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Une requête interroge la base selon des critères. La structure SELECT / FROM / WHERE / ORDER BY est la base du langage SQL.</p>
+    `
+  },
+  {
+    title: "Leçon 2 — Conditions et opérateurs (2/2)",
+    content: `
+      <h3>Opérateurs de comparaison</h3>
+      <ul>
+        <li><strong>=</strong> : égal à.</li>
+        <li><strong>&lt;&gt;</strong> ou <strong>!=</strong> : différent de.</li>
+        <li><strong>&gt;</strong>, <strong>&lt;</strong>, <strong>&gt;=</strong>, <strong>&lt;=</strong> : supérieur, inférieur, etc.</li>
+      </ul>
+      <h3>Opérateurs logiques</h3>
+      <ul>
+        <li><strong>AND</strong> : les deux conditions doivent être vraies.</li>
+        <li><strong>OR</strong> : au moins une condition vraie.</li>
+        <li><strong>NOT</strong> : inverse la condition.</li>
+      </ul>
+      <h3>Exemples</h3>
+      <pre>SELECT * FROM Élèves
+WHERE Classe = '3e Scientifique' AND Moyenne >= 14;</pre>
+      <p>Affiche tous les champs des élèves de 3e scientifique ayant une moyenne supérieure ou égale à 14.</p>
+      <pre>SELECT Nom FROM Élèves
+WHERE Moyenne >= 10 OR Classe = '3e Scientifique';</pre>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Les opérateurs de comparaison et les connecteurs logiques (AND, OR, NOT) permettent de construire des filtres précis et combinés.</p>
+    `
+  },
+  {
+    title: "Leçon 3 — Les formulaires",
+    content: `
+      <h3>Qu'est-ce qu'un formulaire ?</h3>
+      <p>Un <strong>formulaire</strong> est une interface graphique qui permet à l'utilisateur de saisir, modifier ou consulter les données d'une base sans connaître sa structure interne. C'est le mode « convivial » de communication avec la base.</p>
+      <h3>Éléments d'un formulaire</h3>
+      <ul>
+        <li><strong>Champs de saisie</strong> : zones de texte, cases à cocher, listes déroulantes, boutons radio.</li>
+        <li><strong>Étiquettes</strong> : indiquent la nature du champ.</li>
+        <li><strong>Boutons</strong> : valider, annuler, enregistrer, rechercher.</li>
+        <li><strong>Validation</strong> : contrôles (par exemple, date valide, champ obligatoire).</li>
+      </ul>
+      <h3>Utilité</h3>
+      <ul>
+        <li>Faciliter la saisie pour des utilisateurs non-techniciens.</li>
+        <li>Réduire les erreurs grâce aux contrôles automatiques.</li>
+        <li>Structurer l'accès aux informations.</li>
+      </ul>
+      <div class="bloc exemple">
+        <div class="bloc-label">Exemple</div>
+        <p>Un formulaire de saisie d'un élève comprend : champ Numéro (clé), champ Nom, champ Prénom, liste déroulante de la classe, champ Date de naissance, bouton « Enregistrer ». Le formulaire écrit dans la table Élèves.</p>
+      </div>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Le formulaire est l'interface de saisie. Il facilite l'utilisation de la base par tous et contrôle la qualité des données.</p>
+    `
+  },
+  {
+    title: "Leçon 3 — Les états",
+    content: `
+      <h3>Qu'est-ce qu'un état ?</h3>
+      <p>Un <strong>état</strong> (ou rapport) est un document structuré, généralement imprimable, qui présente les données d'une table ou d'une requête sous forme de tableau, de liste ou de synthèse. Il sert à la communication et au suivi.</p>
+      <h3>Caractéristiques</h3>
+      <ul>
+        <li>Présentation soignée (en-tête, mise en page, totaux).</li>
+        <li>Utilisation de données issues de tables ou de requêtes.</li>
+        <li>Impression possible (liste des élèves d'une classe, bulletin, statistiques).</li>
+      </ul>
+      <h3>Exemples d'états utiles à une école</h3>
+      <ul>
+        <li>Liste des élèves par classe.</li>
+        <li>Bulletin de notes par élève.</li>
+        <li>Statistiques de réussite par niveau.</li>
+        <li>Liste des présences journalières.</li>
+      </ul>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Le formulaire sert à saisir ; l'état sert à présenter et diffuser. Les deux complètent la base de données.</p>
+    `
+  },
+  {
+    title: "Leçon 4 — L'intelligence artificielle : notions de base",
+    content: `
+      <div class="bloc cas">
+        <div class="bloc-label">Situation de départ</div>
+        <p>Une application de reconnaissance vocale transcrit la parole en texte. Un correcteur orthographique propose des corrections. Un filtre anti-spam détecte les courriels indésirables. Tous ces outils reposent sur l'intelligence artificielle.</p>
+      </div>
+      <h3>Qu'est-ce que l'intelligence artificielle ?</h3>
+      <p>L'<strong>intelligence artificielle (IA)</strong> est l'ensemble des techniques informatiques permettant à une machine de réaliser des tâches qui, faites par un humain, exigeraient de l'intelligence : reconnaître un objet, comprendre un texte, jouer aux échecs, traduire une langue…</p>
+      <h3>Grandes familles d'IA</h3>
+      <ul>
+        <li><strong>IA symbolique</strong> (ou classique) : repose sur des règles et des raisonnements logiques (systèmes experts).</li>
+        <li><strong>Apprentissage automatique</strong> (machine learning) : la machine apprend à partir d'exemples.</li>
+        <li><strong>Apprentissage profond</strong> (deep learning) : réseaux de neurones à plusieurs couches, utilisé pour la vision, la parole, le texte.</li>
+      </ul>
+      <h3>Applications courantes</h3>
+      <ul>
+        <li>Reconnaissance d'images, de la voix.</li>
+        <li>Traduction automatique.</li>
+        <li>Assistants vocaux.</li>
+        <li>Recommandation de contenus.</li>
+        <li>Diagnostic médical assisté.</li>
+      </ul>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>L'IA regroupe des techniques permettant aux machines de réaliser des tâches intelligentes. Elle va des règles symboliques à l'apprentissage profond.</p>
+      </div>
+    `
+  },
+  {
+    title: "Leçon 5 — L'apprentissage automatique",
+    content: `
+      <h3>Qu'est-ce que l'apprentissage automatique ?</h3>
+      <p>L'<strong>apprentissage automatique</strong> (machine learning) est une branche de l'IA dans laquelle un programme <strong>apprend à partir de données</strong> pour faire des prédictions ou prendre des décisions, sans avoir été explicitement programmé pour chaque cas.</p>
+      <h3>Trois grands types d'apprentissage</h3>
+      <ul>
+        <li><strong>Apprentissage supervisé</strong> : on fournit des exemples étiquetés (entrée → sortie attendue) ; la machine apprend la relation. Exemple : reconnaître un email spam ou non.</li>
+        <li><strong>Apprentissage non supervisé</strong> : on fournit seulement les données ; la machine cherche à découvrir des groupes ou structures cachées (regroupements).</li>
+        <li><strong>Apprentissage par renforcement</strong> : la machine apprend par essais et récompenses (jeux, robots).</li>
+      </ul>
+      <h3>Étapes typiques d'un apprentissage</h3>
+      <ol>
+        <li>Collecter des données.</li>
+        <li>Préparer les données (nettoyage, normalisation).</li>
+        <li>Choisir un modèle.</li>
+        <li>Entraîner le modèle sur les données.</li>
+        <li>Évaluer les performances.</li>
+        <li>Utiliser le modèle sur de nouvelles données.</li>
+      </ol>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>L'apprentissage automatique permet à un programme d'apprendre à partir des données. On distingue trois grands types : supervisé, non supervisé, par renforcement.</p>
+    `
+  },
+  {
+    title: "Leçon 6 — L'algorithme MinMax",
+    content: `
+      <h3>Présentation</h3>
+      <p>L'<strong>algorithme MinMax</strong> est un algorithme utilisé en IA pour les <strong>jeux à deux joueurs</strong> (échecs, dames, tic-tac-toe, morpion). Il explore l'arbre des coups possibles et choisit le meilleur coup en supposant que l'adversaire joue de façon optimale.</p>
+      <h3>Principe</h3>
+      <ul>
+        <li>Un joueur veut <strong>maximiser</strong> son score (joueur Max).</li>
+        <li>L'autre joueur veut <strong>minimiser</strong> le score du premier (joueur Min).</li>
+        <li>On explore l'arbre des coups en alternant Max et Min jusqu'à une certaine profondeur.</li>
+        <li>Chaque nœud prend la valeur <strong>maximale</strong> si c'est au tour de Max, <strong>minimale</strong> si c'est au tour de Min.</li>
+      </ul>
+      <h3>Exemple simplifié</h3>
+      <p>Si Max peut jouer trois coups menant à des scores (3, 5, 2) et que Min répond, Max choisit la branche la plus favorable. Si à l'inverse Min répond, il choisit la valeur minimale à chaque fois. Le résultat donne le meilleur coup à jouer.</p>
+      <div class="bloc theorie">
+        <div class="bloc-label">Élagage alpha-bêta</div>
+        <p>Une optimisation appelée <strong>élagage alpha-bêta</strong> évite d'explorer des branches inutiles, réduisant considérablement le calcul. C'est cette version qui est utilisée dans les jeux modernes.</p>
+      </div>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>MinMax est un algorithme de décision pour les jeux. Il suppose un adversaire optimal, alternant des nœuds Max et Min. L'élagage alpha-bêta l'optimise.</p>
+    `
+  },
+  {
+    title: "Leçon 7 — Algorithmes appliqués en mathématiques, SVT et SPTIC",
+    content: `
+      <h3>Un algorithme, c'est quoi ?</h3>
+      <p>Un <strong>algorithme</strong> est une suite finie d'étapes précises qui permet de résoudre un problème. Il peut être représenté sous forme de pseudo-code ou d'organigramme, puis traduit en programme.</p>
+      <h3>En mathématiques</h3>
+      <ul>
+        <li>Calcul du PGCD (algorithme d'Euclide).</li>
+        <li>Recherche de la racine d'une équation (dichotomie).</li>
+        <li>Calcul de la moyenne, de la médiane.</li>
+        <li>Résolution de systèmes linéaires.</li>
+      </ul>
+      <h3>En SVT (Sciences de la Vie et de la Terre)</h3>
+      <ul>
+        <li>Traitement de données biologiques (moyennes, croissances).</li>
+        <li>Simulation de populations.</li>
+        <li>Analyse d'expériences (comparaison de résultats).</li>
+      </ul>
+      <h3>En SPTIC</h3>
+      <ul>
+        <li>Tri de données (tri croissant, tri décroissant).</li>
+        <li>Recherche d'un élément dans une liste.</li>
+        <li>Calcul de statistiques sur des séries de mesures.</li>
+        <li>Simulation de processus (file d'attente, mouvement).</li>
+      </ul>
+      <div class="bloc exemple">
+        <div class="bloc-label">Exemple — algorithme de recherche du maximum</div>
+        <pre>Données : une liste L de n nombres
+Début
+  max ← L[1]
+  Pour i de 2 à n faire
+    Si L[i] > max alors max ← L[i]
+  FinPour
+  Afficher max
+Fin</pre>
+        <p>Cet algorithme parcourt la liste et garde la plus grande valeur rencontrée. Il illustre le lien entre algorithme et programmation.</p>
+      </div>
+      <div class="bloc resume">
+        <div class="bloc-label">À retenir</div>
+        <p>Les algorithmes traduisent des méthodes de résolution en étapes précises. Ils s'appliquent dans toutes les disciplines : maths, SVT, SPTIC.</p>
+    `
+  },
+  {
+    title: "Leçon 8 — Atelier intégrateur",
+    content: `
+      <h3>Activité de synthèse</h3>
+      <p>Concevoir, à petite échelle, une application simple qui illustre le lien entre base de données, interface et algorithme.</p>
+      <h3>Projet guidé</h3>
+      <ol>
+        <li><strong>Modéliser</strong> une base « Bibliothèque » : table Livres (ID, Titre, Auteur, Année), table Emprunts (ID, ID_Livre, NomEmprunteur, Date).</li>
+        <li><strong>Écrire des requêtes</strong> : lister tous les livres d'un auteur, lister les livres empruntés après une date.</li>
+        <li><strong>Concevoir un formulaire</strong> de saisie d'un nouvel emprunt.</li>
+        <li><strong>Produire un état</strong> : liste des emprunts en cours.</li>
+        <li><strong>Appliquer un algorithme</strong> : rechercher le livre le plus ancien, ou trier les livres par année.</li>
+      </ol>
+      <div class="bloc theorie">
+        <div class="bloc-label">Critères d'évaluation</div>
+        <p>Cohérence du modèle, justesse des requêtes, logique du formulaire, clarté de l'état, rigueur de l'algorithme. Aucun plagiat ; travail personnel.</p>
+      </div>
+    `
+  },
+  {
+    title: "Sources et références documentaires",
+    content: `
+      <div class="sources">
+        <div class="bloc-label">Sources</div>
+        <ul>
+          <li>Programme SPTIC — Ministère de l'EPSP / RDC (matrice MTIC pour la 3e année, modules MTIC 5.1 à 5.8).</li>
+        </ul>
+        <p><strong>Note :</strong> le programme SPTIC (matrice MTIC) est le référentiel officiel de ce cours. Les contenus ci-dessus couvrent strictement les modules MTIC 5.1 à 5.8 tels qu'attestés.</p>
+      </div>
+    `
+  },
+  {
+    title: "Évaluation finale — TIC",
+    content: `
+      <p>Répondez aux questions ci-dessous. Une seule réponse est correcte par question.</p>
+      <div class="quiz-container">
+        <div id="quizQuestions"></div>
+        <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+        <div id="quizResult" class="quiz-result"></div>
+      </div>
+    `
+  }
+];
+const questions = [
+  { text: "Dans une base de données, la clé primaire sert à :", options: ["compter les enregistrements", "identifier de façon unique chaque enregistrement d'une table", "relier deux tables", "trier la table"], correct: 1 },
+  { text: "Une clé étrangère sert à :", options: ["décorer la table", "faire référence à la clé primaire d'une autre table", "supprimer les doublons", "calculer une moyenne"], correct: 1 },
+  { text: "Une table est constituée :", options: ["de colonnes (champs) et de lignes (enregistrements)", "uniquement de lignes", "uniquement de fichiers", "de schémas uniquement"], correct: 0 },
+  { text: "L'instruction SELECT dans une requête SQL sert à :", options: ["supprimer des données", "choisir les champs à afficher", "créer une table", "fermer la base"], correct: 1 },
+  { text: "La clause WHERE sert à :", options: ["trier les résultats", "filtrer les enregistrements selon une condition", "supprimer la table", "modifier une colonne"], correct: 1 },
+  { text: "La requête SELECT Nom FROM Élèves WHERE Classe = '3e Scientifique' renvoie :", options: ["tous les champs de tous les élèves", "uniquement le nom des élèves de la 3e scientifique", "les classes de chaque élève", "uniquement les 3e scientifiques triés"], correct: 1 },
+  { text: "Le formulaire dans une base de données est surtout utilisé pour :", options: ["imprimer les statistiques", "saisir et consulter les données par une interface", "calculer automatiquement les résultats", "crypter la base"], correct: 1 },
+  { text: "Un état (rapport) sert principalement à :", options: ["saisir des données", "présenter et diffuser les données sous forme lisible et imprimable", "créer une table", "remplacer les requêtes"], correct: 1 },
+  { text: "L'intelligence artificielle regroupe des techniques qui permettent :", options: ["uniquement de stocker des données", "de réaliser des tâches nécessitant l'intelligence humaine (reconnaissance, décision…)", "de remplacer les ordinateurs", "de stocker des fichiers"], correct: 1 },
+  { text: "L'apprentissage automatique est une branche de l'IA où :", options: ["la machine apprend à partir de données", "on programme toutes les règles à la main", "il n'y a aucune donnée", "on ne fait que calculer des moyennes"], correct: 0 },
+  { text: "Parmi ces types d'apprentissage, celui où l'on fournit des exemples étiquetés est :", options: ["apprentissage par renforcement", "apprentissage non supervisé", "apprentissage supervisé", "apprentissage par imitation"], correct: 2 },
+  { text: "L'algorithme MinMax est utilisé principalement pour :", options: ["compter des mots", "prendre des décisions dans un jeu à deux joueurs", "trier des fichiers", "calculer une moyenne"], correct: 1 },
+  { text: "Dans l'algorithme MinMax, on suppose que l'adversaire :", options: ["joue au hasard", "joue toujours le meilleur coup possible", "abandonne", "ne joue jamais"], correct: 1 },
+  { text: "L'élagage alpha-bêta dans MinMax sert à :", options: ["augmenter le calcul inutile", "éviter d'explorer des branches inutiles", "remplacer les règles du jeu", "recommencer la partie"], correct: 1 },
+  { text: "Un algorithme est :", options: ["un programme informatique tout fait", "une suite finie d'étapes précises pour résoudre un problème", "un fichier compressé", "un système d'exploitation"], correct: 1 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"TIC3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13],"count":13,"sizeMo":8,"sizes":{"1":726720,"2":784512,"3":517824,"4":550848,"5":650880,"6":444864,"7":734400,"8":658752,"9":710400,"10":853248,"11":500544,"12":19968,"13":58176},"fallback":{"1":[["fr","Sommaire, Technologies de l'Information et de la Communication. T I C, 3e année, Groupe 2, Section Scientifique. Niveau: 3e année des Humanités (5e secondaire R D C). Statut documentaire. Ce cours est officiellement confirmé: il s'appuie sur le programme SPTIC, qui définit la matrice MTIC pour la 3e année (modules MTIC 5.1 à 5.8). Les contenus couverts sont: généralités sur les bases de données, requêtes, formulaires, états, intelligence artificielle, apprentissage automatique, algorithme MinMax et algorithmes appliqués en mathématiques ou S V T ou SPTIC. Leçons. Généralités sur les bases de données. Les requêtes. Les formulaires et les états. L'intelligence artificielle: notions de base. L'apprentissage automatique: notions de base. L'algorithme MinMax. Algorithmes appliqués en mathématiques, S V T et SPTIC. Atelier intégrateur et évaluation. Apprentissages visés: concevoir une base de données simple; écrire des requêtes; créer des formulaires et des états; comprendre les notions de base de l'IA et de l'apprentissage automatique; appliquer un algorithme simple (MinMax et algorithmes disciplinaires)."]],"2":[["fr","Leçon 1, Généralités sur les bases de données. Situation de départ. Une école de Kinshasa veut gérer les résultats de ses élèves, les présences et les coordonnées des parents. Un cahier ne suffit plus: il faut organiser, stocker et interroger ces informations rapidement. C'est le rôle d'une base de données. Qu'est-ce qu'une base de données? Une base de données (BD) est un ensemble organisé d'informations (données) stockées de manière structurée, permettant un accès rapide, la modification et l'interrogation. Elle est gérée par un SGBD (Système de Gestion de Base de Données). Vocabulaire essentiel. Table: ensemble d'informations de même nature (ex. table « Élèves »). Enregistrement (ligne): une entrée de la table (ex. un élève). Champ (colonne): une caractéristique (ex. Nom, Prénom, Classe). Clé primaire: champ qui identifie de manière unique chaque enregistrement (ex. Numéro d'élève). Clé étrangère: champ qui fait référence à la clé primaire d'une autre table (permet les relations). Types de données courants. Texte (chaînes de caractères). Nombre (entier, décimal). Date et heure. Booléen (vrai ou faux). À retenir. Une base de données organise les informations en tables liées. La clé primaire identifie un enregistrement; la clé étrangère relie deux tables."]],"3":[["fr","Leçon 2, Les requêtes (1 sur 2). Qu'est-ce qu'une requête? Une requête est une demande adressée à la base pour extraire, filtrer, trier ou calculer des informations selon des critères précis. Structure d'une requête SQL simple. SELECT champ1, champ2. FROM NomDeTable. WHERE condition. ORDER BY champ; SELECT: choisit les champs à afficher. FROM: indique la table source. WHERE: filtre les enregistrements répondant à une condition. ORDER BY: trie les résultats (croissant ou décroissant). Exemple concret. SELECT Nom, Prénom FROM Élèves. WHERE Classe égale '3e Scientifique'. ORDER BY Nom; Cette requête affiche le nom et le prénom de tous les élèves de la 3e scientifique, triés par nom. À retenir. Une requête interroge la base selon des critères. La structure SELECT ou FROM ou WHERE ou ORDER BY est la base du langage SQL."]],"4":[["fr","Leçon 2, Conditions et opérateurs (2 sur 2). Opérateurs de comparaison. égale: égal à. inférieur à supérieur à ou! égale: différent de. supérieur à, inférieur à, supérieur ou égal à, inférieur ou égal à: supérieur, inférieur, etc. Opérateurs logiques. AND: les deux conditions doivent être vraies. OR: au moins une condition vraie. NOT: inverse la condition. Exemples. SELECT * FROM Élèves. WHERE Classe égale '3e Scientifique' AND Moyenne supérieur ou égal à 14; Affiche tous les champs des élèves de 3e scientifique ayant une moyenne supérieure ou égale à 14. SELECT Nom FROM Élèves. WHERE Moyenne supérieur ou égal à 10 OR Classe égale '3e Scientifique'; À retenir. Les opérateurs de comparaison et les connecteurs logiques (AND, OR, NOT) permettent de construire des filtres précis et combinés."]],"5":[["fr","Leçon 3, Les formulaires. Qu'est-ce qu'un formulaire? Un formulaire est une interface graphique qui permet à l'utilisateur de saisir, modifier ou consulter les données d'une base sans connaître sa structure interne. C'est le mode « convivial » de communication avec la base. Éléments d'un formulaire. Champs de saisie: zones de texte, cases à cocher, listes déroulantes, boutons radio. Étiquettes: indiquent la nature du champ. Boutons: valider, annuler, enregistrer, rechercher. Validation: contrôles (par exemple, date valide, champ obligatoire). Utilité. Faciliter la saisie pour des utilisateurs non-techniciens. Réduire les erreurs grâce aux contrôles automatiques. Structurer l'accès aux informations. Exemple. Un formulaire de saisie d'un élève comprend: champ Numéro (clé), champ Nom, champ Prénom, liste déroulante de la classe, champ Date de naissance, bouton « Enregistrer ». Le formulaire écrit dans la table Élèves. À retenir. Le formulaire est l'interface de saisie. Il facilite l'utilisation de la base par tous et contrôle la qualité des données."]],"6":[["fr","Leçon 3, Les états. Qu'est-ce qu'un état? Un état (ou rapport) est un document structuré, généralement imprimable, qui présente les données d'une table ou d'une requête sous forme de tableau, de liste ou de synthèse. Il sert à la communication et au suivi. Caractéristiques. Présentation soignée (en-tête, mise en page, totaux). Utilisation de données issues de tables ou de requêtes. Impression possible (liste des élèves d'une classe, bulletin, statistiques). Exemples d'états utiles à une école. Liste des élèves par classe. Bulletin de notes par élève. Statistiques de réussite par niveau. Liste des présences journalières. À retenir. Le formulaire sert à saisir; l'état sert à présenter et diffuser. Les deux complètent la base de données."]],"7":[["fr","Leçon 4, L'intelligence artificielle: notions de base. Situation de départ. Une application de reconnaissance vocale transcrit la parole en texte. Un correcteur orthographique propose des corrections. Un filtre anti-spam détecte les courriels indésirables. Tous ces outils reposent sur l'intelligence artificielle. Qu'est-ce que l'intelligence artificielle? L'intelligence artificielle (IA) est l'ensemble des techniques informatiques permettant à une machine de réaliser des tâches qui, faites par un humain, exigeraient de l'intelligence: reconnaître un objet, comprendre un texte, jouer aux échecs, traduire une langue…. Grandes familles d'IA. IA symbolique (ou classique): repose sur des règles et des raisonnements logiques (systèmes experts). Apprentissage automatique (machine learning): la machine apprend à partir d'exemples. Apprentissage profond (deep learning): réseaux de neurones à plusieurs couches, utilisé pour la vision, la parole, le texte. Applications courantes. Reconnaissance d'images, de la voix. Traduction automatique. Assistants vocaux. Recommandation de contenus. Diagnostic médical assisté. À retenir. L'IA regroupe des techniques permettant aux machines de réaliser des tâches intelligentes. Elle va des règles symboliques à l'apprentissage profond."]],"8":[["fr","Leçon 5, L'apprentissage automatique. Qu'est-ce que l'apprentissage automatique? L'apprentissage automatique (machine learning) est une branche de l'IA dans laquelle un programme apprend à partir de données pour faire des prédictions ou prendre des décisions, sans avoir été explicitement programmé pour chaque cas. Trois grands types d'apprentissage. Apprentissage supervisé: on fournit des exemples étiquetés (entrée, donc sortie attendue); la machine apprend la relation. Exemple: reconnaître un email spam ou non. Apprentissage non supervisé: on fournit seulement les données; la machine cherche à découvrir des groupes ou structures cachées (regroupements). Apprentissage par renforcement: la machine apprend par essais et récompenses (jeux, robots). Étapes typiques d'un apprentissage. Collecter des données. Préparer les données (nettoyage, normalisation). Choisir un modèle. Entraîner le modèle sur les données. Évaluer les performances. Utiliser le modèle sur de nouvelles données. À retenir. L'apprentissage automatique permet à un programme d'apprendre à partir des données. On distingue trois grands types: supervisé, non supervisé, par renforcement."]],"9":[["fr","Leçon 6, L'algorithme MinMax. Présentation. L'algorithme MinMax est un algorithme utilisé en IA pour les jeux à deux joueurs (échecs, dames, tic-tac-toe, morpion). Il explore l'arbre des coups possibles et choisit le meilleur coup en supposant que l'adversaire joue de façon optimale. Principe. Un joueur veut maximiser son score (joueur Max). L'autre joueur veut minimiser le score du premier (joueur Min). On explore l'arbre des coups en alternant Max et Min jusqu'à une certaine profondeur. Chaque nœud prend la valeur maximale si c'est au tour de Max, minimale si c'est au tour de Min. Exemple simplifié. Si Max peut jouer trois coups menant à des scores (3, 5, 2) et que Min répond, Max choisit la branche la plus favorable. Si à l'inverse Min répond, il choisit la valeur minimale à chaque fois. Le résultat donne le meilleur coup à jouer. Élagage alpha-bêta. Une optimisation appelée élagage alpha-bêta évite d'explorer des branches inutiles, réduisant considérablement le calcul. C'est cette version qui est utilisée dans les jeux modernes. À retenir. MinMax est un algorithme de décision pour les jeux. Il suppose un adversaire optimal, alternant des nœuds Max et Min. L'élagage alpha-bêta l'optimise."]],"10":[["fr","Leçon 7, Algorithmes appliqués en mathématiques, S V T et SPTIC. Un algorithme, c'est quoi? Un algorithme est une suite finie d'étapes précises qui permet de résoudre un problème. Il peut être représenté sous forme de pseudo-code ou d'organigramme, puis traduit en programme. En mathématiques. Calcul du PGCD (algorithme d'Euclide). Recherche de la racine d'une équation (dichotomie). Calcul de la moyenne, de la médiane. Résolution de systèmes linéaires. En S V T (Sciences de la Vie et de la Terre). Traitement de données biologiques (moyennes, croissances). Simulation de populations. Analyse d'expériences (comparaison de résultats). En SPTIC. Tri de données (tri croissant, tri décroissant). Recherche d'un élément dans une liste. Calcul de statistiques sur des séries de mesures. Simulation de processus (file d'attente, mouvement). Exemple, algorithme de recherche du maximum. Données: une liste L de n nombres. Début. max ← L[1]. Pour i de 2 à n faire. Si L[i] supérieur à max alors max ← L[i]. FinPour. Afficher max. Fin. Cet algorithme parcourt la liste et garde la plus grande valeur rencontrée. Il illustre le lien entre algorithme et programmation. À retenir. Les algorithmes traduisent des méthodes de résolution en étapes précises. Ils s'appliquent dans toutes les disciplines: maths, S V T, SPTIC."]],"11":[["fr","Leçon 8, Atelier intégrateur. Activité de synthèse. Concevoir, à petite échelle, une application simple qui illustre le lien entre base de données, interface et algorithme. Projet guidé. Modéliser une base « Bibliothèque »: table Livres (ID, Titre, Auteur, Année), table Emprunts (ID, ID_Livre, NomEmprunteur, Date). Écrire des requêtes: lister tous les livres d'un auteur, lister les livres empruntés après une date. Concevoir un formulaire de saisie d'un nouvel emprunt. Produire un état: liste des emprunts en cours. Appliquer un algorithme: rechercher le livre le plus ancien, ou trier les livres par année. Critères d'évaluation. Cohérence du modèle, justesse des requêtes, logique du formulaire, clarté de l'état, rigueur de l'algorithme. Aucun plagiat; travail personnel."]],"12":[["fr","Sources et références documentaires."]],"13":[["fr","Évaluation finale, T I C. Répondez aux questions ci-dessous. Une seule réponse est correcte par question."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

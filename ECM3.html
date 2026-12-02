@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="bleu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — E C M3</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "E C M3";
+const slides = [
+{
+    title: "Sommaire — Éducation Civique et Morale 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Le cours d'Éducation Civique et Morale (ECM) forme le futur citoyen à vivre dans la société congolaise. Il porte sur trois dimensions : le <strong>civisme</strong> (connaissance des institutions et des symboles de l'État), la <strong>morale</strong> (vertus et anti-valeurs) et le <strong>patriotisme</strong> (engagement envers la nation).</p>
+<p><strong>Note de transparence :</strong> le programme national d'ECM (DIPROMAD) est structuré par deux compétences de base (CB1 : exprimer son civisme par des actes concrets ; CB2 : faire preuve de vertus, de valeurs morales, sociales et patriotiques). Les leçons ci-dessous sont une progression alignée sur ces compétences.</p>
+<ul>
+<li>Leçon 1 — Citoyenneté et nation</li>
+<li>Leçon 2 — Droits et devoirs du citoyen</li>
+<li>Leçon 3 — Devoirs envers les parents, les autorités et les personnes vulnérables</li>
+<li>Leçon 4 — La Constitution et la loi fondamentale</li>
+<li>Leçon 5 — Les emblèmes de la RDC</li>
+<li>Leçon 6 — Le patriotisme et le profil du patriote</li>
+<li>Leçon 7 — Les vertus sociales et morales</li>
+<li>Leçon 8 — Les anti-valeurs à bannir</li>
+<li>Leçon 9 — La culture de la paix</li>
+<li>Leçon 10 — Le civisme fiscal et le bien commun</li>
+<li>Leçon 11 — La protection de l'environnement comme devoir civique</li>
+<li>Leçon 12 — Synthèse et évaluation</li>
+</ul>
+<p>Une évaluation finale de 15 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme national d'Éducation Civique et Morale (DIPROMAD / MEPSP, mis en ligne sur edu-nc.gouv.cd) ; Constitution de la RDC ; manuel ECM 3e année (RDC).</div>
+    `
+},
+{
+    title: "Leçon 1 — Citoyenneté et nation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce qu'être citoyen congolais ? Quels sont les symboles de la nation ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir citoyen, nationalité, nation, État. Reconnaître les symboles de la nation. Identifier les responsabilités du citoyen.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définitions</div>
+<ul>
+<li><strong>Le citoyen :</strong> membre d'un État, titulaire de droits et de devoirs définis par la loi.</li>
+<li><strong>La nationalité :</strong> lien juridique entre un individu et un État.</li>
+<li><strong>La nation :</strong> communauté d'hommes et de femmes partageant un territoire, une histoire et une volonté de vivre ensemble.</li>
+<li><strong>L'État :</strong> organisation politique d'un territoire, dotée d'institutions, d'un gouvernement et de lois.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les symboles de la nation</div>
+<ul>
+<li>Le <strong>drapeau</strong>.</li>
+<li>Les <strong>armoiries</strong>.</li>
+<li>L'<strong>hymne national</strong> (le « Debout Congolais »).</li>
+<li>La <strong>devise</strong> nationale.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Droits et responsabilités</div>
+<p>Le citoyen a des droits (liberté d'expression, d'association, d'éducation, de santé, de circulation…) et des responsabilités (respecter la loi, payer l'impôt, protéger les biens publics, participer à la vie de la cité, défendre la patrie). Droits et responsabilités sont indissociables.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Distingue, dans la liste suivante, actes de civisme et d'incivisme : respecter la file, jeter les déchets dans la rue, aider une personne âgée, salir un mur public.</p>
+<p><strong>Ex. 2 :</strong> Cite trois symboles de la nation congolaise.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Civisme : respecter la file, aider une personne âgée. Incivisme : jeter les déchets dans la rue, salir un mur public.</p>
+<p><strong>2)</strong> Drapeau, armoiries, hymne national.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le citoyen est membre d'un État avec des droits et des devoirs ; les symboles de la nation incarnent son unité.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM ; Constitution de la RDC.</div>
+    `
+},
+{
+    title: "Leçon 2 — Droits et devoirs du citoyen",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi les droits sont-ils accompagnés de devoirs ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Identifier les droits fondamentaux. Reconnaître les devoirs correspondants. Comprendre la réciprocité droits / devoirs.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les droits fondamentaux</div>
+<p>La Constitution de la RDC et la Déclaration universelle des droits de l'homme reconnaissent notamment : le droit à la vie, à la dignité, à la liberté d'expression, à l'éducation, à la santé, à un procès équitable, à la liberté de culte, à l'égalité devant la loi, à la protection de la famille.</p>
+<img data-image-id="EC3_IMG02" alt="Extrait de la Constitution (articles sur les droits et devoirs)" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les devoirs correspondants</div>
+<p>À chaque droit correspond un devoir. Le droit à l'éducation implique le devoir d'étudier ; le droit à la liberté d'expression implique le devoir de respecter autrui ; le droit à la protection de l'État implique le devoir de respecter les lois et de payer l'impôt.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le principe de réciprocité</div>
+<p>La vie en société repose sur un équilibre : si je réclame mes droits, je dois respecter ceux des autres et assumer mes devoirs. Un droit exercé sans responsabilité devient un abus.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Associe chaque droit à un devoir correspondant : droit à l'éducation, droit à la santé, droit à la propriété.</p>
+<p><strong>Ex. 2 :</strong> Étudie un conflit de voisinage et propose une résolution respectueuse des droits de chacun.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>1)</strong> Éducation → étudier sérieusement ; santé → prendre soin de soi et respecter les consignes sanitaires ; propriété → respecter la propriété d'autrui.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les droits sont indissociables des devoirs : la société fonctionne sur la réciprocité.</p></div>
+<div class="sources"><strong>Sources :</strong> Constitution de la RDC ; Déclaration universelle des droits de l'homme ; programme national d'ECM.</div>
+    `
+},
+{
+    title: "Leçon 3 — Devoirs envers les parents, les autorités et les personnes vulnérables",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment se comporter avec ses parents, avec l'autorité, avec les personnes handicapées ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre les devoirs envers les parents et les personnes âgées. Reconnaître l'autorité légitime. Respecter les personnes vivant avec handicap.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Respect des parents et des personnes âgées</div>
+<p>Le respect des parents et des personnes âgées est un devoir moral et civique. Il se manifeste par l'obéissance raisonnable, l'écoute, l'aide, les soins, la considération. Ce respect n'exclut pas le dialogue, mais il suppose la reconnaissance de l'expérience et de l'autorité éducative.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Respect de l'autorité</div>
+<p>L'autorité légitime (enseignants, chefs, agents publics, forces de l'ordre) exerce une mission au service du bien commun. La respecter, c'est reconnaître sa fonction, pas nécessairement être d'accord avec la personne qui l'exerce. Le respect de l'autorité va de pair avec le droit de contester pacifiquement et légalement une décision injuste.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Respect des personnes vivant avec handicap</div>
+<p>La Constitution de la RDC (article 52) prévoit la protection et la promotion des droits des personnes vivant avec handicap. Ce respect se traduit par : l'accessibilité des lieux, la non-discrimination, la solidarité, l'inclusion scolaire et professionnelle.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Rédige avec ta classe une courte charte de respect (5 à 6 engagements) applicable à la classe.</p>
+<p><strong>Ex. 2 :</strong> Cite trois gestes concrets de respect envers une personne handicapée dans ton école.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>2)</strong> Céder le passage, aider à porter des charges, ne pas se moquer, adapter les activités sportives.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le respect des parents, de l'autorité et des personnes vulnérables est un devoir civique et moral.</p></div>
+<div class="sources"><strong>Sources :</strong> Constitution de la RDC (art. 52) ; programme national d'ECM.</div>
+    `
+},
+{
+    title: "Leçon 4 — La Constitution et la loi fondamentale",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi dit-on que la Constitution est la 'loi suprême' du pays ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la Constitution et son importance. Comprendre sa structure générale. Identifier quelques articles relatifs aux droits de l'enfant.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définition et importance</div>
+<p>La <strong>Constitution</strong> est le texte fondamental qui organise l'État : elle définit les institutions, répartit les pouvoirs, énonce les droits fondamentaux et fixe les règles de la vie commune. Toutes les autres lois doivent être conformes à la Constitution : c'est la <strong>loi suprême</strong>.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Structure générale (initiation)</div>
+<p>La Constitution congolaise comprend : un préambule, des dispositions générales, les droits et devoirs, l'organisation des pouvoirs (exécutif, législatif, judiciaire), les institutions d'appui à la démocratie, les provinces, la révision constitutionnelle et les dispositions finales.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Droits de l'enfant</div>
+<p>La Constitution garantit notamment la protection de l'enfant, le droit à l'éducation, à la santé, à la protection contre les mauvais traitements, au nom et à la nationalité. Ces droits doivent être connus pour être respectés.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Recherche un article de la Constitution relatif à l'éducation et explique-le en une phrase.</p>
+<p><strong>Ex. 2 :</strong> Explique pourquoi une loi qui contredirait la Constitution ne peut pas être appliquée.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>2)</strong> La Constitution est au sommet de la hiérarchie des normes ; toute loi contraire est nulle (contrôle de constitutionnalité).</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La Constitution est la norme suprême ; elle organise l'État et protège les droits fondamentaux.</p></div>
+<div class="sources"><strong>Sources :</strong> Constitution de la RDC ; programme national d'ECM.</div>
+    `
+},
+{
+    title: "Leçon 5 — Les emblèmes de la RDC",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Que signifient les couleurs du drapeau, les armoiries, les paroles de l'hymne ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Identifier les emblèmes de la RDC. Expliquer leur signification. Chanter correctement l'hymne national et comprendre son sens.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le drapeau</div>
+<p>Le drapeau de la RDC est composé de bandes et symboles aux couleurs emblématiques de la nation : le bleu ciel (paix), le jaune (or, richesse du pays), le rouge (sang des martyrs). L'étoile symbolise l'unité et l'avenir.</p>
+<img data-image-id="EC3_IMG01" alt="Drapeau et armoiries de la RDC" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les armoiries</div>
+<p>Les armoiries comportent plusieurs éléments symboliques : une tête de léopard (force, courage), des flèches (protection), une lance, une pelle (travail, agriculture), une étoile, une devise. Elles représentent l'identité et les valeurs de la nation.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — L'hymne national</div>
+<p>L'hymne national de la RDC est le « Debout Congolais ». Il évoque la dignité, la liberté, l'unité, le travail et la fidélité à la patrie. Le chanter correctement, debout, dans le respect, fait partie des devoirs civiques.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Décris le drapeau de la RDC et explique la signification d'au moins deux de ses couleurs.</p>
+<p><strong>Ex. 2 :</strong> Chante l'hymne national et explique en une phrase son message principal.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>1)</strong> Bleu ciel = paix ; jaune = richesse ; rouge = sang des martyrs. L'étoile symbolise l'unité.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les emblèmes (drapeau, armoiries, hymne) incarnent l'identité et l'unité de la nation ; ils se respectent.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM ; Constitution de la RDC.</div>
+    `
+},
+{
+    title: "Leçon 6 — Le patriotisme et le profil du patriote",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce qu'être patriote aujourd'hui en RDC ? Peut-on critiquer son pays et être patriote ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir le patriotisme. Décrire le profil du patriote. Distinguer patriotisme et nationalisme excessif.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définition</div>
+<p>Le <strong>patriotisme</strong> est l'amour actif de la patrie : le souci du bien commun, le respect des lois, le travail honnête, la défense de la dignité nationale, la solidarité envers ses concitoyens. Ce n'est pas un sentiment passif : il se prouve par des actes.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Profil du patriote</div>
+<ul>
+<li><strong>Respecte les lois et les biens publics.</strong></li>
+<li><strong>Paie ses impôts.</strong></li>
+<li><strong>Travaille honnêtement et refuse la corruption.</strong></li>
+<li><strong>Défend la dignité de son pays</strong>, à l'intérieur comme à l'extérieur.</li>
+<li><strong>S'engage dans la communauté</strong> (école, quartier, associations).</li>
+<li><strong>Fait preuve de civisme et de solidarité.</strong></li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Patriotisme et critique</div>
+<p>Le patriote peut critiquer les décisions politiques de son pays : la critique constructive et le débat démocratique sont des actes patriotiques. Ce qui distingue le patriote du nationaliste excessif, c'est le refus de la haine de l'autre et la fidélité au bien commun plutôt qu'à un clan.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Débat</div>
+<p>« Qu'est-ce qu'être patriote aujourd'hui en RDC ? » — Débat argumenté, en respectant les opinions de chacun.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois actes concrets de patriotisme dans la vie quotidienne.</p>
+<p><strong>Ex. 2 :</strong> Explique pourquoi on peut critiquer son pays et rester patriote.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>1)</strong> Payer l'impôt, respecter les biens publics, refuser la corruption.</p>
+<p><strong>2)</strong> La critique constructive vise à améliorer le pays ; c'est un acte de responsabilité, pas de trahison.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le patriotisme est un engagement actif envers le bien commun, compatible avec la critique constructive.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM (CB2) ; manuel ECM 3e année.</div>
+    `
+},
+{
+    title: "Leçon 7 — Les vertus sociales et morales",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Quelles qualités définissent un bon citoyen ? Comment les cultiver ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Identifier les principales vertus civiques et morales. Distinguer vertus et anti-valeurs. Rédiger un engagement personnel.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les principales vertus</div>
+<ul>
+<li><strong>Sens de la justice :</strong> traiter chacun selon ses droits, refuser l'injustice.</li>
+<li><strong>Disponibilité :</strong> être prêt à aider, à servir.</li>
+<li><strong>Humilité :</strong> reconnaître ses limites, ne pas se croire supérieur.</li>
+<li><strong>Assiduité au travail :</strong> faire son devoir avec sérieux et régularité.</li>
+<li><strong>Respect :</strong> considérer la dignité de toute personne.</li>
+<li><strong>Protection de l'environnement :</strong> préserver le bien commun qu'est la nature.</li>
+<li><strong>Solidarité :</strong> aider les personnes en difficulté.</li>
+</ul>
+<img data-image-id="EC3_IMG03" alt="Tableau vertus / anti-valeurs" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Classe ces comportements en vertus ou anti-valeurs : aider un camarade en difficulté, tricher à un examen, respecter la file, insulter un enseignant.</p>
+<p><strong>Ex. 2 :</strong> Rédige un engagement personnel en trois phrases pour améliorer ton comportement civique.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Vertus : aider un camarade, respecter la file. Anti-valeurs : tricher, insulter.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les vertus civiques (justice, respect, assiduité, solidarité) se cultivent par des actes quotidiens.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM (CB2).</div>
+    `
+},
+{
+    title: "Leçon 8 — Les anti-valeurs à bannir",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Quels comportements détruisent la vie commune et comment les combattre ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Identifier les principales anti-valeurs. Comprendre les formes et conséquences de la corruption. Proposer des remèdes.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les principales anti-valeurs</div>
+<ul>
+<li><strong>L'injustice :</strong> refus de rendre à chacun son droit.</li>
+<li><strong>L'orgueil :</strong> mépris des autres, vanité excessive.</li>
+<li><strong>Le rançonnement :</strong> exiger un paiement indu pour un service dû.</li>
+<li><strong>La corruption :</strong> donner ou recevoir un avantage indu pour obtenir un service.</li>
+<li><strong>La délinquance :</strong> vol, violence, vandalisme.</li>
+<li><strong>Le manque de courtoisie :</strong> impolitesse, irrespect.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La corruption</div>
+<p>La <strong>corruption</strong> prend plusieurs formes : pots-de-vin, détournement de fonds publics, favoritisme, népotisme, trafic d'influence. Ses conséquences sont lourdes : détérioration des services publics, injustice, appauvrissement collectif, perte de confiance dans les institutions. La combattre suppose : transparence, sanction, éducation civique, exemplarité des responsables.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Analyse une situation de corruption (fournie par le professeur) : identifie la forme, la victime et les conséquences.</p>
+<p><strong>Ex. 2 :</strong> Propose deux remèdes concrets à la corruption dans un service public.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>2)</strong> Publier les procédures et les tarifs, mettre en place un mécanisme de plainte, sanctionner les auteurs.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les anti-valeurs (corruption, injustice, délinquance) détruisent la société ; la lutte commence par l'exemplarité personnelle.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM (CB2) ; documents de lutte contre la corruption.</div>
+    `
+},
+{
+    title: "Leçon 9 — La culture de la paix",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment régler un conflit sans violence ? Quels comportements favorisent la paix ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la paix sociale. Identifier les facteurs qui la favorisent. Maîtriser les techniques de résolution pacifique des conflits.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La paix sociale</div>
+<p>La <strong>paix sociale</strong> n'est pas seulement l'absence de guerre : c'est un état de relations positives entre les membres d'une communauté, fondé sur la justice, le respect et la coopération. Elle se construit au quotidien, à l'école, dans la famille, dans le quartier.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Facteurs favorables à la paix</div>
+<ul>
+<li>Le dialogue et l'écoute.</li>
+<li>Le respect des différences (ethniques, religieuses, sociales).</li>
+<li>La justice et l'équité.</li>
+<li>La solidarité et la tolérance.</li>
+<li>La formation à la gestion non violente des conflits.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Techniques de résolution pacifique</div>
+<ul>
+<li><strong>La négociation :</strong> les parties discutent directement pour trouver un accord.</li>
+<li><strong>La médiation :</strong> un tiers neutre aide les parties à trouver une solution. Le médiateur écoute, reformule, propose, sans imposer.</li>
+<li><strong>La conciliation :</strong> un tiers propose une solution que les parties acceptent.</li>
+<li><strong>L'arbitrage :</strong> un tiers tranche.</li>
+</ul>
+<img data-image-id="EC3_IMG04" alt="Schéma des étapes de la médiation" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Jeu de rôle : simule une médiation dans un conflit scolaire (moqueries, rivalité entre groupes).</p>
+<p><strong>Ex. 2 :</strong> Cite trois comportements qui favorisent la paix dans la classe.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>2)</strong> Écouter les autres, refuser les moqueries, régler les désaccords par le dialogue.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La paix se construit par le dialogue, la médiation et le respect des différences.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM (CB2) ; pratiques de médiation scolaire.</div>
+    `
+},
+{
+    title: "Leçon 10 — Le civisme fiscal et le bien commun",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi payer l'impôt est-il un acte de civisme ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rôle de l'impôt. Relier impôt et services publics. Reconnaître la valeur du bien commun.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — L'impôt</div>
+<p>L'<strong>impôt</strong> est un prélèvement obligatoire effectué par l'État pour financer les services publics : écoles, hôpitaux, routes, sécurité, justice, administration. Payer l'impôt n'est pas un don : c'est une contribution civique au fonctionnement de la société.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Lien impôt / services publics</div>
+<p>L'impôt finance le bien commun : quand il est bien utilisé, il améliore les services publics. Le civisme fiscal consiste à : déclarer ses revenus, payer ses taxes, exiger la transparence dans l'usage des fonds publics, refuser la fraude.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Respect du bien commun</div>
+<p>Le <strong>bien commun</strong> est ce qui appartient à tous : école, hôpital, route, parc, eau, air. Chacun a le devoir de le protéger, de ne pas le dégrader, de le partager équitablement.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Identifie trois actes de civisme fiscal et trois actes d'incivisme fiscal.</p>
+<p><strong>Ex. 2 :</strong> Explique pourquoi la fraude fiscale nuit à toute la société.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Civisme : payer ses taxes, exiger des reçus, dénoncer la fraude. Incivisme : ne pas déclarer ses revenus, payer des pots-de-vin pour éviter l'impôt, sous-déclarer.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Payer l'impôt, c'est financer le bien commun et assumer sa part de citoyenneté.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM (CB1) ; documents fiscaux RDC.</div>
+    `
+},
+{
+    title: "Leçon 11 — La protection de l'environnement comme devoir civique",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« L'environnement est-il un bien commun ? Que peut faire un élève pour le protéger ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre l'environnement comme bien commun. Identifier les atteintes. Adopter des gestes citoyens. Réaliser une action collective.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — L'environnement, bien commun</div>
+<p>L'environnement (air, eau, sols, forêts, biodiversité) est un bien commun : sa dégradation affecte tout le monde, en particulier les plus vulnérables. Le protéger est un devoir civique et moral.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Atteintes à l'environnement</div>
+<ul>
+<li><strong>Déchets :</strong> ordures jetées dans les rues, les cours d'eau.</li>
+<li><strong>Déforestation :</strong> coupe du bois, charbon de bois, agriculture sur brûlis.</li>
+<li><strong>Pollution :</strong> eau, air, sols (déchets industriels, plastiques).</li>
+<li><strong>Feux de brousse</strong> non contrôlés.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Gestes citoyens</div>
+<ul>
+<li>Jeter les déchets dans les poubelles, trier.</li>
+<li>Économiser l'eau et l'électricité.</li>
+<li>Planter et protéger les arbres.</li>
+<li>Éviter les feux de brousse inutiles.</li>
+<li>Sensibiliser ses camarades et sa famille.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Propose une action environnementale concrète à réaliser dans ton école (plantation d'arbres, journée de salubrité, tri des déchets).</p>
+<p><strong>Ex. 2 :</strong> Cite trois gestes individuels de protection de l'environnement.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>2)</strong> Jeter les déchets dans une poubelle, économiser l'eau, planter un arbre.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Protéger l'environnement, c'est protéger un bien commun ; chaque geste compte.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM ; documents environnementaux RDC.</div>
+    `
+},
+{
+    title: "Leçon 12 — Synthèse et évaluation",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Réviser les notions clés. Analyser une situation de civisme ou d'incivisme. Préparer l'évaluation finale.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Révision</div>
+<ul>
+<li><strong>Citoyenneté :</strong> droits et devoirs, symboles de la nation.</li>
+<li><strong>Constitution :</strong> norme suprême.</li>
+<li><strong>Patriotisme :</strong> engagement actif pour le bien commun.</li>
+<li><strong>Vertus et anti-valeurs :</strong> justice, respect, solidarité / corruption, injustice, délinquance.</li>
+<li><strong>Paix :</strong> dialogue, médiation.</li>
+<li><strong>Civisme fiscal :</strong> impôt et bien commun.</li>
+<li><strong>Environnement :</strong> bien commun à protéger.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Sujet type — Étude de cas + réflexion</div>
+<p>Un texte présente une situation de corruption dans un service public. Questions : identifier la forme de corruption, expliquer ses conséquences, proposer deux remèdes, rédiger un engagement personnel.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Grille d'évaluation</div>
+<ul>
+<li><strong>Connaissances :</strong> exactitude des notions.</li>
+<li><strong>Argumentation :</strong> cohérence du raisonnement.</li>
+<li><strong>Engagement :</strong> proposition concrète d'action citoyenne.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Analyse une situation de civisme ou d'incivisme et propose une amélioration.</p>
+<p><strong>Ex. 2 :</strong> Rédige un engagement personnel de trois lignes pour l'année.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>Une bonne analyse distingue les faits, les valeurs en jeu, les conséquences et les remèdes possibles.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'ECM forme le citoyen à agir avec civisme, morale et patriotisme dans la vie quotidienne.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'ECM ; Constitution de la RDC.</div>
+    `
+},
+{
+    title: "Évaluation finale — ECM 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 9 points sur 15, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "Un citoyen est :", options: ["Un membre d'un État avec des droits et des devoirs", "Une personne étrangère", "Un fonctionnaire uniquement", "Un membre d'une religion"], correct: 0 },
+{ text: "Parmi ces éléments, lequel n'est pas un symbole de la nation congolaise ?", options: ["Le drapeau", "Les armoiries", "L'hymne national", "Le billet de banque"], correct: 3 },
+{ text: "Quel est le principe qui relie les droits et les devoirs ?", options: ["La réciprocité", "L'anarchie", "L'arbitraire", "L'égoïsme"], correct: 0 },
+{ text: "Quel article de la Constitution congolaise est cité dans le programme pour la protection des personnes vivant avec handicap ?", options: ["Article 15", "Article 52", "Article 100", "Article 220"], correct: 1 },
+{ text: "La Constitution est appelée 'loi suprême' parce qu'elle :", options: ["Est la plus ancienne loi", "Organise l'État et s'impose à toutes les autres lois", "Est écrite en français uniquement", "Est révisée chaque année"], correct: 1 },
+{ text: "Lequel de ces symboles fait partie des emblèmes nationaux ?", options: ["Le drapeau", "Le timbre postal", "La monnaie", "La carte d'identité"], correct: 0 },
+{ text: "Un patriote se caractérise notamment par :", options: ["Le refus de payer l'impôt", "Le respect des lois et le souci du bien commun", "La critique systématique sans proposition", "Le mépris des autres peuples"], correct: 1 },
+{ text: "Parmi ces comportements, lequel est une vertu civique ?", options: ["L'injustice", "L'orgueil", "La solidarité", "La délinquance"], correct: 2 },
+{ text: "Lequel de ces comportements est une anti-valeur selon le programme d'ECM ?", options: ["L'assiduité au travail", "La corruption", "Le respect des personnes âgées", "La protection de l'environnement"], correct: 1 },
+{ text: "La corruption se définit comme :", options: ["Un échange de biens légitime", "Le fait de donner ou recevoir un avantage indu pour obtenir un service", "Une forme de solidarité", "Un impôt obligatoire"], correct: 1 },
+{ text: "Un facteur qui favorise la paix dans la communauté est :", options: ["Le silence forcé", "Le dialogue et la tolérance", "L'usage de la force", "L'exclusion des minorités"], correct: 1 },
+{ text: "La médiation est une technique de résolution pacifique où :", options: ["Un tiers tranche à la place des parties", "Un tiers neutre aide les parties à trouver une solution", "Les parties refusent de se parler", "La police impose une solution"], correct: 1 },
+{ text: "Pourquoi payer l'impôt est-il un acte de civisme ?", options: ["Parce que c'est obligatoire seulement pour les riches", "Parce que l'impôt finance les services publics et le bien commun", "Parce que cela donne un privilège", "Parce que c'est une tradition"], correct: 1 },
+{ text: "Lequel de ces gestes protège l'environnement ?", options: ["Jeter les déchets dans la rue", "Planter un arbre et économiser l'eau", "Brûler les forêts", "Utiliser beaucoup de plastique"], correct: 1 },
+{ text: "Un exemple d'action citoyenne concrète pour la classe serait :", options: ["Organiser une journée de salubrité", "Détruire le matériel scolaire", "Refuser de participer aux cours", "Insulter les enseignants"], correct: 0 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"ECM3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"count":14,"sizeMo":13,"sizes":{"1":808704,"2":1039680,"3":960768,"4":1080960,"5":972480,"6":937344,"7":1055616,"8":758208,"9":929856,"10":911808,"11":871872,"12":880128,"13":816960,"14":119424},"fallback":{"1":[["fr","Sommaire, Éducation Civique et Morale 3e année. Sommaire. Le cours d'Éducation Civique et Morale (E C M) forme le futur citoyen à vivre dans la société congolaise. Il porte sur trois dimensions: le civisme (connaissance des institutions et des symboles de l'État), la morale (vertus et anti-valeurs) et le patriotisme (engagement envers la nation). Note de transparence: le programme national d'E C M (DIPROMAD) est structuré par deux compétences de base (C B1: exprimer son civisme par des actes concrets; C B2: faire preuve de vertus, de valeurs morales, sociales et patriotiques). Les leçons ci-dessous sont une progression alignée sur ces compétences. Leçon 1, Citoyenneté et nation. Leçon 2, Droits et devoirs du citoyen. Leçon 3, Devoirs envers les parents, les autorités et les personnes vulnérables. Leçon 4, La Constitution et la loi fondamentale. Leçon 5, Les emblèmes de la R D C. Leçon 6, Le patriotisme et le profil du patriote. Leçon 7, Les vertus sociales et morales. Leçon 8, Les anti-valeurs à bannir. Leçon 9, La culture de la paix. Leçon 10, Le civisme fiscal et le bien commun. Leçon 11, La protection de l'environnement comme devoir civique. Leçon 12, Synthèse et évaluation. Une évaluation finale de 15 questions couvre l'ensemble des leçons."]],"2":[["fr","Leçon 1, Citoyenneté et nation. Situation. « Qu'est-ce qu'être citoyen congolais? Quels sont les symboles de la nation? ». Objectifs. Définir citoyen, nationalité, nation, État. Reconnaître les symboles de la nation. Identifier les responsabilités du citoyen. Théorie, Définitions. Le citoyen: membre d'un État, titulaire de droits et de devoirs définis par la loi. La nationalité: lien juridique entre un individu et un État. La nation: communauté d'hommes et de femmes partageant un territoire, une histoire et une volonté de vivre ensemble. L'État: organisation politique d'un territoire, dotée d'institutions, d'un gouvernement et de lois. Théorie, Les symboles de la nation. Le drapeau. Les armoiries. L'hymne national (le « Debout Congolais »). La devise nationale. Théorie, Droits et responsabilités. Le citoyen a des droits (liberté d'expression, d'association, d'éducation, de santé, de circulation…) et des responsabilités (respecter la loi, payer l'impôt, protéger les biens publics, participer à la vie de la cité, défendre la patrie). Droits et responsabilités sont indissociables. Exercices. Ex. 1: Distingue, dans la liste suivante, actes de civisme et d'incivisme: respecter la file, jeter les déchets dans la rue, aider une personne âgée, salir un mur public. Ex. 2: Cite trois symboles de la nation congolaise. Corrigé. 1) Civisme: respecter la file, aider une personne âgée. Incivisme: jeter les déchets dans la rue, salir un mur public. 2) Drapeau, armoiries, hymne national. À retenir. Le citoyen est membre d'un État avec des droits et des devoirs; les symboles de la nation incarnent son unité."]],"3":[["fr","Leçon 2, Droits et devoirs du citoyen. Situation. « Pourquoi les droits sont-ils accompagnés de devoirs? ». Objectifs. Identifier les droits fondamentaux. Reconnaître les devoirs correspondants. Comprendre la réciprocité droits ou devoirs. Théorie, Les droits fondamentaux. La Constitution de la R D C et la Déclaration universelle des droits de l'homme reconnaissent notamment: le droit à la vie, à la dignité, à la liberté d'expression, à l'éducation, à la santé, à un procès équitable, à la liberté de culte, à l'égalité devant la loi, à la protection de la famille. Théorie, Les devoirs correspondants. À chaque droit correspond un devoir. Le droit à l'éducation implique le devoir d'étudier; le droit à la liberté d'expression implique le devoir de respecter autrui; le droit à la protection de l'État implique le devoir de respecter les lois et de payer l'impôt. Théorie, Le principe de réciprocité. La vie en société repose sur un équilibre: si je réclame mes droits, je dois respecter ceux des autres et assumer mes devoirs. Un droit exercé sans responsabilité devient un abus. Exercices. Ex. 1: Associe chaque droit à un devoir correspondant: droit à l'éducation, droit à la santé, droit à la propriété. Ex. 2: Étudie un conflit de voisinage et propose une résolution respectueuse des droits de chacun. Corrigé indicatif. 1) Éducation, donc étudier sérieusement; santé, donc prendre soin de soi et respecter les consignes sanitaires; propriété, donc respecter la propriété d'autrui. À retenir. Les droits sont indissociables des devoirs: la société fonctionne sur la réciprocité."]],"4":[["fr","Leçon 3, Devoirs envers les parents, les autorités et les personnes vulnérables. Situation. « Comment se comporter avec ses parents, avec l'autorité, avec les personnes handicapées? ». Objectifs. Comprendre les devoirs envers les parents et les personnes âgées. Reconnaître l'autorité légitime. Respecter les personnes vivant avec handicap. Théorie, Respect des parents et des personnes âgées. Le respect des parents et des personnes âgées est un devoir moral et civique. Il se manifeste par l'obéissance raisonnable, l'écoute, l'aide, les soins, la considération. Ce respect n'exclut pas le dialogue, mais il suppose la reconnaissance de l'expérience et de l'autorité éducative. Théorie, Respect de l'autorité. L'autorité légitime (enseignants, chefs, agents publics, forces de l'ordre) exerce une mission au service du bien commun. La respecter, c'est reconnaître sa fonction, pas nécessairement être d'accord avec la personne qui l'exerce. Le respect de l'autorité va de pair avec le droit de contester pacifiquement et légalement une décision injuste. Théorie, Respect des personnes vivant avec handicap. La Constitution de la R D C (article 52) prévoit la protection et la promotion des droits des personnes vivant avec handicap. Ce respect se traduit par: l'accessibilité des lieux, la non-discrimination, la solidarité, l'inclusion scolaire et professionnelle. Exercices. Ex. 1: Rédige avec ta classe une courte charte de respect (5 à 6 engagements) applicable à la classe. Ex. 2: Cite trois gestes concrets de respect envers une personne handicapée dans ton école. Corrigé indicatif. 2) Céder le passage, aider à porter des charges, ne pas se moquer, adapter les activités sportives. À retenir. Le respect des parents, de l'autorité et des personnes vulnérables est un devoir civique et moral."]],"5":[["fr","Leçon 4, La Constitution et la loi fondamentale. Situation. « Pourquoi dit-on que la Constitution est la 'loi suprême' du pays? ». Objectifs. Définir la Constitution et son importance. Comprendre sa structure générale. Identifier quelques articles relatifs aux droits de l'enfant. Théorie, Définition et importance. La Constitution est le texte fondamental qui organise l'État: elle définit les institutions, répartit les pouvoirs, énonce les droits fondamentaux et fixe les règles de la vie commune. Toutes les autres lois doivent être conformes à la Constitution: c'est la loi suprême. Théorie, Structure générale (initiation). La Constitution congolaise comprend: un préambule, des dispositions générales, les droits et devoirs, l'organisation des pouvoirs (exécutif, législatif, judiciaire), les institutions d'appui à la démocratie, les provinces, la révision constitutionnelle et les dispositions finales. Théorie, Droits de l'enfant. La Constitution garantit notamment la protection de l'enfant, le droit à l'éducation, à la santé, à la protection contre les mauvais traitements, au nom et à la nationalité. Ces droits doivent être connus pour être respectés. Exercices. Ex. 1: Recherche un article de la Constitution relatif à l'éducation et explique-le en une phrase. Ex. 2: Explique pourquoi une loi qui contredirait la Constitution ne peut pas être appliquée. Corrigé indicatif. 2) La Constitution est au sommet de la hiérarchie des normes; toute loi contraire est nulle (contrôle de constitutionnalité). À retenir. La Constitution est la norme suprême; elle organise l'État et protège les droits fondamentaux."]],"6":[["fr","Leçon 5, Les emblèmes de la R D C. Situation. « Que signifient les couleurs du drapeau, les armoiries, les paroles de l'hymne? ». Objectifs. Identifier les emblèmes de la R D C. Expliquer leur signification. Chanter correctement l'hymne national et comprendre son sens. Théorie, Le drapeau. Le drapeau de la R D C est composé de bandes et symboles aux couleurs emblématiques de la nation: le bleu ciel (paix), le jaune (or, richesse du pays), le rouge (sang des martyrs). L'étoile symbolise l'unité et l'avenir. Théorie, Les armoiries. Les armoiries comportent plusieurs éléments symboliques: une tête de léopard (force, courage), des flèches (protection), une lance, une pelle (travail, agriculture), une étoile, une devise. Elles représentent l'identité et les valeurs de la nation. Théorie, L'hymne national. L'hymne national de la R D C est le « Debout Congolais ». Il évoque la dignité, la liberté, l'unité, le travail et la fidélité à la patrie. Le chanter correctement, debout, dans le respect, fait partie des devoirs civiques. Exercices. Ex. 1: Décris le drapeau de la R D C et explique la signification d'au moins deux de ses couleurs. Ex. 2: Chante l'hymne national et explique en une phrase son message principal. Corrigé indicatif. 1) Bleu ciel égale paix; jaune égale richesse; rouge égale sang des martyrs. L'étoile symbolise l'unité. À retenir. Les emblèmes (drapeau, armoiries, hymne) incarnent l'identité et l'unité de la nation; ils se respectent."]],"7":[["fr","Leçon 6, Le patriotisme et le profil du patriote. Situation. « Qu'est-ce qu'être patriote aujourd'hui en R D C? Peut-on critiquer son pays et être patriote? ». Objectifs. Définir le patriotisme. Décrire le profil du patriote. Distinguer patriotisme et nationalisme excessif. Théorie, Définition. Le patriotisme est l'amour actif de la patrie: le souci du bien commun, le respect des lois, le travail honnête, la défense de la dignité nationale, la solidarité envers ses concitoyens. Ce n'est pas un sentiment passif: il se prouve par des actes. Théorie, Profil du patriote. Respecte les lois et les biens publics. Paie ses impôts. Travaille honnêtement et refuse la corruption. Défend la dignité de son pays, à l'intérieur comme à l'extérieur. S'engage dans la communauté (école, quartier, associations). Fait preuve de civisme et de solidarité. Théorie, Patriotisme et critique. Le patriote peut critiquer les décisions politiques de son pays: la critique constructive et le débat démocratique sont des actes patriotiques. Ce qui distingue le patriote du nationaliste excessif, c'est le refus de la haine de l'autre et la fidélité au bien commun plutôt qu'à un clan. Débat. « Qu'est-ce qu'être patriote aujourd'hui en R D C? », Débat argumenté, en respectant les opinions de chacun. Exercices. Ex. 1: Cite trois actes concrets de patriotisme dans la vie quotidienne. Ex. 2: Explique pourquoi on peut critiquer son pays et rester patriote. Corrigé indicatif. 1) Payer l'impôt, respecter les biens publics, refuser la corruption. 2) La critique constructive vise à améliorer le pays; c'est un acte de responsabilité, pas de trahison. À retenir. Le patriotisme est un engagement actif envers le bien commun, compatible avec la critique constructive."]],"8":[["fr","Leçon 7, Les vertus sociales et morales. Situation. « Quelles qualités définissent un bon citoyen? Comment les cultiver? ». Objectifs. Identifier les principales vertus civiques et morales. Distinguer vertus et anti-valeurs. Rédiger un engagement personnel. Théorie, Les principales vertus. Sens de la justice: traiter chacun selon ses droits, refuser l'injustice. Disponibilité: être prêt à aider, à servir. Humilité: reconnaître ses limites, ne pas se croire supérieur. Assiduité au travail: faire son devoir avec sérieux et régularité. Respect: considérer la dignité de toute personne. Protection de l'environnement: préserver le bien commun qu'est la nature. Solidarité: aider les personnes en difficulté. Exercices. Ex. 1: Classe ces comportements en vertus ou anti-valeurs: aider un camarade en difficulté, tricher à un examen, respecter la file, insulter un enseignant. Ex. 2: Rédige un engagement personnel en trois phrases pour améliorer ton comportement civique. Corrigé. 1) Vertus: aider un camarade, respecter la file. Anti-valeurs: tricher, insulter. À retenir. Les vertus civiques (justice, respect, assiduité, solidarité) se cultivent par des actes quotidiens."]],"9":[["fr","Leçon 8, Les anti-valeurs à bannir. Situation. « Quels comportements détruisent la vie commune et comment les combattre? ». Objectifs. Identifier les principales anti-valeurs. Comprendre les formes et conséquences de la corruption. Proposer des remèdes. Théorie, Les principales anti-valeurs. L'injustice: refus de rendre à chacun son droit. L'orgueil: mépris des autres, vanité excessive. Le rançonnement: exiger un paiement indu pour un service dû. La corruption: donner ou recevoir un avantage indu pour obtenir un service. La délinquance: vol, violence, vandalisme. Le manque de courtoisie: impolitesse, irrespect. Théorie, La corruption. La corruption prend plusieurs formes: pots-de-vin, détournement de fonds publics, favoritisme, népotisme, trafic d'influence. Ses conséquences sont lourdes: détérioration des services publics, injustice, appauvrissement collectif, perte de confiance dans les institutions. La combattre suppose: transparence, sanction, éducation civique, exemplarité des responsables. Exercices. Ex. 1: Analyse une situation de corruption (fournie par le professeur): identifie la forme, la victime et les conséquences. Ex. 2: Propose deux remèdes concrets à la corruption dans un service public. Corrigé indicatif. 2) Publier les procédures et les tarifs, mettre en place un mécanisme de plainte, sanctionner les auteurs. À retenir. Les anti-valeurs (corruption, injustice, délinquance) détruisent la société; la lutte commence par l'exemplarité personnelle."]],"10":[["fr","Leçon 9, La culture de la paix. Situation. « Comment régler un conflit sans violence? Quels comportements favorisent la paix? ». Objectifs. Définir la paix sociale. Identifier les facteurs qui la favorisent. Maîtriser les techniques de résolution pacifique des conflits. Théorie, La paix sociale. La paix sociale n'est pas seulement l'absence de guerre: c'est un état de relations positives entre les membres d'une communauté, fondé sur la justice, le respect et la coopération. Elle se construit au quotidien, à l'école, dans la famille, dans le quartier. Théorie, Facteurs favorables à la paix. Le dialogue et l'écoute. Le respect des différences (ethniques, religieuses, sociales). La justice et l'équité. La solidarité et la tolérance. La formation à la gestion non violente des conflits. Théorie, Techniques de résolution pacifique. La négociation: les parties discutent directement pour trouver un accord. La médiation: un tiers neutre aide les parties à trouver une solution. Le médiateur écoute, reformule, propose, sans imposer. La conciliation: un tiers propose une solution que les parties acceptent. L'arbitrage: un tiers tranche. Exercices. Ex. 1: Jeu de rôle: simule une médiation dans un conflit scolaire (moqueries, rivalité entre groupes). Ex. 2: Cite trois comportements qui favorisent la paix dans la classe. Corrigé indicatif. 2) Écouter les autres, refuser les moqueries, régler les désaccords par le dialogue. À retenir. La paix se construit par le dialogue, la médiation et le respect des différences."]],"11":[["fr","Leçon 10, Le civisme fiscal et le bien commun. Situation. « Pourquoi payer l'impôt est-il un acte de civisme? ». Objectifs. Comprendre le rôle de l'impôt. Relier impôt et services publics. Reconnaître la valeur du bien commun. Théorie, L'impôt. L'impôt est un prélèvement obligatoire effectué par l'État pour financer les services publics: écoles, hôpitaux, routes, sécurité, justice, administration. Payer l'impôt n'est pas un don: c'est une contribution civique au fonctionnement de la société. Théorie, Lien impôt ou services publics. L'impôt finance le bien commun: quand il est bien utilisé, il améliore les services publics. Le civisme fiscal consiste à: déclarer ses revenus, payer ses taxes, exiger la transparence dans l'usage des fonds publics, refuser la fraude. Théorie, Respect du bien commun. Le bien commun est ce qui appartient à tous: école, hôpital, route, parc, eau, air. Chacun a le devoir de le protéger, de ne pas le dégrader, de le partager équitablement. Exercices. Ex. 1: Identifie trois actes de civisme fiscal et trois actes d'incivisme fiscal. Ex. 2: Explique pourquoi la fraude fiscale nuit à toute la société. Corrigé. 1) Civisme: payer ses taxes, exiger des reçus, dénoncer la fraude. Incivisme: ne pas déclarer ses revenus, payer des pots-de-vin pour éviter l'impôt, sous-déclarer. À retenir. Payer l'impôt, c'est financer le bien commun et assumer sa part de citoyenneté."]],"12":[["fr","Leçon 11, La protection de l'environnement comme devoir civique. Situation. « L'environnement est-il un bien commun? Que peut faire un élève pour le protéger? ». Objectifs. Comprendre l'environnement comme bien commun. Identifier les atteintes. Adopter des gestes citoyens. Réaliser une action collective. Théorie, L'environnement, bien commun. L'environnement (air, eau, sols, forêts, biodiversité) est un bien commun: sa dégradation affecte tout le monde, en particulier les plus vulnérables. Le protéger est un devoir civique et moral. Théorie, Atteintes à l'environnement. Déchets: ordures jetées dans les rues, les cours d'eau. Déforestation: coupe du bois, charbon de bois, agriculture sur brûlis. Pollution: eau, air, sols (déchets industriels, plastiques). Feux de brousse non contrôlés. Théorie, Gestes citoyens. Jeter les déchets dans les poubelles, trier. Économiser l'eau et l'électricité. Planter et protéger les arbres. Éviter les feux de brousse inutiles. Sensibiliser ses camarades et sa famille. Exercices. Ex. 1: Propose une action environnementale concrète à réaliser dans ton école (plantation d'arbres, journée de salubrité, tri des déchets). Ex. 2: Cite trois gestes individuels de protection de l'environnement. Corrigé indicatif. 2) Jeter les déchets dans une poubelle, économiser l'eau, planter un arbre. À retenir. Protéger l'environnement, c'est protéger un bien commun; chaque geste compte."]],"13":[["fr","Leçon 12, Synthèse et évaluation. Objectifs. Réviser les notions clés. Analyser une situation de civisme ou d'incivisme. Préparer l'évaluation finale. Révision. Citoyenneté: droits et devoirs, symboles de la nation. Constitution: norme suprême. Patriotisme: engagement actif pour le bien commun. Vertus et anti-valeurs: justice, respect, solidarité ou corruption, injustice, délinquance. Paix: dialogue, médiation. Civisme fiscal: impôt et bien commun. Environnement: bien commun à protéger. Sujet type, Étude de cas plus réflexion. Un texte présente une situation de corruption dans un service public. Questions: identifier la forme de corruption, expliquer ses conséquences, proposer deux remèdes, rédiger un engagement personnel. Grille d'évaluation. Connaissances: exactitude des notions. Argumentation: cohérence du raisonnement. Engagement: proposition concrète d'action citoyenne. Exercices. Ex. 1: Analyse une situation de civisme ou d'incivisme et propose une amélioration. Ex. 2: Rédige un engagement personnel de trois lignes pour l'année. Corrigé indicatif. Une bonne analyse distingue les faits, les valeurs en jeu, les conséquences et les remèdes possibles. À retenir. L'E C M forme le citoyen à agir avec civisme, morale et patriotisme dans la vie quotidienne."]],"14":[["fr","Évaluation finale, E C M 3e année. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 9 points sur 15, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

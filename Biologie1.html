@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="vert">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Biologie</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Biologie";
+const slides = [
+{
+    title: "Sommaire — Biologie 1re secondaire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>La biologie t'apprend à comprendre la vie : la cellule, la reproduction, les relations entre les êtres vivants et leur milieu. Dans ce cours, tu vas observer, schématiser et expliquer des phénomènes qui concernent ton corps et ton environnement. Tu n'as pas besoin d'un microscope pour commencer : les schémas et les observations à l'œil nu suffisent.</p>
+<ul>
+<li>Leçon 1 — La découverte de la cellule et la théorie cellulaire</li>
+<li>Leçon 2 — La cellule animale et la cellule végétale</li>
+<li>Leçon 3 — Les organites cellulaires et leurs fonctions</li>
+<li>Leçon 4 — Le cycle cellulaire</li>
+<li>Leçon 5 — La mitose</li>
+<li>Leçon 6 — Les appareils reproducteurs</li>
+<li>Leçon 7 — Les hormones sexuelles et la puberté</li>
+<li>Leçon 8 — Fécondation, grossesse et hygiène</li>
+<li>Leçon 9 — Les facteurs écologiques</li>
+<li>Leçon 10 — Les relations entre êtres vivants</li>
+<li>Leçon 11 — Les écosystèmes de la RDC</li>
+<li>Leçon 12 — Biodiversité et protection de l'environnement</li>
+</ul>
+<p>Une évaluation finale de 36 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD, 2021), Fiches pédagogiques 2025. Wikimedia Commons (fiches des images).</div>
+    `
+},
+{
+    title: "Leçon 1 — La découverte de la cellule et la théorie cellulaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Tous les êtres vivants — arbre, poisson, être humain — sont faits de cellules. Mais qui a découvert la cellule pour la première fois ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Raconter la découverte de la cellule. Énoncer les trois principes de la théorie cellulaire. Comprendre que tous les êtres vivants sont constitués de cellules. Prérequis : aucun.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>En 1665, Robert Hooke observe au microscope une fine coupe de liège et voit de petites loges qu'il appelle <em>cellulae</em>. C'est la première observation de cellules.</p>
+<p>Au XIXe siècle, Schleiden (1838) et Schwann (1839) montrent que les plantes et les animaux sont constitués de cellules. Virchow (1855) complète : « Toute cellule provient d'une cellule. »</p>
+<p><strong>Théorie cellulaire (3 principes) :</strong></p>
+<ol>
+<li>Tous les êtres vivants sont constitués d'une ou plusieurs cellules.</li>
+<li>La cellule est l'unité structurale et fonctionnelle de la vie.</li>
+<li>Toute cellule provient d'une cellule préexistante par division.</li>
+</ol>
+</div>
+<img src="images/Biologie1_1.jpg" alt="Microscope optique" data-image-id="Biologie1_1" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Pour observer des cellules : utiliser un microscope ou une loupe, préparer une lame mince. Pour représenter une cellule : dessiner au crayon, légender, indiquer le grossissement.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une feuille d'hibiscus contient des cellules observables au microscope. Sans microscope, on peut comprendre la structure cellulaire à partir de schémas.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les trois principes de la théorie cellulaire.</p>
+<details><summary>Corrigé</summary>
+<p>1) Tous les êtres vivants sont constitués de cellules ; 2) la cellule est l'unité structurale et fonctionnelle de la vie ; 3) toute cellule provient d'une cellule préexistante.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La cellule est l'unité de base du vivant ; la théorie cellulaire fondée au XIXe siècle reste le socle de la biologie.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 2 — La cellule animale et la cellule végétale",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Une cellule de feuille et une cellule de peau se ressemblent-elles ? Qu'est-ce qui les distingue ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Décrire les principales parties d'une cellule. Distinguer la cellule animale de la cellule végétale. Schématiser les deux types de cellules.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les deux types de cellules sont eucaryotes : elles possèdent un noyau.</p>
+<p><strong>Cellule animale :</strong> membrane plasmique, cytoplasme, noyau, mitochondries. Pas de paroi, pas de chloroplastes.</p>
+<p><strong>Cellule végétale :</strong> paroi cellulosique, chloroplastes (pour la photosynthèse), grande vacuole centrale.</p>
+</div>
+<img src="images/Biologie1_2.jpg" alt="Cellule animale avec organites" data-image-id="Biologie1_2" onerror="this.style.display='none'">
+<img src="images/Biologie1_3.jpg" alt="Cellule végétale avec paroi et chloroplastes" data-image-id="Biologie1_3" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Schématiser une cellule : dessiner la forme, placer le noyau, le cytoplasme, la membrane, puis les organites spécifiques. Comparer les deux cellules dans un tableau.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une cellule de feuille de manioc possède une paroi et des chloroplastes. Une cellule de la peau humaine a une membrane souple et de petites vacuoles.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux éléments présents dans la cellule végétale et absents dans la cellule animale.</p>
+<details><summary>Corrigé</summary>
+<p>La paroi cellulosique et les chloroplastes.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les cellules animale et végétale partagent une organisation commune mais diffèrent par la paroi, les chloroplastes et la vacuole.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 3 — Les organites cellulaires et leurs fonctions",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Dans une usine, chaque atelier a un rôle. Dans une cellule, chaque organite a aussi un rôle. Lesquels ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Identifier les principaux organites. Associer chaque organite à sa fonction. Comprendre la cellule comme une usine intégrée.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<ul>
+<li><strong>Noyau :</strong> contient l'ADN, dirige l'activité cellulaire.</li>
+<li><strong>Mitochondrie :</strong> produit l'énergie.</li>
+<li><strong>Chloroplaste (végétale) :</strong> réalise la photosynthèse.</li>
+<li><strong>Ribosome :</strong> fabrique les protéines.</li>
+<li><strong>Membrane plasmique :</strong> contrôle les échanges.</li>
+</ul>
+</div>
+<img src="images/Biologie1_5.jpg" alt="Mitochondrie" data-image-id="Biologie1_5" onerror="this.style.display='none'">
+<img src="images/Biologie1_6.jpg" alt="Chloroplaste" data-image-id="Biologie1_6" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Associer chaque organite à une image (centrale électrique = mitochondrie, cuisinière = chloroplaste, bibliothèque = noyau).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une cellule musculaire contient beaucoup de mitochondries car elle a besoin de beaucoup d'énergie.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Associe chaque organite à sa fonction : noyau, mitochondrie, ribosome.</p>
+<details><summary>Corrigé</summary>
+<p>Noyau ➔ information génétique ; mitochondrie ➔ énergie ; ribosome ➔ protéines.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La cellule fonctionne comme une usine intégrée où chaque organite remplit une fonction spécialisée.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 4 — Le cycle cellulaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Une cellule ne se divise pas n'importe quand. Comment sait-elle quand se diviser ? Que fait-elle entre deux divisions ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Définir le cycle cellulaire. Distinguer l'interphase et la mitose. Comprendre la régulation du cycle.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>cycle cellulaire</strong> est la suite d'événements entre la formation d'une cellule et sa division.</p>
+<ul>
+<li><strong>Interphase (la plus longue) :</strong> la cellule grandit, copie son ADN et se prépare à la division.</li>
+<li><strong>Phase M (mitose) :</strong> division du noyau et du cytoplasme, aboutissant à deux cellules filles.</li>
+</ul>
+</div>
+<img src="images/Biologie1_7.jpg" alt="Cycle cellulaire" data-image-id="Biologie1_7" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Représenter le cycle cellulaire par un cercle divisé en interphase (majoritaire) et phase M (courte).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Dans la peau humaine, les cellules se divisent régulièrement pour remplacer les cellules mortes.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quelles sont les deux grandes phases du cycle cellulaire ?</p>
+<details><summary>Corrigé</summary>
+<p>L'interphase et la phase M (mitose).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le cycle cellulaire est une suite ordonnée d'événements qui permet à une cellule de grandir, de copier son ADN et de se diviser.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 5 — La mitose",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Une cellule mère donne deux cellules filles identiques. Comment cela se passe-t-il étape par étape ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Décrire les étapes de la mitose. Comprendre son rôle dans la croissance et la réparation. Distinguer mitose et méiose (introduction).</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>mitose</strong> est la division qui produit deux cellules filles identiques à la cellule mère.</p>
+<p><strong>4 phases :</strong></p>
+<ol>
+<li><strong>Prophase :</strong> les chromosomes se condensent.</li>
+<li><strong>Métaphase :</strong> les chromosomes s'alignent sur la plaque équatoriale.</li>
+<li><strong>Anaphase :</strong> les chromatides se séparent.</li>
+<li><strong>Télophase :</strong> les noyaux se reforment, la cellule se divise.</li>
+</ol>
+</div>
+<img src="images/Biologie1_8.jpg" alt="Les étapes de la mitose" data-image-id="Biologie1_8" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Schématiser les quatre phases en montrant la condensation, l'alignement, la séparation et la formation des deux noyaux.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Quand une personne se coupe, les cellules de la peau se divisent par mitose pour refermer la plaie.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les quatre phases de la mitose dans l'ordre.</p>
+<details><summary>Corrigé</summary>
+<p>Prophase, métaphase, anaphase, télophase.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La mitose est une division conservatrice qui assure la croissance, le renouvellement et la réparation des tissus.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 6 — Les appareils reproducteurs",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment l'être humain peut-il transmettre la vie ? Quels organes interviennent dans la reproduction ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Identifier les organes de l'appareil reproducteur masculin et féminin. Comprendre leurs fonctions. Adopter un vocabulaire scientifique et respectueux.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Appareil masculin :</strong> testicules (production des spermatozoïdes), épididymes, canaux déférents, pénis.</p>
+<p><strong>Appareil féminin :</strong> ovaires (production des ovules), trompes de Fallope, utérus, vagin.</p>
+<p>La reproduction humaine est sexuée : elle nécessite la rencontre d'un spermatozoïde et d'un ovule.</p>
+</div>
+<img src="images/Biologie1_9.jpg" alt="Appareil reproducteur masculin" data-image-id="Biologie1_9" onerror="this.style.display='none'">
+<img src="images/Biologie1_10.jpg" alt="Appareil reproducteur féminin" data-image-id="Biologie1_10" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Légender un schéma de l'appareil reproducteur masculin et féminin. Utiliser un vocabulaire scientifique exact.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Chez le garçon, les testicules produisent des spermatozoïdes. Chez la fille, les ovaires libèrent un ovule par cycle.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quel organe produit les spermatozoïdes ? Les ovules ?</p>
+<details><summary>Corrigé</summary>
+<p>Les testicules ; les ovaires.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les appareils reproducteurs masculin et féminin produisent les gamètes et permettent la rencontre des cellules reproductrices.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 7 — Les hormones sexuelles et la puberté",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« À l'adolescence, le corps change : voix, pilosité, croissance. Qu'est-ce qui déclenche ces transformations ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Définir une hormone. Identifier les principales hormones sexuelles. Expliquer les changements de la puberté.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Une <strong>hormone</strong> est une substance chimique produite par une glande, transportée par le sang, qui agit sur un organe cible.</p>
+<ul>
+<li><strong>Testostérone :</strong> produite par les testicules ; responsable des caractères masculins.</li>
+<li><strong>Œstrogènes / progestérone :</strong> produites par les ovaires ; responsables des caractères féminins.</li>
+</ul>
+<p>La <strong>puberté</strong> est la période de transition de l'enfance à l'âge adulte.</p>
+</div>
+<img src="images/Biologie1_11.jpg" alt="Hormones sexuelles et organes cibles" data-image-id="Biologie1_11" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Relier chaque hormone à son organe producteur et à ses effets. Aborder la puberté avec respect et sans gêne.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Chez le garçon, la testostérone provoque l'apparition de la barbe et la mue de la voix. Chez la fille, les œstrogènes déclenchent le développement des seins.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quelle hormone est responsable des caractères sexuels masculins ?</p>
+<details><summary>Corrigé</summary>
+<p>La testostérone.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les hormones sexuelles déclenchent et maintiennent les caractères sexuels ; la puberté est une étape normale du développement.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 8 — Fécondation, grossesse et hygiène",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment un ovule fécondé devient-il un bébé ? Que se passe-t-il pendant neuf mois ? Et comment prendre soin de son corps à la puberté ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Décrire la fécondation et la nidation. Expliquer les grandes étapes de la grossesse. Adopter une hygiène adaptée à la puberté.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Fécondation :</strong> rencontre d'un spermatozoïde et d'un ovule dans la trompe de Fallope.</p>
+<p><strong>Nidation :</strong> le zygote s'implante dans la paroi de l'utérus.</p>
+<p><strong>Grossesse :</strong> environ 9 mois.</p>
+<p><strong>Hygiène :</strong> se laver régulièrement, changer de sous-vêtements, utiliser des protections hygiéniques.</p>
+</div>
+<img src="images/Biologie1_12.jpg" alt="Fécondation et nidation" data-image-id="Biologie1_12" onerror="this.style.display='none'">
+<img src="images/Biologie1_13.jpg" alt="Étapes de la grossesse" data-image-id="Biologie1_13" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Schématiser la fécondation, la nidation et les étapes de la grossesse. Aborder l'hygiène sans tabou.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une fille de 12 ans qui a ses premières règles doit utiliser des protections hygiéniques et se laver régulièrement.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Où a lieu la fécondation ?</p>
+<details><summary>Corrigé</summary>
+<p>Dans la trompe de Fallope.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La fécondation et la grossesse sont des processus biologiques ; l'hygiène à la puberté est essentielle pour la santé et le bien-être.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 9 — Les facteurs écologiques",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi les plantes ne poussent-elles pas de la même façon au bord du fleuve et sur une colline sèche ? Qu'est-ce qui influence leur développement ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Définir un facteur écologique. Distinguer facteurs biotiques et abiotiques. Comprendre leur influence sur les êtres vivants.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Un <strong>facteur écologique</strong> est un élément du milieu qui influence les êtres vivants.</p>
+<ul>
+<li><strong>Facteurs abiotiques (non vivants) :</strong> température, lumière, eau, humidité, sol.</li>
+<li><strong>Facteurs biotiques (vivants) :</strong> prédation, compétition, parasitisme.</li>
+</ul>
+</div>
+<img src="images/Biologie1_14.jpg" alt="Facteurs biotiques et abiotiques" data-image-id="Biologie1_14" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Classer les facteurs dans un tableau à deux colonnes (abiotiques / biotiques). Observer un milieu et noter les facteurs présents.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Dans la forêt du bassin du Congo, l'humidité et la lumière sont des facteurs abiotiques majeurs ; la compétition entre les arbres est un facteur biotique.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Classe : température, prédation, lumière, compétition.</p>
+<details><summary>Corrigé</summary>
+<p>Abiotiques : température, lumière ; biotiques : prédation, compétition.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les facteurs écologiques (biotiques et abiotiques) déterminent la répartition et le comportement des êtres vivants.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 10 — Les relations entre êtres vivants",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Dans une forêt, les arbres, les insectes, les oiseaux et les champignons vivent ensemble. S'aident-ils ou se nuisent-ils ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Identifier les principales relations interspécifiques. Distinguer relations positives et négatives. Comprendre l'équilibre d'un écosystème.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Relations positives :</strong> symbiose (bénéfice réciproque), commensalisme, mutualisme.</p>
+<p><strong>Relations négatives :</strong> prédation, parasitisme, compétition.</p>
+<p>Ces relations maintiennent l'équilibre de l'écosystème.</p>
+</div>
+<img src="images/Biologie1_15.jpg" alt="Chaîne alimentaire" data-image-id="Biologie1_15" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Construire une chaîne alimentaire simple (herbe ➔ antilope ➔ lion). Classer les relations en positives et négatives.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Dans le parc des Virunga, les lions prédatent les antilopes ; les vautours consomment les carcasses.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quelle est la différence entre prédation et parasitisme ?</p>
+<details><summary>Corrigé</summary>
+<p>Le prédateur tue et consomme sa proie ; le parasite vit aux dépens de son hôte sans le tuer immédiatement.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les relations entre êtres vivants sont variées et assurent l'équilibre des écosystèmes.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 11 — Les écosystèmes de la RDC",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« La RDC possède une forêt immense, des savanes, des fleuves et des lacs. Quels sont les grands écosystèmes du pays ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Identifier les grands écosystèmes congolais. Comprendre leur importance. Relier biodiversité et équilibre écologique.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<ul>
+<li><strong>Forêt équatoriale :</strong> forêt dense, humide, très riche en biodiversité.</li>
+<li><strong>Savanes :</strong> herbes hautes, arbres dispersés.</li>
+<li><strong>Écosystèmes aquatiques :</strong> fleuve Congo, lacs.</li>
+<li><strong>Montagnes :</strong> végétation adaptée au froid.</li>
+</ul>
+</div>
+<img src="images/Biologie1_16.jpg" alt="Forêt du bassin du Congo" data-image-id="Biologie1_16" onerror="this.style.display='none'">
+<img src="images/Biologie1_17.jpg" alt="Savane africaine" data-image-id="Biologie1_17" onerror="this.style.display='none'">
+<img src="images/Biologie1_18.jpg" alt="Fleuve Congo" data-image-id="Biologie1_18" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Localiser les grands écosystèmes sur une carte de la RDC. Relier chaque écosystème à ses espèces emblématiques.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>La forêt du bassin du Congo abrite des espèces uniques (bonobo, okapi) et joue un rôle majeur dans la régulation du climat.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois grands écosystèmes de la RDC.</p>
+<details><summary>Corrigé</summary>
+<p>Forêt équatoriale, savane, écosystèmes aquatiques (ou montagnes).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La RDC possède des écosystèmes diversifiés et précieux, qui abritent une biodiversité exceptionnelle.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Leçon 12 — Biodiversité et protection de l'environnement",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi dit-on que la RDC est un pays mégadivers ? Quelles menaces pèsent sur sa forêt et sa faune ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Comprendre la notion de biodiversité. Identifier les menaces qui pèsent sur elle en RDC. Proposer des actions de protection.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>biodiversité</strong> désigne la diversité des êtres vivants et des écosystèmes.</p>
+<p><strong>Menaces :</strong> déforestation, braconnage, pollution, changement climatique.</p>
+<p><strong>Actions :</strong> création d'aires protégées (Virunga, Salonga), reboisement, éducation environnementale.</p>
+</div>
+<img src="images/Biologie1_19.jpg" alt="Gorille de montagne" data-image-id="Biologie1_19" onerror="this.style.display='none'">
+<img src="images/Biologie1_20.jpg" alt="Déforestation en RDC" data-image-id="Biologie1_20" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Identifier les causes et les conséquences de la perte de biodiversité. Proposer des actions à l'échelle locale et nationale.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Le parc national des Virunga abrite les derniers gorilles de montagne. Sa protection est un enjeu national et mondial.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux menaces qui pèsent sur la biodiversité en RDC.</p>
+<details><summary>Corrigé</summary>
+<p>Déforestation et braconnage (ou pollution, exploitation minière).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La biodiversité congolaise est exceptionnelle mais menacée ; sa protection est une responsabilité collective.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de Biologie (DIPROMAD).</div>
+    `
+},
+{
+    title: "Évaluation finale — Biologie 1re secondaire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "La cellule a été découverte par :", options: ["Robert Hooke", "Louis Pasteur", "Charles Darwin"], correct: 0 },
+{ text: "La théorie cellulaire affirme que :", options: ["Seuls les animaux ont des cellules", "Tous les êtres vivants sont constitués de cellules", "Les cellules naissent spontanément"], correct: 1 },
+{ text: "La cellule végétale se distingue de la cellule animale par :", options: ["L'absence de noyau", "La présence de mitochondries", "La présence d'une paroi et de chloroplastes"], correct: 2 },
+{ text: "Le noyau contient :", options: ["L'information génétique (ADN)", "L'énergie", "Les protéines"], correct: 0 },
+{ text: "La mitochondrie produit :", options: ["Les protéines", "L'énergie", "La paroi"], correct: 1 },
+{ text: "Le chloroplaste réalise :", options: ["La digestion", "La respiration", "La photosynthèse"], correct: 2 },
+{ text: "Le cycle cellulaire comprend :", options: ["L'interphase et la phase M", "La prophase et la télophase uniquement", "La mitose et la méiose"], correct: 0 },
+{ text: "L'interphase est la phase :", options: ["La plus courte", "La plus longue", "De division"], correct: 1 },
+{ text: "La mitose produit :", options: ["Quatre cellules différentes", "Une seule cellule", "Deux cellules identiques"], correct: 2 },
+{ text: "L'ordre des phases de la mitose est :", options: ["Prophase, métaphase, anaphase, télophase", "Métaphase, prophase, télophase, anaphase", "Anaphase, télophase, prophase, métaphase"], correct: 0 },
+{ text: "Les spermatozoïdes sont produits par :", options: ["Les ovaires", "Les testicules", "L'utérus"], correct: 1 },
+{ text: "La fécondation a lieu dans :", options: ["L'utérus", "Le vagin", "La trompe de Fallope"], correct: 2 },
+{ text: "La testostérone est produite par :", options: ["Les testicules", "Les ovaires", "L'hypophyse"], correct: 0 },
+{ text: "La puberté est :", options: ["Une maladie", "La période de maturation sexuelle", "Un changement d'état"], correct: 1 },
+{ text: "La nidation est :", options: ["La rencontre des gamètes", "La division cellulaire", "L'implantation du zygote dans l'utérus"], correct: 2 },
+{ text: "La grossesse dure environ :", options: ["9 mois", "3 mois", "12 mois"], correct: 0 },
+{ text: "Un facteur abiotique est :", options: ["La prédation", "La température", "La compétition"], correct: 1 },
+{ text: "Un facteur biotique est :", options: ["La lumière", "L'humidité", "La prédation"], correct: 2 },
+{ text: "La symbiose est une relation :", options: ["À bénéfice réciproque", "Où un organisme mange l'autre", "De compétition"], correct: 0 },
+{ text: "Le parasitisme est une relation où :", options: ["Les deux partenaires bénéficient", "Un organisme vit aux dépens d'un autre", "Les deux organismes meurent"], correct: 1 },
+{ text: "La forêt du bassin du Congo est :", options: ["La première forêt tropicale du monde", "Une savane", "La deuxième forêt tropicale du monde"], correct: 2 },
+{ text: "Un écosystème est formé :", options: ["Du biotope et de la biocénose", "Uniquement d'animaux", "Uniquement de plantes"], correct: 0 },
+{ text: "La biodiversité désigne :", options: ["Le nombre d'arbres", "La diversité des êtres vivants et des écosystèmes", "La quantité d'eau"], correct: 1 },
+{ text: "Une menace pour la biodiversité en RDC est :", options: ["Le reboisement", "La création d'aires protégées", "La déforestation"], correct: 2 },
+{ text: "Le mot « cellula » signifie :", options: ["Petite chambre", "Grande maison", "Animal"], correct: 0 },
+{ text: "La cellule animale ne possède pas :", options: ["De noyau", "De paroi cellulosique", "De membrane"], correct: 1 },
+{ text: "L'organite qui fabrique les protéines est :", options: ["Le lysosome", "La vacuole", "Le ribosome"], correct: 2 },
+{ text: "La réplication de l'ADN a lieu pendant :", options: ["L'interphase", "La mitose", "La cytodiérèse"], correct: 0 },
+{ text: "La mitose est une division :", options: ["Réductionnelle", "Conservatrice", "Aléatoire"], correct: 1 },
+{ text: "L'organe où se développe l'embryon est :", options: ["L'ovaire", "La trompe", "L'utérus"], correct: 2 },
+{ text: "Les œstrogènes sont produits par :", options: ["Les ovaires", "Les testicules", "L'utérus"], correct: 0 },
+{ text: "Une règle d'hygiène à la puberté est :", options: ["Ne pas changer de vêtements", "Se laver régulièrement", "Éviter l'eau"], correct: 1 },
+{ text: "L'ensemble des êtres vivants d'un milieu s'appelle :", options: ["Le biotope", "L'écosystème", "La biocénose"], correct: 2 },
+{ text: "Une chaîne alimentaire commence par :", options: ["Un producteur (plante)", "Un prédateur", "Un décomposeur"], correct: 0 },
+{ text: "Le parc national des Virunga est célèbre pour :", options: ["Ses pyramides", "Ses gorilles de montagne", "Ses glaciers"], correct: 1 },
+{ text: "Protéger la biodiversité, c'est :", options: ["Déforester", "Braconner", "Créer des aires protégées et éduquer"], correct: 2 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Biologie1","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"count":14,"sizeMo":10,"sizes":{"1":601152,"2":1083456,"3":768000,"4":707136,"5":674112,"6":693120,"7":711744,"8":742080,"9":679680,"10":761472,"11":674880,"12":690240,"13":712704,"14":119616},"fallback":{"1":[["fr","Sommaire, Biologie 1re secondaire. Sommaire. La biologie t'apprend à comprendre la vie: la cellule, la reproduction, les relations entre les êtres vivants et leur milieu. Dans ce cours, tu vas observer, schématiser et expliquer des phénomènes qui concernent ton corps et ton environnement. Tu n'as pas besoin d'un microscope pour commencer: les schémas et les observations à l'œil nu suffisent. Leçon 1, La découverte de la cellule et la théorie cellulaire. Leçon 2, La cellule animale et la cellule végétale. Leçon 3, Les organites cellulaires et leurs fonctions. Leçon 4, Le cycle cellulaire. Leçon 5, La mitose. Leçon 6, Les appareils reproducteurs. Leçon 7, Les hormones sexuelles et la puberté. Leçon 8, Fécondation, grossesse et hygiène. Leçon 9, Les facteurs écologiques. Leçon 10, Les relations entre êtres vivants. Leçon 11, Les écosystèmes de la R D C. Leçon 12, Biodiversité et protection de l'environnement. Une évaluation finale de 36 questions couvre l'ensemble des leçons."]],"2":[["fr","Leçon 1, La découverte de la cellule et la théorie cellulaire. Situation. « Tous les êtres vivants, arbre, poisson, être humain, sont faits de cellules. Mais qui a découvert la cellule pour la première fois? ». 1. Objectifs. Objectifs. Raconter la découverte de la cellule. Énoncer les trois principes de la théorie cellulaire. Comprendre que tous les êtres vivants sont constitués de cellules. Prérequis: aucun. 2. Contenu. Théorie. En 1665, Robert Hooke observe au microscope une fine coupe de liège et voit de petites loges qu'il appelle cellulae. C'est la première observation de cellules. Au XIXe siècle, Schleiden (1838) et Schwann (1839) montrent que les plantes et les animaux sont constitués de cellules. Virchow (1855) complète: « Toute cellule provient d'une cellule. ». Théorie cellulaire (3 principes): Tous les êtres vivants sont constitués d'une ou plusieurs cellules. La cellule est l'unité structurale et fonctionnelle de la vie. Toute cellule provient d'une cellule préexistante par division. 3. Méthodes et règles. Méthode. Pour observer des cellules: utiliser un microscope ou une loupe, préparer une lame mince. Pour représenter une cellule: dessiner au crayon, légender, indiquer le grossissement. Exemple. Une feuille d'hibiscus contient des cellules observables au microscope. Sans microscope, on peut comprendre la structure cellulaire à partir de schémas. Exercices. Ex. 1: Cite les trois principes de la théorie cellulaire. Corrigé. 1) Tous les êtres vivants sont constitués de cellules; 2) la cellule est l'unité structurale et fonctionnelle de la vie; 3) toute cellule provient d'une cellule préexistante. À retenir. La cellule est l'unité de base du vivant; la théorie cellulaire fondée au XIXe siècle reste le socle de la biologie."]],"3":[["fr","Leçon 2, La cellule animale et la cellule végétale. Situation. « Une cellule de feuille et une cellule de peau se ressemblent-elles? Qu'est-ce qui les distingue? ». 1. Objectifs. Objectifs. Décrire les principales parties d'une cellule. Distinguer la cellule animale de la cellule végétale. Schématiser les deux types de cellules. 2. Contenu. Théorie. Les deux types de cellules sont eucaryotes: elles possèdent un noyau. Cellule animale: membrane plasmique, cytoplasme, noyau, mitochondries. Pas de paroi, pas de chloroplastes. Cellule végétale: paroi cellulosique, chloroplastes (pour la photosynthèse), grande vacuole centrale. 3. Méthodes et règles. Méthode. Schématiser une cellule: dessiner la forme, placer le noyau, le cytoplasme, la membrane, puis les organites spécifiques. Comparer les deux cellules dans un tableau. Exemple. Une cellule de feuille de manioc possède une paroi et des chloroplastes. Une cellule de la peau humaine a une membrane souple et de petites vacuoles. Exercices. Ex. 1: Cite deux éléments présents dans la cellule végétale et absents dans la cellule animale. Corrigé. La paroi cellulosique et les chloroplastes. À retenir. Les cellules animale et végétale partagent une organisation commune mais diffèrent par la paroi, les chloroplastes et la vacuole."]],"4":[["fr","Leçon 3, Les organites cellulaires et leurs fonctions. Situation. « Dans une usine, chaque atelier a un rôle. Dans une cellule, chaque organite a aussi un rôle. Lesquels? ». 1. Objectifs. Objectifs. Identifier les principaux organites. Associer chaque organite à sa fonction. Comprendre la cellule comme une usine intégrée. 2. Contenu. Théorie. Noyau: contient l'ADN, dirige l'activité cellulaire. Mitochondrie: produit l'énergie. Chloroplaste (végétale): réalise la photosynthèse. Ribosome: fabrique les protéines. Membrane plasmique: contrôle les échanges. 3. Méthodes et règles. Méthode. Associer chaque organite à une image (centrale électrique égale mitochondrie, cuisinière égale chloroplaste, bibliothèque égale noyau). Exemple. Une cellule musculaire contient beaucoup de mitochondries car elle a besoin de beaucoup d'énergie. Exercices. Ex. 1: Associe chaque organite à sa fonction: noyau, mitochondrie, ribosome. Corrigé. Noyau information génétique; mitochondrie énergie; ribosome protéines. À retenir. La cellule fonctionne comme une usine intégrée où chaque organite remplit une fonction spécialisée."]],"5":[["fr","Leçon 4, Le cycle cellulaire. Situation. « Une cellule ne se divise pas n'importe quand. Comment sait-elle quand se diviser? Que fait-elle entre deux divisions? ». 1. Objectifs. Objectifs. Définir le cycle cellulaire. Distinguer l'interphase et la mitose. Comprendre la régulation du cycle. 2. Contenu. Théorie. Le cycle cellulaire est la suite d'événements entre la formation d'une cellule et sa division. Interphase (la plus longue): la cellule grandit, copie son ADN et se prépare à la division. Phase M (mitose): division du noyau et du cytoplasme, aboutissant à deux cellules filles. 3. Méthodes et règles. Méthode. Représenter le cycle cellulaire par un cercle divisé en interphase (majoritaire) et phase M (courte). Exemple. Dans la peau humaine, les cellules se divisent régulièrement pour remplacer les cellules mortes. Exercices. Ex. 1: Quelles sont les deux grandes phases du cycle cellulaire? Corrigé. L'interphase et la phase M (mitose). À retenir. Le cycle cellulaire est une suite ordonnée d'événements qui permet à une cellule de grandir, de copier son ADN et de se diviser."]],"6":[["fr","Leçon 5, La mitose. Situation. « Une cellule mère donne deux cellules filles identiques. Comment cela se passe-t-il étape par étape? ». 1. Objectifs. Objectifs. Décrire les étapes de la mitose. Comprendre son rôle dans la croissance et la réparation. Distinguer mitose et méiose (introduction). 2. Contenu. Théorie. La mitose est la division qui produit deux cellules filles identiques à la cellule mère. 4 phases: Prophase: les chromosomes se condensent. Métaphase: les chromosomes s'alignent sur la plaque équatoriale. Anaphase: les chromatides se séparent. Télophase: les noyaux se reforment, la cellule se divise. 3. Méthodes et règles. Méthode. Schématiser les quatre phases en montrant la condensation, l'alignement, la séparation et la formation des deux noyaux. Exemple. Quand une personne se coupe, les cellules de la peau se divisent par mitose pour refermer la plaie. Exercices. Ex. 1: Cite les quatre phases de la mitose dans l'ordre. Corrigé. Prophase, métaphase, anaphase, télophase. À retenir. La mitose est une division conservatrice qui assure la croissance, le renouvellement et la réparation des tissus."]],"7":[["fr","Leçon 6, Les appareils reproducteurs. Situation. « Comment l'être humain peut-il transmettre la vie? Quels organes interviennent dans la reproduction? ». 1. Objectifs. Objectifs. Identifier les organes de l'appareil reproducteur masculin et féminin. Comprendre leurs fonctions. Adopter un vocabulaire scientifique et respectueux. 2. Contenu. Théorie. Appareil masculin: testicules (production des spermatozoïdes), épididymes, canaux déférents, pénis. Appareil féminin: ovaires (production des ovules), trompes de Fallope, utérus, vagin. La reproduction humaine est sexuée: elle nécessite la rencontre d'un spermatozoïde et d'un ovule. 3. Méthodes et règles. Méthode. Légender un schéma de l'appareil reproducteur masculin et féminin. Utiliser un vocabulaire scientifique exact. Exemple. Chez le garçon, les testicules produisent des spermatozoïdes. Chez la fille, les ovaires libèrent un ovule par cycle. Exercices. Ex. 1: Quel organe produit les spermatozoïdes? Les ovules? Corrigé. Les testicules; les ovaires. À retenir. Les appareils reproducteurs masculin et féminin produisent les gamètes et permettent la rencontre des cellules reproductrices."]],"8":[["fr","Leçon 7, Les hormones sexuelles et la puberté. Situation. « À l'adolescence, le corps change: voix, pilosité, croissance. Qu'est-ce qui déclenche ces transformations? ». 1. Objectifs. Objectifs. Définir une hormone. Identifier les principales hormones sexuelles. Expliquer les changements de la puberté. 2. Contenu. Théorie. Une hormone est une substance chimique produite par une glande, transportée par le sang, qui agit sur un organe cible. Testostérone: produite par les testicules; responsable des caractères masculins. Œstrogènes ou progestérone: produites par les ovaires; responsables des caractères féminins. La puberté est la période de transition de l'enfance à l'âge adulte. 3. Méthodes et règles. Méthode. Relier chaque hormone à son organe producteur et à ses effets. Aborder la puberté avec respect et sans gêne. Exemple. Chez le garçon, la testostérone provoque l'apparition de la barbe et la mue de la voix. Chez la fille, les œstrogènes déclenchent le développement des seins. Exercices. Ex. 1: Quelle hormone est responsable des caractères sexuels masculins? Corrigé. La testostérone. À retenir. Les hormones sexuelles déclenchent et maintiennent les caractères sexuels; la puberté est une étape normale du développement."]],"9":[["fr","Leçon 8, Fécondation, grossesse et hygiène. Situation. « Comment un ovule fécondé devient-il un bébé? Que se passe-t-il pendant neuf mois? Et comment prendre soin de son corps à la puberté? ». 1. Objectifs. Objectifs. Décrire la fécondation et la nidation. Expliquer les grandes étapes de la grossesse. Adopter une hygiène adaptée à la puberté. 2. Contenu. Théorie. Fécondation: rencontre d'un spermatozoïde et d'un ovule dans la trompe de Fallope. Nidation: le zygote s'implante dans la paroi de l'utérus. Grossesse: environ 9 mois. Hygiène: se laver régulièrement, changer de sous-vêtements, utiliser des protections hygiéniques. 3. Méthodes et règles. Méthode. Schématiser la fécondation, la nidation et les étapes de la grossesse. Aborder l'hygiène sans tabou. Exemple. Une fille de 12 ans qui a ses premières règles doit utiliser des protections hygiéniques et se laver régulièrement. Exercices. Ex. 1: Où a lieu la fécondation? Corrigé. Dans la trompe de Fallope. À retenir. La fécondation et la grossesse sont des processus biologiques; l'hygiène à la puberté est essentielle pour la santé et le bien-être."]],"10":[["fr","Leçon 9, Les facteurs écologiques. Situation. « Pourquoi les plantes ne poussent-elles pas de la même façon au bord du fleuve et sur une colline sèche? Qu'est-ce qui influence leur développement? ». 1. Objectifs. Objectifs. Définir un facteur écologique. Distinguer facteurs biotiques et abiotiques. Comprendre leur influence sur les êtres vivants. 2. Contenu. Théorie. Un facteur écologique est un élément du milieu qui influence les êtres vivants. Facteurs abiotiques (non vivants): température, lumière, eau, humidité, sol. Facteurs biotiques (vivants): prédation, compétition, parasitisme. 3. Méthodes et règles. Méthode. Classer les facteurs dans un tableau à deux colonnes (abiotiques ou biotiques). Observer un milieu et noter les facteurs présents. Exemple. Dans la forêt du bassin du Congo, l'humidité et la lumière sont des facteurs abiotiques majeurs; la compétition entre les arbres est un facteur biotique. Exercices. Ex. 1: Classe: température, prédation, lumière, compétition. Corrigé. Abiotiques: température, lumière; biotiques: prédation, compétition. À retenir. Les facteurs écologiques (biotiques et abiotiques) déterminent la répartition et le comportement des êtres vivants."]],"11":[["fr","Leçon 10, Les relations entre êtres vivants. Situation. « Dans une forêt, les arbres, les insectes, les oiseaux et les champignons vivent ensemble. S'aident-ils ou se nuisent-ils? ». 1. Objectifs. Objectifs. Identifier les principales relations interspécifiques. Distinguer relations positives et négatives. Comprendre l'équilibre d'un écosystème. 2. Contenu. Théorie. Relations positives: symbiose (bénéfice réciproque), commensalisme, mutualisme. Relations négatives: prédation, parasitisme, compétition. Ces relations maintiennent l'équilibre de l'écosystème. 3. Méthodes et règles. Méthode. Construire une chaîne alimentaire simple (herbe antilope lion). Classer les relations en positives et négatives. Exemple. Dans le parc des Virunga, les lions prédatent les antilopes; les vautours consomment les carcasses. Exercices. Ex. 1: Quelle est la différence entre prédation et parasitisme? Corrigé. Le prédateur tue et consomme sa proie; le parasite vit aux dépens de son hôte sans le tuer immédiatement. À retenir. Les relations entre êtres vivants sont variées et assurent l'équilibre des écosystèmes."]],"12":[["fr","Leçon 11, Les écosystèmes de la R D C. Situation. « La R D C possède une forêt immense, des savanes, des fleuves et des lacs. Quels sont les grands écosystèmes du pays? ». 1. Objectifs. Objectifs. Identifier les grands écosystèmes congolais. Comprendre leur importance. Relier biodiversité et équilibre écologique. 2. Contenu. Théorie. Forêt équatoriale: forêt dense, humide, très riche en biodiversité. Savanes: herbes hautes, arbres dispersés. Écosystèmes aquatiques: fleuve Congo, lacs. Montagnes: végétation adaptée au froid. 3. Méthodes et règles. Méthode. Localiser les grands écosystèmes sur une carte de la R D C. Relier chaque écosystème à ses espèces emblématiques. Exemple. La forêt du bassin du Congo abrite des espèces uniques (bonobo, okapi) et joue un rôle majeur dans la régulation du climat. Exercices. Ex. 1: Cite trois grands écosystèmes de la R D C. Corrigé. Forêt équatoriale, savane, écosystèmes aquatiques (ou montagnes). À retenir. La R D C possède des écosystèmes diversifiés et précieux, qui abritent une biodiversité exceptionnelle."]],"13":[["fr","Leçon 12, Biodiversité et protection de l'environnement. Situation. « Pourquoi dit-on que la R D C est un pays mégadivers? Quelles menaces pèsent sur sa forêt et sa faune? ». 1. Objectifs. Objectifs. Comprendre la notion de biodiversité. Identifier les menaces qui pèsent sur elle en R D C. Proposer des actions de protection. 2. Contenu. Théorie. La biodiversité désigne la diversité des êtres vivants et des écosystèmes. Menaces: déforestation, braconnage, pollution, changement climatique. Actions: création d'aires protégées (Virunga, Salonga), reboisement, éducation environnementale. 3. Méthodes et règles. Méthode. Identifier les causes et les conséquences de la perte de biodiversité. Proposer des actions à l'échelle locale et nationale. Exemple. Le parc national des Virunga abrite les derniers gorilles de montagne. Sa protection est un enjeu national et mondial. Exercices. Ex. 1: Cite deux menaces qui pèsent sur la biodiversité en R D C. Corrigé. Déforestation et braconnage (ou pollution, exploitation minière). À retenir. La biodiversité congolaise est exceptionnelle mais menacée; sa protection est une responsabilité collective."]],"14":[["fr","Évaluation finale, Biologie 1re secondaire. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

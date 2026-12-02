@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="vert">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Éducation physique</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Éducation physique";
+const slides = [
+{
+    title: "Sommaire — Éducation Physique et Sportive 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>L'Éducation Physique et Sportive (EPS) du tronc commun vise le développement harmonieux du corps, l'entretien de la condition physique, l'acquisition de la coordination, de l'équilibre et de la maîtrise de soi, ainsi que l'esprit d'équipe et le fair-play. La sécurité et le bien-être de l'élève sont prioritaires sur la performance.</p>
+<p><strong>Note de transparence :</strong> le programme consulté (DIPROMAD, section II.12.2 — 3e et 4e années) fixe les objectifs intermédiaires et les matières (marche et course éducative, assouplissement, renforcement abdominal et dorsal, appuis et suspensions, sauts à cloche-pied, équilibre et agilité, retour au calme). Les sports collectifs et l'athlétisme sont proposés comme prolongement pédagogique cohérent, non comme contenus explicitement listés.</p>
+<ul>
+<li>Leçon 1 — Évaluation diagnostique et sécurité</li>
+<li>Leçon 2 — Marche et course éducative</li>
+<li>Leçon 3 — Assouplissement et mobilité articulaire</li>
+<li>Leçon 4 — Renforcement abdominal et dorsal</li>
+<li>Leçon 5 — Appuis et suspensions</li>
+<li>Leçon 6 — Sauts et cloche-pied</li>
+<li>Leçon 7 — Équilibre et agilité</li>
+<li>Leçon 8 — Retour au calme et récupération</li>
+<li>Leçon 9 — Sports collectifs : initiation</li>
+<li>Leçon 10 — Athlétisme : course de vitesse et endurance</li>
+<li>Leçon 11 — Jeux traditionnels congolais et coordination</li>
+<li>Leçon 12 — Évaluation finale et projet sportif</li>
+</ul>
+<p>Une évaluation finale de 12 questions couvre les connaissances théoriques et la sécurité.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme national d'Éducation Physique et Sportive (DIPROMAD, section II.12.2 — 3e et 4e années du degré moyen) ; documents de sécurité sportive.</div>
+    `
+},
+{
+    title: "Leçon 1 — Évaluation diagnostique et sécurité",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Suis-je prêt à pratiquer une activité physique en toute sécurité ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les règles de sécurité. Réaliser des tests simples de condition physique. S'auto-évaluer. Constituer des groupes de travail.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Règles de sécurité</div>
+<ul>
+<li><strong>Tenue adaptée :</strong> survêtement, chaussures de sport, pas d'objets dangereux (bijoux, stylos dans les poches).</li>
+<li><strong>Échauffement obligatoire :</strong> 5 à 10 minutes avant tout effort.</li>
+<li><strong>Hydratation :</strong> boire de l'eau avant, pendant et après l'effort.</li>
+<li><strong>Respect des consignes :</strong> écouter les explications et respecter les installations.</li>
+<li><strong>Signaler toute douleur ou malaise</strong> au professeur immédiatement.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Tests simples</div>
+<ul>
+<li><strong>Course de 30 m :</strong> mesure la vitesse.</li>
+<li><strong>Saut en longueur sans élan :</strong> mesure la détente.</li>
+<li><strong>Test de souplesse :</strong> flexion avant du tronc.</li>
+<li><strong>Endurance :</strong> course continue de quelques minutes, sans compétition.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Auto-évaluation</div>
+<p>Chaque élève note ses résultats dans une fiche personnelle. Cette fiche sera reprise en fin d'année pour mesurer les progrès, pas pour classer les élèves.</p>
+<img data-image-id="EP3_IMG04" alt="Grille d'auto-évaluation de la condition physique" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois règles de sécurité à respecter en EPS.</p>
+<p><strong>Ex. 2 :</strong> Réalise les tests proposés et note tes résultats sur ta fiche.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Tenue adaptée, échauffement obligatoire, hydratation.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La sécurité passe avant la performance : tenue, échauffement, hydratation, écoute des consignes.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; documents de sécurité sportive.</div>
+    `
+},
+{
+    title: "Leçon 2 — Marche et course éducative",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment courir en groupe de manière coordonnée et sans se heurter ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Marcher et courir en décrivant des figures (cercle, spirale, étoile). Développer la coordination et l'attention. Terminer par un retour au calme.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Échauffement spécifique</div>
+<p>Avant de courir, on prépare le corps : marche rapide, petites foulées, rotations des bras et des chevilles. L'échauffement augmente la température corporelle, prépare les muscles et réduit le risque de blessure.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les figures collectives</div>
+<ul>
+<li><strong>Le cercle :</strong> les élèves tournent en gardant une distance constante.</li>
+<li><strong>La spirale :</strong> les élèves dessinent une spirale qui se resserre puis se desserre.</li>
+<li><strong>L'étoile :</strong> à partir du centre, chaque élève rejoint une branche de l'étoile puis revient.</li>
+</ul>
+<img data-image-id="EP3_IMG02" alt="Figures de course (cercle, spirale, étoile)" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Gymnastique scandinave dynamique</div>
+<p>Enchaînement de mouvements fluides et continus (bras, tronc, jambes), sans temps d'arrêt, qui associe souplesse et respiration. Elle prépare à la course et développe la coordination générale.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise une course en cercle, puis en spirale, puis en étoile, en gardant un rythme régulier.</p>
+<p><strong>Ex. 2 :</strong> Termine par 2 minutes de marche lente et de respiration calme.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La réussite se mesure à la fluidité du mouvement, à la régularité du rythme et au respect des distances entre élèves.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Courir ensemble demande coordination, attention et respect de la distance de sécurité.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS (DIPROMAD, II.12.2).</div>
+    `
+},
+{
+    title: "Leçon 3 — Assouplissement et mobilité articulaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi faut-il assouplir les articulations ? Comment le faire sans se blesser ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre les principes de l'assouplissement. Réaliser des exercices pour les principales articulations. Corriger son propre geste.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Principes de l'assouplissement</div>
+<ul>
+<li><strong>Lent et progressif :</strong> on étire sans à-coups.</li>
+<li><strong>Sans douleur :</strong> la sensation doit être un étirement, pas une souffrance.</li>
+<li><strong>Respiration régulière :</strong> ne pas bloquer sa respiration.</li>
+<li><strong>Répétition :</strong> plusieurs répétitions douces plutôt qu'un étirement forcé.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exercices par zone</div>
+<ul>
+<li><strong>Cou :</strong> flexions et rotations lentes.</li>
+<li><strong>Épaules :</strong> cercles avec les bras.</li>
+<li><strong>Membres supérieurs :</strong> étirement des triceps, des biceps.</li>
+<li><strong>Membres inférieurs :</strong> étirement des quadriceps, des ischio-jambiers, des mollets.</li>
+<li><strong>Hanches et dos :</strong> flexions latérales, torsions douces.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise un enchaînement guidé de 6 à 8 étirements couvrant toutes les zones.</p>
+<p><strong>Ex. 2 :</strong> En binôme, observe ton camarade et signale deux gestes à corriger.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>Les corrections portent sur la lenteur du mouvement, le respect de l'amplitude non douloureuse, la respiration continue.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'assouplissement se pratique lentement, progressivement et sans douleur.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; manuels de préparation physique de base.</div>
+    `
+},
+{
+    title: "Leçon 4 — Renforcement abdominal et dorsal",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi renforcer les muscles du tronc ? Comment le faire correctement ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les muscles sollicités. Réaliser des exercices corrects. Éviter les erreurs de posture.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Muscles ciblés</div>
+<p>Les <strong>abdominaux</strong> (grand droit, obliques, transverse) stabilisent le tronc. Les <strong>muscles dorsaux</strong> (lombaires, dorsaux larges) soutiennent la colonne vertébrale. Un tronc solide protège le dos et améliore la posture.</p>
+<img data-image-id="EP3_IMG01" alt="Schéma des groupes musculaires (abdominaux, dorsaux)" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exercices de base</div>
+<ul>
+<li><strong>Crunch :</strong> allongé sur le dos, genoux fléchis, décoller légèrement les épaules.</li>
+<li><strong>Relevé de jambes :</strong> allongé, jambes tendues, monter jusqu'à la verticale, redescendre lentement.</li>
+<li><strong>Gainage ventral (planche) :</strong> appui sur les avant-bras et les pointes de pieds, corps aligné.</li>
+<li><strong>Gainage dorsal :</strong> allongé sur le ventre, décoller légèrement la poitrine et les jambes.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Erreurs à éviter</div>
+<ul>
+<li>Bloquer la respiration.</li>
+<li>Cambrer exagérément le dos.</li>
+<li>Aller trop vite sans maîtrise.</li>
+<li>Négliger l'échauffement.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise un circuit de trois stations : crunch (10 répétitions), gainage ventral (20 secondes), gainage dorsal (10 répétitions lentes).</p>
+<p><strong>Ex. 2 :</strong> Termine par 3 étirements doux du dos.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La qualité prime sur la quantité : mouvements lents, respiration continue, dos protégé.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Renforcer abdominaux et dorsaux protège le dos et améliore la posture ; la qualité du geste prime sur la quantité.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; documents d'éducation physique scolaires.</div>
+    `
+},
+{
+    title: "Leçon 5 — Appuis et suspensions",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment utiliser les barres et espaliers sans se blesser ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les règles de sécurité sur les agrès. Réaliser des appuis et suspensions de base. S'entraider entre élèves.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Sécurité et matériel</div>
+<ul>
+<li>Vérifier l'état du matériel (barres, espaliers, bancs).</li>
+<li>Utiliser un tapis sous les agrès.</li>
+<li>Ne jamais lâcher brutalement une barre.</li>
+<li>Respecter la parade : un camarade se tient prêt à aider.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exercices progressifs</div>
+<ul>
+<li><strong>Appuis faciaux :</strong> mains au sol, corps gainé, descente et remontée contrôlées (pompes adaptées).</li>
+<li><strong>Suspension à la barre :</strong> tenir quelques secondes, bras tendus, corps relâché.</li>
+<li><strong>Traction assistée :</strong> avec l'aide d'un camarade ou d'un élastique, tirer le corps vers la barre.</li>
+<li><strong>Appuis sur banc :</strong> mains sur un banc, pompes adaptées.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise trois séries progressives d'appuis faciaux adaptés à ton niveau.</p>
+<p><strong>Ex. 2 :</strong> En binôme, aide ton camarade à réaliser une traction assistée.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La sécurité d'abord : matériel vérifié, tapis, parade, écoute des consignes.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les appuis et suspensions développent la force du haut du corps ; la sécurité et l'entraide sont obligatoires.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; consignes de sécurité en gymnastique.</div>
+    `
+},
+{
+    title: "Leçon 6 — Sauts et cloche-pied",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment sauter sans se faire mal à la réception ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Maîtriser les techniques de saut. Réaliser des sauts à cloche-pied. Améliorer la coordination.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Techniques du saut</div>
+<ul>
+<li><strong>L'impulsion :</strong> flexion des jambes puis extension explosive, bras vers le haut.</li>
+<li><strong>La suspension :</strong> phase où le corps est en l'air.</li>
+<li><strong>La réception :</strong> pieds parallèles, jambes fléchies pour amortir, genoux alignés avec les pieds, dos droit.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Sauts à cloche-pied et sauts pieds joints</div>
+<ul>
+<li><strong>Cloche-pied :</strong> un pied au sol, sauts successifs en gardant l'équilibre.</li>
+<li><strong>Pieds joints :</strong> sauts rapprochés, réception sur deux pieds.</li>
+<li><strong>Parcours :</strong> enchaînement de sauts entre des plots ou des cerceaux.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise un parcours de sauts pieds joints sur une distance de 5 mètres.</p>
+<p><strong>Ex. 2 :</strong> Jeu de relais : chaque équipe saute à cloche-pied jusqu'à un plot et revient.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La réception fléchie et l'alignement des genoux sont les critères essentiels de sécurité.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Un saut réussi repose sur l'impulsion, le contrôle en suspension et une réception fléchie.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS.</div>
+    `
+},
+{
+    title: "Leçon 7 — Équilibre et agilité",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certaines personnes tiennent-elles en équilibre plus facilement ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Distinguer équilibre statique et dynamique. Améliorer l'agilité. Auto-évaluer ses progrès.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Équilibre statique et dynamique</div>
+<ul>
+<li><strong>Statique :</strong> maintenir une position sans bouger (sur une jambe, sur une poutre basse).</li>
+<li><strong>Dynamique :</strong> maintenir l'équilibre en mouvement (marcher sur une poutre, changer de direction).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Agilité</div>
+<p>L'<strong>agilité</strong> est la capacité à changer rapidement de direction et de position. Elle se développe par des parcours avec plots, haies basses, slaloms, changements de rythme.</p>
+<img data-image-id="EP3_IMG03" alt="Parcours d'agilité (plots, haies)" style="max-width:100%;border-radius:8px;margin:12px 0;">
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Tiens en équilibre sur une jambe pendant 20 secondes, puis sur l'autre.</p>
+<p><strong>Ex. 2 :</strong> Réalise un parcours d'agilité chronométré (slalom, haies basses, sauts).</p>
+<details><summary>Corrigé indicatif</summary>
+<p>Les progrès se mesurent au temps de maintien, au nombre d'erreurs et au chronométrage du parcours, toujours dans le respect de la sécurité.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'équilibre et l'agilité s'entretiennent par la pratique régulière et variée.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS.</div>
+    `
+},
+{
+    title: "Leçon 8 — Retour au calme et récupération",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Que faire après l'effort pour bien récupérer ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rôle du retour au calme. Réaliser une séquence de récupération. Intégrer un rituel de fin de séance.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Pourquoi récupérer</div>
+<p>Après l'effort, l'organisme a besoin de revenir progressivement à son état de repos : le rythme cardiaque baisse, la respiration ralentit, les muscles se détendent. Un retour au calme bien fait réduit le risque de blessure, de vertige, de courbature, et favorise une meilleure récupération.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Séquence type</div>
+<ol>
+<li><strong>Marche lente :</strong> 1 à 2 minutes.</li>
+<li><strong>Respiration profonde :</strong> inspirer lentement par le nez, expirer par la bouche.</li>
+<li><strong>Étirements doux :</strong> 3 à 5 minutes.</li>
+<li><strong>Relaxation guidée :</strong> allongé ou assis, relâcher les muscles un à un.</li>
+</ol>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise une séquence complète de retour au calme à la fin d'une séance.</p>
+<p><strong>Ex. 2 :</strong> Note dans ton cahier l'effet ressenti après la récupération.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>L'élève décrit son état (respiration, sensation de détente, diminution de la fatigue) et identifie les gestes qui l'ont aidé.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le retour au calme est un temps obligatoire : il favorise la récupération et prévient les blessures.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; documents de récupération sportive.</div>
+    `
+},
+{
+    title: "Leçon 9 — Sports collectifs : initiation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment jouer ensemble en respectant les règles et l'adversaire ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Découvrir les règles de base d'un sport collectif. Développer la passe, le contrôle. Pratiquer le fair-play.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le sport collectif</div>
+<p>Le sport collectif associe deux équipes qui s'opposent dans un espace limité et un temps défini. On y développe la coopération, la communication, la prise de décision rapide et le respect des règles.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Règles de base (football ou basket-ball)</div>
+<ul>
+<li><strong>Football :</strong> deux équipes de onze joueurs, un ballon, deux buts, un arbitre. Interdiction de toucher le ballon avec les mains (sauf le gardien).</li>
+<li><strong>Basket-ball :</strong> deux équipes de cinq joueurs, un ballon, deux paniers. Le ballon se déplace par passes ou dribbles ; pas de marche avec le ballon.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Passe et contrôle</div>
+<ul>
+<li><strong>Passe courte :</strong> passe précise, réception contrôle.</li>
+<li><strong>Passe longue :</strong> puissance contrôlée.</li>
+<li><strong>Contrôle :</strong> amortir le ballon avec le pied, la cuisse, la poitrine (football) ou les mains (basket).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Fair-play</div>
+<p>Le fair-play consiste à respecter : les règles, l'arbitre, l'adversaire, ses partenaires. On serre la main à la fin du match, on reconnaît sa défaite, on refuse la violence.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> En binôme, réalise 20 passes contrôlées.</p>
+<p><strong>Ex. 2 :</strong> Joue un mini-match (4 contre 4) et applique les règles du fair-play.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>L'évaluation porte sur la participation, la coopération, le respect des règles, plus que sur le résultat.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Un sport collectif se joue avec des règles et dans un esprit de fair-play.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; règles officielles simplifiées.</div>
+    `
+},
+{
+    title: "Leçon 10 — Athlétisme : course de vitesse et endurance",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment courir plus vite ? Comment tenir sur une longue distance ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Maîtriser les bases de la course de vitesse. Comprendre la gestion de l'effort en endurance. Mesurer ses performances.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Course de vitesse</div>
+<ul>
+<li><strong>Départ :</strong> position basse, impulsion explosive.</li>
+<li><strong>Foulée :</strong> fréquence élevée, appui sur l'avant du pied.</li>
+<li><strong>Arrivée :</strong> ne pas ralentir avant la ligne.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Course d'endurance</div>
+<ul>
+<li><strong>Allure régulière :</strong> trouver un rythme tenable.</li>
+<li><strong>Respiration :</strong> régulière et profonde.</li>
+<li><strong>Gestion de l'effort :</strong> ne pas partir trop vite.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Mesure et récupération</div>
+<p>La performance se mesure au chronomètre. On la compare à ses propres résultats, pas à ceux des autres. Après l'effort, récupération active (marche, étirements).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise deux courses de 30 m chronométrées et note ton meilleur temps.</p>
+<p><strong>Ex. 2 :</strong> Réalise une course continue de 6 minutes à allure régulière.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>L'élève compare ses temps à ses propres performances antérieures et identifie les progrès.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Vitesse et endurance demandent des qualités différentes : explosivité pour la première, régularité pour la seconde.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; manuels d'athlétisme scolaire.</div>
+    `
+},
+{
+    title: "Leçon 11 — Jeux traditionnels congolais et coordination",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Que nous apprennent les jeux traditionnels de nos grands-parents ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Découvrir des jeux traditionnels. Développer la coordination et la coopération. Transmettre un patrimoine culturel.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Intérêt des jeux traditionnels</div>
+<p>Les jeux traditionnels congolais (jeux de poursuite, sauts rythmés, jeux de balle, jeux d'adresse) développent la coordination, l'endurance, la coopération et le sens du groupe. Ils transmettent aussi des valeurs culturelles et favorisent l'inclusion (tous les élèves peuvent participer).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exemples de jeux</div>
+<ul>
+<li><strong>Jeu de poursuite :</strong> un élève poursuit les autres ; celui qui est touché devient poursuivant.</li>
+<li><strong>Jeu de sauts rythmés :</strong> en cercle, sauts cadencés par un rythme frappé.</li>
+<li><strong>Jeu de balle :</strong> passes rapides en cercle ; celui qui laisse tomber la balle sort.</li>
+<li><strong>Jeu d'adresse :</strong> viser une cible avec une balle ou un objet léger.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Participe à deux jeux traditionnels et décris les règles.</p>
+<p><strong>Ex. 2 :</strong> Propose une variante adaptée à un élève blessé ou peu entraîné.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La variante doit préserver le jeu tout en réduisant l'intensité pour permettre à chacun de participer.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les jeux traditionnels allient activité physique, culture et coopération.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS ; patrimoine ludique congolais.</div>
+    `
+},
+{
+    title: "Leçon 12 — Évaluation finale et projet sportif",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Évaluer les acquis moteurs. Mesurer les progrès personnels. Réaliser un mini-projet sportif collectif.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Parcours combiné d'évaluation</div>
+<p>Un parcours évalue quatre dimensions :</p>
+<ul>
+<li><strong>Course :</strong> 30 m chronométré.</li>
+<li><strong>Saut :</strong> saut en longueur sans élan.</li>
+<li><strong>Équilibre :</strong> maintien sur une jambe (20 secondes).</li>
+<li><strong>Agilité :</strong> parcours chronométré avec plots.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Grille critériée</div>
+<ul>
+<li><strong>Réalisation :</strong> maîtrise du geste.</li>
+<li><strong>Sécurité :</strong> respect des consignes.</li>
+<li><strong>Progrès :</strong> évolution par rapport à l'évaluation diagnostique.</li>
+<li><strong>Esprit sportif :</strong> fair-play, entraide.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Projet collectif</div>
+<p>Organiser un mini-tournoi inter-classes avec arbitrage par les élèves, sous la supervision du professeur. Chaque élève assume un rôle (joueur, arbitre, chronométreur, soigneur, organisateur).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Réalise le parcours combiné et note tes résultats.</p>
+<p><strong>Ex. 2 :</strong> Compare tes résultats à ta fiche initiale et note tes progrès.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>L'évaluation valorise le progrès, le respect des consignes de sécurité et l'esprit d'équipe plus que la performance brute.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'EPS forme un corps en bonne santé, un esprit sportif et un citoyen responsable dans le groupe.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme national d'EPS (DIPROMAD, II.12.2) ; documents d'évaluation sportive scolaire.</div>
+    `
+},
+{
+    title: "Évaluation finale — Éducation Physique et Sportive 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 7 points sur 12, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "À quoi sert l'échauffement avant une activité physique ?", options: ["À faire perdre du poids uniquement", "À préparer les muscles et réduire le risque de blessure", "À remplacer la séance principale", "À améliorer uniquement la vitesse"], correct: 1 },
+{ text: "Quelle tenue est adaptée à l'EPS ?", options: ["Chaussures de ville et bijoux", "Survêtement et chaussures de sport, sans objets dangereux", "Uniquement un short", "Vêtements de cérémonie"], correct: 1 },
+{ text: "Quels muscles sont principalement sollicités lors du gainage ventral ?", options: ["Les muscles du cou", "Les muscles abdominaux et dorsaux", "Les muscles des mollets", "Les muscles des bras uniquement"], correct: 1 },
+{ text: "Quel principe s'applique à l'assouplissement ?", options: ["Forcer pour aller plus loin", "Aller lentement et sans douleur", "Bloquer la respiration", "Ne jamais en faire"], correct: 1 },
+{ text: "Quel est l'objectif principal du retour au calme après l'effort ?", options: ["Augmenter le rythme cardiaque", "Favoriser la récupération et éviter les blessures", "Développer la force maximale", "Améliorer la vitesse"], correct: 1 },
+{ text: "Sur les barres et espaliers, il faut :", options: ["Sauter brutalement pour s'accrocher", "Utiliser un tapis et respecter la parade", "Ne jamais avoir d'aide", "Utiliser un seul bras"], correct: 1 },
+{ text: "Pour une réception de saut sans risque, on doit :", options: ["Atterrir sur jambes tendues", "Fléchir les jambes pour amortir", "Retomber sur une seule jambe", "Fermer les yeux"], correct: 1 },
+{ text: "L'équilibre dynamique se travaille surtout :", options: ["En restant immobile", "En marchant sur une poutre et en changeant de direction", "En dormant", "En mangeant"], correct: 1 },
+{ text: "Le fair-play consiste notamment à :", options: ["Tricher pour gagner", "Respecter l'adversaire, l'arbitre et les règles", "Insulter l'arbitre", "Refuser de jouer en équipe"], correct: 1 },
+{ text: "En course de vitesse, quelle est la qualité dominante ?", options: ["L'endurance longue", "L'explosivité et la fréquence de foulée", "La souplesse uniquement", "Le calme uniquement"], correct: 1 },
+{ text: "L'intérêt principal des jeux traditionnels congolais en EPS est :", options: ["Ils remplacent les sports modernes", "Ils développent coordination, coopération et culture", "Ils ne servent à rien", "Ils sont réservés aux adultes"], correct: 1 },
+{ text: "Comment mesure-t-on les progrès en EPS ?", options: ["En se comparant uniquement au meilleur de la classe", "En comparant ses propres résultats dans le temps", "En trichant aux tests", "En évitant les tests"], correct: 1 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"EducationPhysique3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"count":14,"sizeMo":11,"sizes":{"1":915072,"2":839616,"3":863040,"4":764928,"5":901824,"6":739200,"7":659520,"8":642048,"9":753408,"10":993600,"11":737088,"12":749760,"13":743616,"14":130560},"fallback":{"1":[["fr","Sommaire, Éducation Physique et Sportive 3e année. Sommaire. L'Éducation Physique et Sportive (EPS) du tronc commun vise le développement harmonieux du corps, l'entretien de la condition physique, l'acquisition de la coordination, de l'équilibre et de la maîtrise de soi, ainsi que l'esprit d'équipe et le fair-play. La sécurité et le bien-être de l'élève sont prioritaires sur la performance. Note de transparence: le programme consulté (DIPROMAD, section II.12.2, 3e et 4e années) fixe les objectifs intermédiaires et les matières (marche et course éducative, assouplissement, renforcement abdominal et dorsal, appuis et suspensions, sauts à cloche-pied, équilibre et agilité, retour au calme). Les sports collectifs et l'athlétisme sont proposés comme prolongement pédagogique cohérent, non comme contenus explicitement listés. Leçon 1, Évaluation diagnostique et sécurité. Leçon 2, Marche et course éducative. Leçon 3, Assouplissement et mobilité articulaire. Leçon 4, Renforcement abdominal et dorsal. Leçon 5, Appuis et suspensions. Leçon 6, Sauts et cloche-pied. Leçon 7, Équilibre et agilité. Leçon 8, Retour au calme et récupération. Leçon 9, Sports collectifs: initiation. Leçon 10, Athlétisme: course de vitesse et endurance. Leçon 11, Jeux traditionnels congolais et coordination. Leçon 12, Évaluation finale et projet sportif. Une évaluation finale de 12 questions couvre les connaissances théoriques et la sécurité."]],"2":[["fr","Leçon 1, Évaluation diagnostique et sécurité. Situation. « Suis-je prêt à pratiquer une activité physique en toute sécurité? ». Objectifs. Connaître les règles de sécurité. Réaliser des tests simples de condition physique. S'auto-évaluer. Constituer des groupes de travail. Théorie, Règles de sécurité. Tenue adaptée: survêtement, chaussures de sport, pas d'objets dangereux (bijoux, stylos dans les poches). Échauffement obligatoire: 5 à 10 minutes avant tout effort. Hydratation: boire de l'eau avant, pendant et après l'effort. Respect des consignes: écouter les explications et respecter les installations. Signaler toute douleur ou malaise au professeur immédiatement. Théorie, Tests simples. Course de 30 mètres: mesure la vitesse. Saut en longueur sans élan: mesure la détente. Test de souplesse: flexion avant du tronc. Endurance: course continue de quelques minutes, sans compétition. Auto-évaluation. Chaque élève note ses résultats dans une fiche personnelle. Cette fiche sera reprise en fin d'année pour mesurer les progrès, pas pour classer les élèves. Exercices. Ex. 1: Cite trois règles de sécurité à respecter en EPS. Ex. 2: Réalise les tests proposés et note tes résultats sur ta fiche. Corrigé. 1) Tenue adaptée, échauffement obligatoire, hydratation. À retenir. La sécurité passe avant la performance: tenue, échauffement, hydratation, écoute des consignes."]],"3":[["fr","Leçon 2, Marche et course éducative. Situation. « Comment courir en groupe de manière coordonnée et sans se heurter? ». Objectifs. Marcher et courir en décrivant des figures (cercle, spirale, étoile). Développer la coordination et l'attention. Terminer par un retour au calme. Théorie, Échauffement spécifique. Avant de courir, on prépare le corps: marche rapide, petites foulées, rotations des bras et des chevilles. L'échauffement augmente la température corporelle, prépare les muscles et réduit le risque de blessure. Théorie, Les figures collectives. Le cercle: les élèves tournent en gardant une distance constante. La spirale: les élèves dessinent une spirale qui se resserre puis se desserre. L'étoile: à partir du centre, chaque élève rejoint une branche de l'étoile puis revient. Théorie, Gymnastique scandinave dynamique. Enchaînement de mouvements fluides et continus (bras, tronc, jambes), sans temps d'arrêt, qui associe souplesse et respiration. Elle prépare à la course et développe la coordination générale. Exercices. Ex. 1: Réalise une course en cercle, puis en spirale, puis en étoile, en gardant un rythme régulier. Ex. 2: Termine par 2 minutes de marche lente et de respiration calme. Corrigé indicatif. La réussite se mesure à la fluidité du mouvement, à la régularité du rythme et au respect des distances entre élèves. À retenir. Courir ensemble demande coordination, attention et respect de la distance de sécurité."]],"4":[["fr","Leçon 3, Assouplissement et mobilité articulaire. Situation. « Pourquoi faut-il assouplir les articulations? Comment le faire sans se blesser? ». Objectifs. Comprendre les principes de l'assouplissement. Réaliser des exercices pour les principales articulations. Corriger son propre geste. Théorie, Principes de l'assouplissement. Lent et progressif: on étire sans à-coups. Sans douleur: la sensation doit être un étirement, pas une souffrance. Respiration régulière: ne pas bloquer sa respiration. Répétition: plusieurs répétitions douces plutôt qu'un étirement forcé. Théorie, Exercices par zone. Cou: flexions et rotations lentes. Épaules: cercles avec les bras. Membres supérieurs: étirement des triceps, des biceps. Membres inférieurs: étirement des quadriceps, des ischio-jambiers, des mollets. Hanches et dos: flexions latérales, torsions douces. Exercices. Ex. 1: Réalise un enchaînement guidé de 6 à 8 étirements couvrant toutes les zones. Ex. 2: En binôme, observe ton camarade et signale deux gestes à corriger. Corrigé indicatif. Les corrections portent sur la lenteur du mouvement, le respect de l'amplitude non douloureuse, la respiration continue. À retenir. L'assouplissement se pratique lentement, progressivement et sans douleur."]],"5":[["fr","Leçon 4, Renforcement abdominal et dorsal. Situation. « Pourquoi renforcer les muscles du tronc? Comment le faire correctement? ». Objectifs. Connaître les muscles sollicités. Réaliser des exercices corrects. Éviter les erreurs de posture. Théorie, Muscles ciblés. Les abdominaux (grand droit, obliques, transverse) stabilisent le tronc. Les muscles dorsaux (lombaires, dorsaux larges) soutiennent la colonne vertébrale. Un tronc solide protège le dos et améliore la posture. Théorie, Exercices de base. Crunch: allongé sur le dos, genoux fléchis, décoller légèrement les épaules. Relevé de jambes: allongé, jambes tendues, monter jusqu'à la verticale, redescendre lentement. Gainage ventral (planche): appui sur les avant-bras et les pointes de pieds, corps aligné. Gainage dorsal: allongé sur le ventre, décoller légèrement la poitrine et les jambes. Théorie, Erreurs à éviter. Bloquer la respiration. Cambrer exagérément le dos. Aller trop vite sans maîtrise. Négliger l'échauffement. Exercices. Ex. 1: Réalise un circuit de trois stations: crunch (10 répétitions), gainage ventral (20 secondes), gainage dorsal (10 répétitions lentes). Ex. 2: Termine par 3 étirements doux du dos. Corrigé indicatif. La qualité prime sur la quantité: mouvements lents, respiration continue, dos protégé. À retenir. Renforcer abdominaux et dorsaux protège le dos et améliore la posture; la qualité du geste prime sur la quantité."]],"6":[["fr","Leçon 5, Appuis et suspensions. Situation. « Comment utiliser les barres et espaliers sans se blesser? ». Objectifs. Connaître les règles de sécurité sur les agrès. Réaliser des appuis et suspensions de base. S'entraider entre élèves. Théorie, Sécurité et matériel. Vérifier l'état du matériel (barres, espaliers, bancs). Utiliser un tapis sous les agrès. Ne jamais lâcher brutalement une barre. Respecter la parade: un camarade se tient prêt à aider. Théorie, Exercices progressifs. Appuis faciaux: mains au sol, corps gainé, descente et remontée contrôlées (pompes adaptées). Suspension à la barre: tenir quelques secondes, bras tendus, corps relâché. Traction assistée: avec l'aide d'un camarade ou d'un élastique, tirer le corps vers la barre. Appuis sur banc: mains sur un banc, pompes adaptées. Exercices. Ex. 1: Réalise trois séries progressives d'appuis faciaux adaptés à ton niveau. Ex. 2: En binôme, aide ton camarade à réaliser une traction assistée. Corrigé indicatif. La sécurité d'abord: matériel vérifié, tapis, parade, écoute des consignes. À retenir. Les appuis et suspensions développent la force du haut du corps; la sécurité et l'entraide sont obligatoires."]],"7":[["fr","Leçon 6, Sauts et cloche-pied. Situation. « Comment sauter sans se faire mal à la réception? ». Objectifs. Maîtriser les techniques de saut. Réaliser des sauts à cloche-pied. Améliorer la coordination. Théorie, Techniques du saut. L'impulsion: flexion des jambes puis extension explosive, bras vers le haut. La suspension: phase où le corps est en l'air. La réception: pieds parallèles, jambes fléchies pour amortir, genoux alignés avec les pieds, dos droit. Théorie, Sauts à cloche-pied et sauts pieds joints. Cloche-pied: un pied au sol, sauts successifs en gardant l'équilibre. Pieds joints: sauts rapprochés, réception sur deux pieds. Parcours: enchaînement de sauts entre des plots ou des cerceaux. Exercices. Ex. 1: Réalise un parcours de sauts pieds joints sur une distance de 5 mètres. Ex. 2: Jeu de relais: chaque équipe saute à cloche-pied jusqu'à un plot et revient. Corrigé indicatif. La réception fléchie et l'alignement des genoux sont les critères essentiels de sécurité. À retenir. Un saut réussi repose sur l'impulsion, le contrôle en suspension et une réception fléchie."]],"8":[["fr","Leçon 7, Équilibre et agilité. Situation. « Pourquoi certaines personnes tiennent-elles en équilibre plus facilement? ». Objectifs. Distinguer équilibre statique et dynamique. Améliorer l'agilité. Auto-évaluer ses progrès. Théorie, Équilibre statique et dynamique. Statique: maintenir une position sans bouger (sur une jambe, sur une poutre basse). Dynamique: maintenir l'équilibre en mouvement (marcher sur une poutre, changer de direction). Théorie, Agilité. L'agilité est la capacité à changer rapidement de direction et de position. Elle se développe par des parcours avec plots, haies basses, slaloms, changements de rythme. Exercices. Ex. 1: Tiens en équilibre sur une jambe pendant 20 secondes, puis sur l'autre. Ex. 2: Réalise un parcours d'agilité chronométré (slalom, haies basses, sauts). Corrigé indicatif. Les progrès se mesurent au temps de maintien, au nombre d'erreurs et au chronométrage du parcours, toujours dans le respect de la sécurité. À retenir. L'équilibre et l'agilité s'entretiennent par la pratique régulière et variée."]],"9":[["fr","Leçon 8, Retour au calme et récupération. Situation. « Que faire après l'effort pour bien récupérer? ». Objectifs. Comprendre le rôle du retour au calme. Réaliser une séquence de récupération. Intégrer un rituel de fin de séance. Théorie, Pourquoi récupérer. Après l'effort, l'organisme a besoin de revenir progressivement à son état de repos: le rythme cardiaque baisse, la respiration ralentit, les muscles se détendent. Un retour au calme bien fait réduit le risque de blessure, de vertige, de courbature, et favorise une meilleure récupération. Théorie, Séquence type. Marche lente: 1 à 2 minutes. Respiration profonde: inspirer lentement par le nez, expirer par la bouche. Étirements doux: 3 à 5 minutes. Relaxation guidée: allongé ou assis, relâcher les muscles un à un. Exercices. Ex. 1: Réalise une séquence complète de retour au calme à la fin d'une séance. Ex. 2: Note dans ton cahier l'effet ressenti après la récupération. Corrigé indicatif. L'élève décrit son état (respiration, sensation de détente, diminution de la fatigue) et identifie les gestes qui l'ont aidé. À retenir. Le retour au calme est un temps obligatoire: il favorise la récupération et prévient les blessures."]],"10":[["fr","Leçon 9, Sports collectifs: initiation. Situation. « Comment jouer ensemble en respectant les règles et l'adversaire? ». Objectifs. Découvrir les règles de base d'un sport collectif. Développer la passe, le contrôle. Pratiquer le fair-play. Théorie, Le sport collectif. Le sport collectif associe deux équipes qui s'opposent dans un espace limité et un temps défini. On y développe la coopération, la communication, la prise de décision rapide et le respect des règles. Théorie, Règles de base (football ou basket-ball). Football: deux équipes de onze joueurs, un ballon, deux buts, un arbitre. Interdiction de toucher le ballon avec les mains (sauf le gardien). Basket-ball: deux équipes de cinq joueurs, un ballon, deux paniers. Le ballon se déplace par passes ou dribbles; pas de marche avec le ballon. Théorie, Passe et contrôle. Passe courte: passe précise, réception contrôle. Passe longue: puissance contrôlée. Contrôle: amortir le ballon avec le pied, la cuisse, la poitrine (football) ou les mains (basket). Théorie, Fair-play. Le fair-play consiste à respecter: les règles, l'arbitre, l'adversaire, ses partenaires. On serre la main à la fin du match, on reconnaît sa défaite, on refuse la violence. Exercices. Ex. 1: En binôme, réalise 20 passes contrôlées. Ex. 2: Joue un mini-match (4 contre 4) et applique les règles du fair-play. Corrigé indicatif. L'évaluation porte sur la participation, la coopération, le respect des règles, plus que sur le résultat. À retenir. Un sport collectif se joue avec des règles et dans un esprit de fair-play."]],"11":[["fr","Leçon 10, Athlétisme: course de vitesse et endurance. Situation. « Comment courir plus vite? Comment tenir sur une longue distance? ». Objectifs. Maîtriser les bases de la course de vitesse. Comprendre la gestion de l'effort en endurance. Mesurer ses performances. Théorie, Course de vitesse. Départ: position basse, impulsion explosive. Foulée: fréquence élevée, appui sur l'avant du pied. Arrivée: ne pas ralentir avant la ligne. Théorie, Course d'endurance. Allure régulière: trouver un rythme tenable. Respiration: régulière et profonde. Gestion de l'effort: ne pas partir trop vite. Théorie, Mesure et récupération. La performance se mesure au chronomètre. On la compare à ses propres résultats, pas à ceux des autres. Après l'effort, récupération active (marche, étirements). Exercices. Ex. 1: Réalise deux courses de 30 mètres chronométrées et note ton meilleur temps. Ex. 2: Réalise une course continue de 6 minutes à allure régulière. Corrigé indicatif. L'élève compare ses temps à ses propres performances antérieures et identifie les progrès. À retenir. Vitesse et endurance demandent des qualités différentes: explosivité pour la première, régularité pour la seconde."]],"12":[["fr","Leçon 11, Jeux traditionnels congolais et coordination. Situation. « Que nous apprennent les jeux traditionnels de nos grands-parents? ». Objectifs. Découvrir des jeux traditionnels. Développer la coordination et la coopération. Transmettre un patrimoine culturel. Théorie, Intérêt des jeux traditionnels. Les jeux traditionnels congolais (jeux de poursuite, sauts rythmés, jeux de balle, jeux d'adresse) développent la coordination, l'endurance, la coopération et le sens du groupe. Ils transmettent aussi des valeurs culturelles et favorisent l'inclusion (tous les élèves peuvent participer). Théorie, Exemples de jeux. Jeu de poursuite: un élève poursuit les autres; celui qui est touché devient poursuivant. Jeu de sauts rythmés: en cercle, sauts cadencés par un rythme frappé. Jeu de balle: passes rapides en cercle; celui qui laisse tomber la balle sort. Jeu d'adresse: viser une cible avec une balle ou un objet léger. Exercices. Ex. 1: Participe à deux jeux traditionnels et décris les règles. Ex. 2: Propose une variante adaptée à un élève blessé ou peu entraîné. Corrigé indicatif. La variante doit préserver le jeu tout en réduisant l'intensité pour permettre à chacun de participer. À retenir. Les jeux traditionnels allient activité physique, culture et coopération."]],"13":[["fr","Leçon 12, Évaluation finale et projet sportif. Objectifs. Évaluer les acquis moteurs. Mesurer les progrès personnels. Réaliser un mini-projet sportif collectif. Parcours combiné d'évaluation. Un parcours évalue quatre dimensions: Course: 30 mètres chronométré. Saut: saut en longueur sans élan. Équilibre: maintien sur une jambe (20 secondes). Agilité: parcours chronométré avec plots. Grille critériée. Réalisation: maîtrise du geste. Sécurité: respect des consignes. Progrès: évolution par rapport à l'évaluation diagnostique. Esprit sportif: fair-play, entraide. Projet collectif. Organiser un mini-tournoi inter-classes avec arbitrage par les élèves, sous la supervision du professeur. Chaque élève assume un rôle (joueur, arbitre, chronométreur, soigneur, organisateur). Exercices. Ex. 1: Réalise le parcours combiné et note tes résultats. Ex. 2: Compare tes résultats à ta fiche initiale et note tes progrès. Corrigé indicatif. L'évaluation valorise le progrès, le respect des consignes de sécurité et l'esprit d'équipe plus que la performance brute. À retenir. L'EPS forme un corps en bonne santé, un esprit sportif et un citoyen responsable dans le groupe."]],"14":[["fr","Évaluation finale, Éducation Physique et Sportive 3e année. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 7 points sur 12, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

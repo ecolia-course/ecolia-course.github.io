@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="rouge">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Biomecanique3</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Biomecanique";
+const slides = [
+{
+    title: "Sommaire — Biomécanique 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Ce cours initie à l'analyse du mouvement humain : notions élémentaires de force, de vitesse et d'équilibre, leviers du corps humain, décomposition des gestes sportifs, application à l'enseignement de l'EPS.</p>
+<p><strong>Note de transparence :</strong> aucun programme officiel spécifique de biomécanique pour la 3e année HP n'a été localisé dans les sources consultées. Le cadre HPR mentionne l'éducation physique et sportive, mais pas explicitement la biomécanique. La progression ci-dessous est une <strong>proposition pédagogique</strong> cohérente avec la formation des futurs enseignants d'EPS, à valider par l'enseignant.</p>
+<ul>
+<li>Leçon 1 — Introduction : qu'est-ce que la biomécanique ?</li>
+<li>Leçon 2 — Notions de base : force, masse, vitesse, accélération</li>
+<li>Leçon 3 — Les leviers du corps humain</li>
+<li>Leçon 4 — Statique et équilibre</li>
+<li>Leçon 5 — Analyse du mouvement : marche et course</li>
+<li>Leçon 6 — Analyse du mouvement : saut et lancer</li>
+<li>Leçon 7 — Application à l'EPS : correction technique et prévention</li>
+<li>Leçon 8 — Synthèse et évaluation</li>
+</ul>
+<p>Une évaluation finale de 12 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme HPR (cadre général EPS) ; références générales en biomécanique appliquée au sport. Statut du programme spécifique de 3e HP à valider.</div>
+    `
+},
+{
+    title: "Leçon 1 — Introduction : qu'est-ce que la biomécanique ?",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi deux façons de sauter donnent-elles deux performances différentes ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la biomécanique. Comprendre son utilité pour l'EPS. Distinguer biomécanique et anatomie.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définition</div>
+<p>La <strong>biomécanique</strong> est l'application des lois de la mécanique au corps humain en mouvement. Elle étudie les forces, les mouvements et les équilibres du corps pour comprendre et améliorer la performance, prévenir les blessures et corriger la technique.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Utilité pour l'EPS</div>
+<ul>
+<li>Analyser un geste sportif (saut, course, lancer).</li>
+<li>Corriger la technique d'un élève.</li>
+<li>Comprendre les causes d'une blessure.</li>
+<li>Adapter le matériel et les exercices.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Biomécanique et anatomie</div>
+<ul>
+<li><strong>Anatomie :</strong> décrit les structures (os, muscles, articulations).</li>
+<li><strong>Biomécanique :</strong> analyse les mouvements et les forces qui les produisent.</li>
+</ul>
+<p>Les deux disciplines se complètent : on ne peut pas analyser un mouvement sans connaître les structures qui le permettent.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis la biomécanique en une phrase.</p>
+<p><strong>Ex. 2 :</strong> Cite deux situations sportives où la biomécanique est utile.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Application des lois de la mécanique au corps humain en mouvement. <strong>2)</strong> Correction d'un saut en longueur, prévention d'une entorse.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La biomécanique analyse le mouvement pour améliorer la performance et prévenir les blessures.</p></div>
+<div class="sources"><strong>Sources :</strong> Références générales en biomécanique.</div>
+    `
+},
+{
+    title: "Leçon 2 — Notions de base : force, masse, vitesse, accélération",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi faut-il plus de force pour soulever une caisse lourde qu'une caisse légère ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre les notions de force, masse, vitesse, accélération. Utiliser les unités. Distinguer masse et poids.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Force</div>
+<p>La <strong>force</strong> est une action capable de modifier le mouvement ou la forme d'un corps. Elle s'exprime en newtons (N). Exemples : poussée, traction, poids, force musculaire.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Masse et poids</div>
+<ul>
+<li><strong>Masse :</strong> quantité de matière, exprimée en kilogrammes (kg). Elle ne change pas.</li>
+<li><strong>Poids :</strong> force exercée par la gravité sur cette masse, exprimée en newtons (N). Il dépend du lieu (un peu différent sur la Lune).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Vitesse et accélération</div>
+<ul>
+<li><strong>Vitesse :</strong> distance parcourue par unité de temps (m/s ou km/h).</li>
+<li><strong>Accélération :</strong> variation de la vitesse dans le temps (m/s²). Positive quand on accélère, négative quand on freine.</li>
+</ul>
+<p>Exemple : un coureur qui passe de 0 à 10 m/s en 2 secondes a une accélération moyenne de 5 m/s².</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Application sportive</div>
+<p>Pour lancer un ballon loin, il faut :</p>
+<ul>
+<li>appliquer une <strong>force</strong> importante au bon moment ;</li>
+<li>augmenter la <strong>vitesse</strong> du geste ;</li>
+<li>utiliser la <strong>coordination</strong> du corps entier.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Distingue masse et poids.</p>
+<p><strong>Ex. 2 :</strong> Un élève court 60 m en 10 secondes. Calcule sa vitesse moyenne.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Masse : quantité de matière (kg) ; poids : force gravitationnelle (N). <strong>2)</strong> v = 60/10 = 6 m/s.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Force, masse, vitesse et accélération sont les grandeurs de base de la biomécanique.</p></div>
+<div class="sources"><strong>Sources :</strong> Références générales en mécanique appliquée au sport.</div>
+    `
+},
+{
+    title: "Leçon 3 — Les leviers du corps humain",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment le bras peut-il soulever une charge lourde avec un muscle relativement petit ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la notion de levier. Distinguer les trois types de leviers. Identifier des leviers dans le corps humain.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le levier</div>
+<p>Un <strong>levier</strong> est une barre rigide qui pivote autour d'un point fixe (le pivot). Trois éléments le composent : la force motrice (F), la charge (C) et le pivot (P). La position de ces trois éléments définit le type de levier.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les trois types de leviers</div>
+<ul>
+<li><strong>Levier inter-appui :</strong> le pivot est entre la force et la charge. Ex. : bascule, tête qui se redresse.</li>
+<li><strong>Levier inter-résistant :</strong> la charge est entre le pivot et la force. Ex. : le pied qui se met sur la pointe (mollet).</li>
+<li><strong>Levier inter-moteur :</strong> la force est entre le pivot et la charge. Ex. : le bras qui fléchit (biceps).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exemples dans le corps</div>
+<ul>
+<li><strong>Avant-bras (biceps) :</strong> levier inter-moteur ; le muscle est proche du pivot, ce qui privilégie la vitesse et l'amplitude.</li>
+<li><strong>Pied (mollet) :</strong> levier inter-résistant ; le pied sert de levier pour soulever le corps.</li>
+<li><strong>Tête :</strong> levier inter-appui, maintenue en équilibre sur la colonne.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les trois types de leviers et un exemple pour chacun.</p>
+<p><strong>Ex. 2 :</strong> Le mouvement de flexion du coude par le biceps est un levier : de quel type ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Inter-appui (tête), inter-résistant (pied), inter-moteur (biceps). <strong>2)</strong> Inter-moteur.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le corps humain fonctionne par leviers : leur connaissance aide à comprendre la force et la vitesse des mouvements.</p></div>
+<div class="sources"><strong>Sources :</strong> Références de biomécanique.</div>
+    `
+},
+{
+    title: "Leçon 4 — Statique et équilibre",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi est-il plus difficile de tenir en équilibre sur une jambe ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la notion d'équilibre. Identifier les facteurs d'équilibre. Relier équilibre et centre de gravité.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Centre de gravité</div>
+<p>Le <strong>centre de gravité</strong> est le point d'application du poids du corps. Chez l'homme debout, il se situe approximativement au niveau du bassin. Pour être en équilibre, la verticale passant par le centre de gravité doit tomber à l'intérieur de la base d'appui.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Base d'appui</div>
+<p>La <strong>base d'appui</strong> est la surface par laquelle le corps touche le sol (les deux pieds, un seul pied, les mains, etc.). Plus la base est large, plus l'équilibre est stable.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Facteurs d'équilibre</div>
+<ul>
+<li>Taille de la base d'appui.</li>
+<li>Hauteur du centre de gravité (plus il est bas, plus l'équilibre est stable).</li>
+<li>Position du centre de gravité par rapport à la base.</li>
+<li>Contrôle musculaire et attention.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis le centre de gravité.</p>
+<p><strong>Ex. 2 :</strong> Explique pourquoi il est plus difficile de tenir en équilibre sur une jambe que sur deux.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Point d'application du poids du corps. <strong>2)</strong> Sur une jambe, la base d'appui est plus petite ; l'équilibre est moins stable.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'équilibre dépend du centre de gravité, de la base d'appui et du contrôle musculaire.</p></div>
+<div class="sources"><strong>Sources :</strong> Références de biomécanique.</div>
+    `
+},
+{
+    title: "Leçon 5 — Analyse du mouvement : marche et course",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce qui distingue la marche de la course ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Décrire les phases de la marche et de la course. Identifier les forces en jeu. Repérer les erreurs de course.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Phases de la marche</div>
+<ul>
+<li><strong>Phase d'appui :</strong> un pied est au sol ; le corps avance.</li>
+<li><strong>Phase oscillante :</strong> le pied quitte le sol et avance.</li>
+</ul>
+<p>Dans la marche, il y a toujours un appui au sol (pas de phase de suspension).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Phases de la course</div>
+<ul>
+<li><strong>Phase d'appui :</strong> un pied au sol.</li>
+<li><strong>Phase de suspension :</strong> aucun pied au sol (les deux pieds sont en l'air).</li>
+</ul>
+<p>La présence d'une phase de suspension distingue la course de la marche.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Forces en jeu</div>
+<ul>
+<li><strong>Force de réaction du sol :</strong> le sol pousse le corps en retour.</li>
+<li><strong>Force de gravité :</strong> attire le corps vers le bas.</li>
+<li><strong>Force de propulsion :</strong> produite par les muscles.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Erreurs de course fréquentes</div>
+<ul>
+<li>Foulée trop courte (manque de propulsion).</li>
+<li>Foulée trop longue (freinage à chaque appui).</li>
+<li>Bras mal coordonnés.</li>
+<li>Regard dirigé vers le sol.</li>
+<li>Respiration irrégulière.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite la différence principale entre marche et course.</p>
+<p><strong>Ex. 2 :</strong> Observe une course et propose une correction pour un élève qui regarde ses pieds.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> La course comporte une phase de suspension. <strong>2)</strong> Demander à l'élève de fixer un point devant lui, à hauteur du regard.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Marche et course se distinguent par la phase de suspension ; l'analyse des phases aide à corriger la technique.</p></div>
+<div class="sources"><strong>Sources :</strong> Références de biomécanique du sport.</div>
+    `
+},
+{
+    title: "Leçon 6 — Analyse du mouvement : saut et lancer",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certains sautent-ils plus haut ou lancent-ils plus loin ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Décomposer un saut et un lancer. Identifier les facteurs de performance. Corriger la technique.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le saut</div>
+<ul>
+<li><strong>Phase d'élan :</strong> prise de vitesse.</li>
+<li><strong>Phase d'impulsion :</strong> poussée explosive sur le sol.</li>
+<li><strong>Phase de suspension :</strong> le corps est en l'air.</li>
+<li><strong>Phase de réception :</strong> retour au sol, amorti par les jambes fléchies.</li>
+</ul>
+<p>Facteurs de performance : force des jambes, coordination des bras, angle d'impulsion, vitesse d'élan.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le lancer</div>
+<ul>
+<li><strong>Prise d'élan :</strong> préparation du geste.</li>
+<li><strong>Phase de propulsion :</strong> enchaînement des segments (jambes, tronc, bras).</li>
+<li><strong>Lâcher :</strong> instant où l'objet quitte la main.</li>
+<li><strong>Suivi du geste :</strong> continuation du mouvement après le lâcher.</li>
+</ul>
+<p>Facteurs de performance : angle de lâcher, vitesse d'exécution, coordination des segments.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les phases d'un saut en longueur.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi la coordination des bras est-elle importante lors d'un saut ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Élan, impulsion, suspension, réception. <strong>2)</strong> Les bras contribuent à l'impulsion et à l'équilibre en suspension.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Saut et lancer se décomposent en phases dont la coordination conditionne la performance.</p></div>
+<div class="sources"><strong>Sources :</strong> Références de biomécanique du sport.</div>
+    `
+},
+{
+    title: "Leçon 7 — Application à l'EPS : correction technique et prévention",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment utiliser la biomécanique pour améliorer concrètement un cours d'EPS ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Appliquer les notions biomécaniques à l'observation et à la correction d'un geste. Concevoir une fiche d'analyse technique. Prévenir les blessures par la correction.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Observer un geste</div>
+<ol>
+<li>Choisir un geste (saut, course, lancer).</li>
+<li>Observer les phases.</li>
+<li>Identifier l'erreur principale.</li>
+<li>Proposer une correction simple et ciblée.</li>
+</ol>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Corriger</div>
+<p>Une bonne correction est :</p>
+<ul>
+<li><strong>ciblée :</strong> une seule erreur à la fois ;</li>
+<li><strong>concrète :</strong> une consigne simple et actionnable ;</li>
+<li><strong>positive :</strong> valoriser ce qui fonctionne.</li>
+</ul>
+<p>Exemple : « Regarde loin devant toi » (pour un élève qui regarde ses pieds).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Prévenir par la technique</div>
+<p>Beaucoup de blessures viennent d'une mauvaise technique :</p>
+<ul>
+<li>réception de saut jambes tendues → risque pour les genoux ;</li>
+<li>course avec dos penché → douleurs lombaires ;</li>
+<li>lancer sans échauffement de l'épaule → risque d'élongation.</li>
+</ul>
+<p>Corriger la technique, c'est aussi prévenir.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Observe un camarade qui saute et note une erreur principale, puis propose une correction.</p>
+<p><strong>Ex. 2 :</strong> Rédige une fiche d'analyse technique pour un geste sportif de ton choix.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La fiche doit comporter les phases, les critères d'observation et une piste de correction.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La biomécanique est un outil professionnel : elle sert à corriger, à améliorer et à prévenir.</p></div>
+<div class="sources"><strong>Sources :</strong> Fiches EPS HP ; références en biomécanique appliquée.</div>
+    `
+},
+{
+    title: "Leçon 8 — Synthèse et évaluation",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Réviser les acquis. Préparer l'évaluation finale.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Révision — Notions clés</div>
+<ul>
+<li><strong>Biomécanique :</strong> application de la mécanique au mouvement humain.</li>
+<li><strong>Grandeurs :</strong> force, masse, poids, vitesse, accélération.</li>
+<li><strong>Leviers :</strong> inter-appui, inter-résistant, inter-moteur.</li>
+<li><strong>Équilibre :</strong> centre de gravité, base d'appui.</li>
+<li><strong>Marche et course :</strong> phase de suspension.</li>
+<li><strong>Saut et lancer :</strong> phases et coordination.</li>
+<li><strong>Application :</strong> correction technique et prévention.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices de synthèse</div>
+<p><strong>Ex. 1 :</strong> Analyse un geste sportif complet (saut ou lancer) en identifiant les phases et une erreur possible.</p>
+<p><strong>Ex. 2 :</strong> Explique comment la biomécanique aide à prévenir les blessures.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>L'analyse doit relier les phases, les forces et une correction technique concrète.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La biomécanique éclaire la pratique sportive : elle relie observation, analyse et correction.</p></div>
+<div class="sources"><strong>Sources :</strong> Références générales.</div>
+    `
+},
+{
+    title: "Évaluation finale — Biomécanique 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 7 points sur 12, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "La biomécanique étudie :", options: ["Uniquement les os", "Les mouvements et les forces du corps humain", "La politique", "Les langues"], correct: 1 },
+{ text: "Une force s'exprime en :", options: ["Kilogrammes", "Newtons", "Mètres", "Secondes"], correct: 1 },
+{ text: "La masse d'un corps :", options: ["Change selon le lieu", "Reste identique quel que soit le lieu", "Est toujours nulle", "Se mesure en newtons"], correct: 1 },
+{ text: "Un levier inter-moteur a :", options: ["Le pivot entre la force et la charge", "La charge entre le pivot et la force", "La force entre le pivot et la charge", "Ni force ni charge"], correct: 2 },
+{ text: "Le mouvement de flexion du coude est un levier :", options: ["Inter-appui", "Inter-résistant", "Inter-moteur", "Sans levier"], correct: 2 },
+{ text: "Le centre de gravité est :", options: ["Un os", "Le point d'application du poids du corps", "Un muscle", "Une articulation"], correct: 1 },
+{ text: "L'équilibre est plus stable quand :", options: ["La base d'appui est petite", "La base d'appui est large", "Le centre de gravité est très haut", "Il n'y a pas de base d'appui"], correct: 1 },
+{ text: "La principale différence entre marche et course est :", options: ["La vitesse uniquement", "La présence d'une phase de suspension en course", "La position des bras", "L'âge du coureur"], correct: 1 },
+{ text: "Un saut en longueur comporte :", options: ["Uniquement une impulsion", "Élan, impulsion, suspension, réception", "Uniquement une réception", "Une seule phase"], correct: 1 },
+{ text: "Corriger une erreur technique en EPS, c'est :", options: ["Donner plusieurs consignes à la fois", "Cibler une seule erreur et proposer une consigne concrète", "Humilier l'élève", "Ignorer le geste"], correct: 1 },
+{ text: "Une mauvaise technique de réception de saut peut :", options: ["Améliorer la détente", "Augmenter le risque de blessure au genou", "Alléger le corps", "Aucun effet"], correct: 1 },
+{ text: "L'application de la biomécanique en EPS sert notamment à :", options: ["Remplacer l'échauffement", "Améliorer la technique et prévenir les blessures", "Éviter les exercices", "Faire uniquement de la théorie"], correct: 1 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Biomecanique3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10],"count":10,"sizeMo":8,"sizes":{"1":666432,"2":806016,"3":1077696,"4":988992,"5":770304,"6":870912,"7":765312,"8":881664,"9":573312,"10":120768},"fallback":{"1":[["fr","Sommaire, Biomécanique 3e année. Sommaire. Ce cours initie à l'analyse du mouvement humain: notions élémentaires de force, de vitesse et d'équilibre, leviers du corps humain, décomposition des gestes sportifs, application à l'enseignement de l'EPS. Note de transparence: aucun programme officiel spécifique de biomécanique pour la 3e année HP n'a été localisé dans les sources consultées. Le cadre HPR mentionne l'éducation physique et sportive, mais pas explicitement la biomécanique. La progression ci-dessous est une proposition pédagogique cohérente avec la formation des futurs enseignants d'EPS, à valider par l'enseignant. Leçon 1, Introduction: qu'est-ce que la biomécanique? Leçon 2, Notions de base: force, masse, vitesse, accélération. Leçon 3, Les leviers du corps humain. Leçon 4, Statique et équilibre. Leçon 5, Analyse du mouvement: marche et course. Leçon 6, Analyse du mouvement: saut et lancer. Leçon 7, Application à l'EPS: correction technique et prévention. Leçon 8, Synthèse et évaluation. Une évaluation finale de 12 questions couvre l'ensemble des leçons."]],"2":[["fr","Leçon 1, Introduction: qu'est-ce que la biomécanique? Situation. « Pourquoi deux façons de sauter donnent-elles deux performances différentes? ». Objectifs. Définir la biomécanique. Comprendre son utilité pour l'EPS. Distinguer biomécanique et anatomie. Théorie, Définition. La biomécanique est l'application des lois de la mécanique au corps humain en mouvement. Elle étudie les forces, les mouvements et les équilibres du corps pour comprendre et améliorer la performance, prévenir les blessures et corriger la technique. Théorie, Utilité pour l'EPS. Analyser un geste sportif (saut, course, lancer). Corriger la technique d'un élève. Comprendre les causes d'une blessure. Adapter le matériel et les exercices. Théorie, Biomécanique et anatomie. Anatomie: décrit les structures (os, muscles, articulations). Biomécanique: analyse les mouvements et les forces qui les produisent. Les deux disciplines se complètent: on ne peut pas analyser un mouvement sans connaître les structures qui le permettent. Exercices. Ex. 1: Définis la biomécanique en une phrase. Ex. 2: Cite deux situations sportives où la biomécanique est utile. Corrigé. 1) Application des lois de la mécanique au corps humain en mouvement. 2) Correction d'un saut en longueur, prévention d'une entorse. À retenir. La biomécanique analyse le mouvement pour améliorer la performance et prévenir les blessures."]],"3":[["fr","Leçon 2, Notions de base: force, masse, vitesse, accélération. Situation. « Pourquoi faut-il plus de force pour soulever une caisse lourde qu'une caisse légère? ». Objectifs. Comprendre les notions de force, masse, vitesse, accélération. Utiliser les unités. Distinguer masse et poids. Théorie, Force. La force est une action capable de modifier le mouvement ou la forme d'un corps. Elle s'exprime en newtons (N). Exemples: poussée, traction, poids, force musculaire. Théorie, Masse et poids. Masse: quantité de matière, exprimée en kilogrammes (kg). Elle ne change pas. Poids: force exercée par la gravité sur cette masse, exprimée en newtons (N). Il dépend du lieu (un peu différent sur la Lune). Théorie, Vitesse et accélération. Vitesse: distance parcourue par unité de temps (m ou s ou km ou h). Accélération: variation de la vitesse dans le temps (m ou s au carré ). Positive quand on accélère, négative quand on freine. Exemple: un coureur qui passe de 0 à 10 mètres par seconde en 2 secondes a une accélération moyenne de 5 mètres ou s au carré. Théorie, Application sportive. Pour lancer un ballon loin, il faut: appliquer une force importante au bon moment; augmenter la vitesse du geste; utiliser la coordination du corps entier. Exercices. Ex. 1: Distingue masse et poids. Ex. 2: Un élève court 60 mètres en 10 secondes. Calcule sa vitesse moyenne. Corrigé. 1) Masse: quantité de matière (kg); poids: force gravitationnelle (N). 2) v égale 60 sur 10 égale 6 mètres par seconde. À retenir. Force, masse, vitesse et accélération sont les grandeurs de base de la biomécanique."]],"4":[["fr","Leçon 3, Les leviers du corps humain. Situation. « Comment le bras peut-il soulever une charge lourde avec un muscle relativement petit? ». Objectifs. Comprendre la notion de levier. Distinguer les trois types de leviers. Identifier des leviers dans le corps humain. Théorie, Le levier. Un levier est une barre rigide qui pivote autour d'un point fixe (le pivot). Trois éléments le composent: la force motrice (F), la charge (C) et le pivot (P). La position de ces trois éléments définit le type de levier. Théorie, Les trois types de leviers. Levier inter-appui: le pivot est entre la force et la charge. Ex.: bascule, tête qui se redresse. Levier inter-résistant: la charge est entre le pivot et la force. Ex.: le pied qui se met sur la pointe (mollet). Levier inter-moteur: la force est entre le pivot et la charge. Ex.: le bras qui fléchit (biceps). Théorie, Exemples dans le corps. Avant-bras (biceps): levier inter-moteur; le muscle est proche du pivot, ce qui privilégie la vitesse et l'amplitude. Pied (mollet): levier inter-résistant; le pied sert de levier pour soulever le corps. Tête: levier inter-appui, maintenue en équilibre sur la colonne. Exercices. Ex. 1: Cite les trois types de leviers et un exemple pour chacun. Ex. 2: Le mouvement de flexion du coude par le biceps est un levier: de quel type? Corrigé. 1) Inter-appui (tête), inter-résistant (pied), inter-moteur (biceps). 2) Inter-moteur. À retenir. Le corps humain fonctionne par leviers: leur connaissance aide à comprendre la force et la vitesse des mouvements."]],"5":[["fr","Leçon 4, Statique et équilibre. Situation. « Pourquoi est-il plus difficile de tenir en équilibre sur une jambe? ». Objectifs. Comprendre la notion d'équilibre. Identifier les facteurs d'équilibre. Relier équilibre et centre de gravité. Théorie, Centre de gravité. Le centre de gravité est le point d'application du poids du corps. Chez l'homme debout, il se situe approximativement au niveau du bassin. Pour être en équilibre, la verticale passant par le centre de gravité doit tomber à l'intérieur de la base d'appui. Théorie, Base d'appui. La base d'appui est la surface par laquelle le corps touche le sol (les deux pieds, un seul pied, les mains, etc.). Plus la base est large, plus l'équilibre est stable. Théorie, Facteurs d'équilibre. Taille de la base d'appui. Hauteur du centre de gravité (plus il est bas, plus l'équilibre est stable). Position du centre de gravité par rapport à la base. Contrôle musculaire et attention. Exercices. Ex. 1: Définis le centre de gravité. Ex. 2: Explique pourquoi il est plus difficile de tenir en équilibre sur une jambe que sur deux. Corrigé. 1) Point d'application du poids du corps. 2) Sur une jambe, la base d'appui est plus petite; l'équilibre est moins stable. À retenir. L'équilibre dépend du centre de gravité, de la base d'appui et du contrôle musculaire."]],"6":[["fr","Leçon 5, Analyse du mouvement: marche et course. Situation. « Qu'est-ce qui distingue la marche de la course? ». Objectifs. Décrire les phases de la marche et de la course. Identifier les forces en jeu. Repérer les erreurs de course. Théorie, Phases de la marche. Phase d'appui: un pied est au sol; le corps avance. Phase oscillante: le pied quitte le sol et avance. Dans la marche, il y a toujours un appui au sol (pas de phase de suspension). Théorie, Phases de la course. Phase d'appui: un pied au sol. Phase de suspension: aucun pied au sol (les deux pieds sont en l'air). La présence d'une phase de suspension distingue la course de la marche. Théorie, Forces en jeu. Force de réaction du sol: le sol pousse le corps en retour. Force de gravité: attire le corps vers le bas. Force de propulsion: produite par les muscles. Théorie, Erreurs de course fréquentes. Foulée trop courte (manque de propulsion). Foulée trop longue (freinage à chaque appui). Bras mal coordonnés. Regard dirigé vers le sol. Respiration irrégulière. Exercices. Ex. 1: Cite la différence principale entre marche et course. Ex. 2: Observe une course et propose une correction pour un élève qui regarde ses pieds. Corrigé. 1) La course comporte une phase de suspension. 2) Demander à l'élève de fixer un point devant lui, à hauteur du regard. À retenir. Marche et course se distinguent par la phase de suspension; l'analyse des phases aide à corriger la technique."]],"7":[["fr","Leçon 6, Analyse du mouvement: saut et lancer. Situation. « Pourquoi certains sautent-ils plus haut ou lancent-ils plus loin? ». Objectifs. Décomposer un saut et un lancer. Identifier les facteurs de performance. Corriger la technique. Théorie, Le saut. Phase d'élan: prise de vitesse. Phase d'impulsion: poussée explosive sur le sol. Phase de suspension: le corps est en l'air. Phase de réception: retour au sol, amorti par les jambes fléchies. Facteurs de performance: force des jambes, coordination des bras, angle d'impulsion, vitesse d'élan. Théorie, Le lancer. Prise d'élan: préparation du geste. Phase de propulsion: enchaînement des segments (jambes, tronc, bras). Lâcher: instant où l'objet quitte la main. Suivi du geste: continuation du mouvement après le lâcher. Facteurs de performance: angle de lâcher, vitesse d'exécution, coordination des segments. Exercices. Ex. 1: Cite les phases d'un saut en longueur. Ex. 2: Pourquoi la coordination des bras est-elle importante lors d'un saut? Corrigé. 1) Élan, impulsion, suspension, réception. 2) Les bras contribuent à l'impulsion et à l'équilibre en suspension. À retenir. Saut et lancer se décomposent en phases dont la coordination conditionne la performance."]],"8":[["fr","Leçon 7, Application à l'EPS: correction technique et prévention. Situation. « Comment utiliser la biomécanique pour améliorer concrètement un cours d'EPS? ». Objectifs. Appliquer les notions biomécaniques à l'observation et à la correction d'un geste. Concevoir une fiche d'analyse technique. Prévenir les blessures par la correction. Théorie, Observer un geste. Choisir un geste (saut, course, lancer). Observer les phases. Identifier l'erreur principale. Proposer une correction simple et ciblée. Théorie, Corriger. Une bonne correction est: ciblée: une seule erreur à la fois; concrète: une consigne simple et actionnable; positive: valoriser ce qui fonctionne. Exemple: « Regarde loin devant toi » (pour un élève qui regarde ses pieds). Théorie, Prévenir par la technique. Beaucoup de blessures viennent d'une mauvaise technique: réception de saut jambes tendues, donc risque pour les genoux; course avec dos penché, donc douleurs lombaires; lancer sans échauffement de l'épaule, donc risque d'élongation. Corriger la technique, c'est aussi prévenir. Exercices. Ex. 1: Observe un camarade qui saute et note une erreur principale, puis propose une correction. Ex. 2: Rédige une fiche d'analyse technique pour un geste sportif de ton choix. Corrigé indicatif. La fiche doit comporter les phases, les critères d'observation et une piste de correction. À retenir. La biomécanique est un outil professionnel: elle sert à corriger, à améliorer et à prévenir."]],"9":[["fr","Leçon 8, Synthèse et évaluation. Objectifs. Réviser les acquis. Préparer l'évaluation finale. Révision, Notions clés. Biomécanique: application de la mécanique au mouvement humain. Grandeurs: force, masse, poids, vitesse, accélération. Leviers: inter-appui, inter-résistant, inter-moteur. Équilibre: centre de gravité, base d'appui. Marche et course: phase de suspension. Saut et lancer: phases et coordination. Application: correction technique et prévention. Exercices de synthèse. Ex. 1: Analyse un geste sportif complet (saut ou lancer) en identifiant les phases et une erreur possible. Ex. 2: Explique comment la biomécanique aide à prévenir les blessures. Corrigé indicatif. L'analyse doit relier les phases, les forces et une correction technique concrète. À retenir. La biomécanique éclaire la pratique sportive: elle relie observation, analyse et correction."]],"10":[["fr","Évaluation finale, Biomécanique 3e année. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 7 points sur 12, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

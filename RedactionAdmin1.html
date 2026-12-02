@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Redaction Admin</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Rédaction administrative";
+const slides = [
+{
+    title: "Sommaire — Rédaction administrative",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>La rédaction administrative est le langage écrit de l'administration. Elle permet de transmettre des informations, des décisions, des instructions, de rendre compte, de communiquer avec les usagers. Dans ce cours, tu vas apprendre à rédiger les principaux écrits administratifs : lettre, note, circulaire, rapport, compte rendu, procès-verbal, communiqué, arrêté. Tu apprendras aussi le protocole et la gestion des documents.</p>
+<ul>
+<li>Leçon 1 — Qu'est-ce que la rédaction administrative ?</li>
+<li>Leçon 2 — Le style administratif</li>
+<li>Leçon 3 — La structure des documents administratifs</li>
+<li>Leçon 4 — La lettre administrative</li>
+<li>Leçon 5 — La note administrative</li>
+<li>Leçon 6 — La circulaire</li>
+<li>Leçon 7 — Le rapport</li>
+<li>Leçon 8 — Le compte rendu</li>
+<li>Leçon 9 — Le procès-verbal</li>
+<li>Leçon 10 — La correspondance diplomatique</li>
+<li>Leçon 11 — Le communiqué et l'arrêté</li>
+<li>Leçon 12 — Protocole et gestion documentaire</li>
+</ul>
+<p>Une évaluation finale de 36 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques Rédaction administrative (RDC, 2025) ; Cours-de-Gestion.fr ; Manuel de Rédaction administrative (RDC) ; Loi-Cadre n° 14/004 du 11 février 2014 ; OHADA ; usages administratifs congolais.</div>
+    `
+},
+{
+    title: "Partie 1 — Les fondements",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 1</div>
+<p><strong>Objectif de la partie :</strong> comprendre la rédaction administrative, le style administratif, la structure des documents.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 1 — Qu'est-ce que la rédaction administrative ?</li>
+<li>Leçon 2 — Le style administratif</li>
+<li>Leçon 3 — La structure des documents administratifs</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 1 — Qu'est-ce que la rédaction administrative ?",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi l'administration écrit-elle ? Quels sont les documents qu'elle produit ? À qui s'adressent-ils ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la rédaction administrative. Comprendre son rôle. Distinguer ses types. Prérequis : maîtrise du français écrit (grammaire, orthographe, syntaxe).</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>rédaction administrative</strong> est l'ensemble des techniques d'écriture utilisées dans l'administration publique et les organisations pour informer, instruire, décider, rendre compte, communiquer.</p>
+<p><strong>Rôle :</strong> elle garantit la traçabilité, la transparence, la continuité et l'efficacité de l'action administrative.</p>
+<p><strong>Types d'écrits :</strong> lettres administratives, notes, circulaires, arrêtés, rapports, comptes rendus, procès-verbaux, communiqués, correspondance diplomatique.</p>
+<p><strong>Caractères :</strong> clarté, neutralité, précision, concision, courtoisie, respect de la hiérarchie. Elle se distingue de la correspondance commerciale (cours n°45) par son contexte public, son style plus formel, ses règles protocolaires.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Rédaction administrative :</strong> techniques d'écriture administrative. <strong>Administration :</strong> ensemble des services de l'État ou d'une organisation. <strong>Traçabilité :</strong> conservation de la trace écrite. <strong>Neutralité :</strong> absence de jugement personnel. <strong>Hiérarchie :</strong> organisation des responsabilités.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Identifier l'objectif de l'écrit. Adapter le ton et la forme au destinataire. Respecter la hiérarchie et les règles. Conserver une trace écrite.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un ministère envoie une circulaire aux provinces pour rappeler les règles de gestion des écoles : le document est officiel, daté, numéroté, signé. Un chef de service rédige une note pour informer ses collaborateurs d'un changement d'horaire.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis la rédaction administrative.</p>
+<p><strong>Ex. 2 :</strong> Cite trois types d'écrits administratifs.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> L'ensemble des techniques d'écriture utilisées dans l'administration pour informer, instruire, décider, rendre compte, communiquer.</p>
+<p><strong>2)</strong> Lettre, note, circulaire (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La rédaction administrative est le langage écrit de l'administration ; elle exige rigueur, neutralité et clarté.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Cours-de-Gestion.fr.</div>
+    `
+},
+{
+    title: "Leçon 2 — Le style administratif",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi le style administratif est-il différent du style littéraire ? Quelles sont ses règles ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le style administratif. Connaître ses règles. L'appliquer. Prérequis : leçon 1.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>style administratif</strong> est l'ensemble des règles d'écriture propres à l'administration. Il privilégie la clarté, la neutralité, la précision, la concision.</p>
+<p><strong>Caractéristiques :</strong></p>
+<ul>
+<li><strong>Impersonnel :</strong> éviter le « je », utiliser « nous », « le service », « l'administration ».</li>
+<li><strong>Neutre :</strong> pas de jugement, pas d'émotion, pas d'humour.</li>
+<li><strong>Précis :</strong> informations exactes, dates, références, chiffres.</li>
+<li><strong>Concis :</strong> phrases courtes, pas de redondance.</li>
+<li><strong>Formel :</strong> registre courant ou soutenu, formules de politesse codifiées.</li>
+</ul>
+<p><strong>Erreurs à éviter :</strong> familiarité, abréviations non expliquées, phrases trop longues, jugements personnels, fautes d'orthographe.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Style administratif :</strong> règles d'écriture administratives. <strong>Impersonnel :</strong> sans référence personnelle. <strong>Neutre :</strong> sans jugement. <strong>Formel :</strong> registre soutenu.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Rédiger au présent de vérité générale, ou au futur pour les décisions. Utiliser la voix passive quand nécessaire. Éviter le « je » et les émotions. Relire pour corriger.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Style familier : « On va fermer l'école demain. » Style administratif : « L'école sera fermée le 15 novembre 2025 pour cause de réunion pédagogique. » Style littéraire : « La douce lumière de l'aube inondait la cour de l'école. » Style administratif : « La cour de l'école est éclairée dès l'aube. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois caractéristiques du style administratif.</p>
+<p><strong>Ex. 2 :</strong> Transforme en style administratif : « On va organiser une réunion. »</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Impersonnel, neutre, précis (3 au choix).</p>
+<p><strong>2)</strong> « Une réunion sera organisée. »</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le style administratif est impersonnel, neutre, précis et formel ; il garantit la qualité de la communication officielle.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Cours-de-Gestion.fr.</div>
+    `
+},
+{
+    title: "Leçon 3 — La structure des documents administratifs",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Quelles sont les parties d'un document administratif ? Dans quel ordre les disposer ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les parties d'un document administratif. Les disposer correctement. Rédiger un document simple. Prérequis : leçons 1 et 2.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La plupart des documents administratifs partagent une structure commune :</p>
+<ol>
+<li><strong>En-tête :</strong> nom de l'organisme, service, adresse, téléphone, courriel, logo.</li>
+<li><strong>Références :</strong> numéro d'enregistrement, date, lieu.</li>
+<li><strong>Objet :</strong> résumé du contenu.</li>
+<li><strong>Destinataire :</strong> nom, fonction, adresse.</li>
+<li><strong>Formule d'appel :</strong> « Monsieur le Directeur, », « Madame, », « Excellence, ».</li>
+<li><strong>Corps :</strong> exposé des faits, décision ou demande, justification.</li>
+<li><strong>Formule de politesse :</strong> formule codifiée.</li>
+<li><strong>Signature :</strong> nom, fonction, signature.</li>
+<li><strong>Pièces jointes :</strong> liste des documents joints.</li>
+<li><strong>Copies :</strong> destinataires pour information.</li>
+</ol>
+<p><strong>Présentation :</strong> marges régulières, police lisible, aération, alignement, propreté.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>En-tête :</strong> identification de l'organisme. <strong>Références :</strong> numéro et date. <strong>Objet :</strong> résumé. <strong>Destinataire :</strong> personne ou service concerné. <strong>Pièces jointes :</strong> documents joints.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Présenter proprement. Respecter l'ordre des parties. Rédiger l'objet clairement. Signer et dater. Joindre les documents nécessaires.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une lettre administrative comporte en-tête, référence, objet, destinataire, formule d'appel, corps, formule de politesse, signature. Une note administrative comporte en-tête, numéro, destinataires, objet, corps, signature.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois parties d'un document administratif.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi faut-il présenter proprement un document ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> En-tête, objet, signature (3 au choix).</p>
+<p><strong>2)</strong> Pour la lisibilité, le professionnalisme et le respect du destinataire.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La structure des documents administratifs obéit à des règles précises ; sa maîtrise garantit la qualité et la lisibilité.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Manuel RDC.</div>
+    `
+},
+{
+    title: "Partie 2 — Les écrits administratifs",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 2</div>
+<p><strong>Objectif de la partie :</strong> rédiger une lettre administrative, une note, une circulaire.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 4 — La lettre administrative</li>
+<li>Leçon 5 — La note administrative</li>
+<li>Leçon 6 — La circulaire</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 4 — La lettre administrative",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment un service administratif écrit-il à un usager, à un autre service, à une autorité ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la lettre administrative. Connaître sa structure. Rédiger une lettre simple. Prérequis : leçons 1 à 3.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>lettre administrative</strong> est un écrit officiel adressé par une administration à un usager, à une autre administration, ou à une autorité.</p>
+<p><strong>Types :</strong> lettre de demande (solliciter une autorisation, un renseignement, un stage) ; lettre de réponse (répondre à une demande) ; lettre de notification (informer d'une décision) ; lettre de réclamation (signaler un problème).</p>
+<p><strong>Structure (rappel) :</strong> en-tête, référence, objet, destinataire, formule d'appel, corps, formule de politesse, signature.</p>
+<p><strong>Style :</strong> impersonnel, neutre, précis, formel.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Lettre administrative :</strong> écrit officiel de l'administration. <strong>Notification :</strong> information officielle. <strong>Formule d'appel :</strong> début de la lettre. <strong>Formule de politesse :</strong> fin de la lettre.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Identifier le destinataire et l'objet. Rédiger au style administratif. Respecter la structure. Signer et dater.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Lettre de notification : « Objet : Notification de décision. Monsieur, Nous avons l'honneur de vous informer que votre demande de stage a été acceptée. Le stage débutera le 1er décembre 2025 pour une durée de trois mois. Veuillez vous présenter au service du personnel muni de votre carte d'étudiant. Je vous prie d'agréer, Monsieur, l'expression de mes salutations distinguées. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'une lettre administrative ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois types de lettre administrative.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit officiel de l'administration.</p>
+<p><strong>2)</strong> Demande, réponse, notification (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La lettre administrative est un outil essentiel de la communication officielle ; sa rédaction exige rigueur et respect.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Manuel RDC.</div>
+    `
+},
+{
+    title: "Leçon 5 — La note administrative",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment informer un service d'une décision ? Comment demander une instruction ? Comment rendre compte d'une situation ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la note administrative. Connaître sa structure. Rédiger une note simple. Prérequis : leçons 1 à 4.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>note administrative</strong> est un écrit interne à l'administration qui informe, demande une instruction, propose une décision ou rend compte d'une situation.</p>
+<p><strong>Types :</strong> note de service (information descendante) ; note de synthèse (résumé de documents pour un supérieur) ; note d'information ; note de proposition (suggestion d'une décision).</p>
+<p><strong>Structure :</strong> en-tête, numéro, date, destinataires, objet, corps (exposé, proposition), signature.</p>
+<p><strong>Style :</strong> impersonnel, concis, clair.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Note administrative :</strong> écrit interne. <strong>Note de service :</strong> information. <strong>Note de synthèse :</strong> résumé. <strong>Note de proposition :</strong> suggestion. <strong>Instruction :</strong> directive.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Rédiger l'objet clairement. Exposer les faits avec précision. Proposer une action si nécessaire. Signer par le responsable.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Note de service : « Note n°25 du 5 novembre 2025. À : tout le personnel. Objet : fermeture exceptionnelle. Le bureau sera fermé le 15 novembre 2025 pour cause de réunion. Le Directeur. » Note de synthèse : « Résumé : sur 120 écoles, 90 fonctionnent normalement, 30 rencontrent des difficultés d'approvisionnement. Proposition : organiser une mission d'évaluation. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'une note administrative ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois types de note.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit interne qui informe, demande une instruction, propose une décision ou rend compte.</p>
+<p><strong>2)</strong> Note de service, note de synthèse, note de proposition (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La note administrative est un outil de communication interne rapide et efficace.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025.</div>
+    `
+},
+{
+    title: "Leçon 6 — La circulaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment un ministère informe-t-il tous les services d'une nouvelle règle ? Comment transmettre une instruction à plusieurs destinataires ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la circulaire. Connaître sa structure. Rédiger une circulaire simple. Prérequis : leçons 1 à 5.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>circulaire</strong> est un écrit administratif adressé par une autorité à un ensemble de services ou de destinataires, pour transmettre une instruction, une information ou une règle.</p>
+<p><strong>Caractères :</strong> général, impersonnel, obligatoire (elle doit être appliquée).</p>
+<p><strong>Structure :</strong> en-tête, numéro, date, destinataires (liste ou catégorie), objet, corps (instruction, justification, modalités d'application), signature.</p>
+<p><strong>Différence avec la note :</strong> la circulaire est destinée à plusieurs destinataires (souvent hiérarchiquement subordonnés) ; la note est plus ciblée.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Circulaire :</strong> écrit administratif à plusieurs destinataires. <strong>Instruction :</strong> directive. <strong>Application :</strong> mise en œuvre. <strong>Hiérarchie :</strong> organisation.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Rédiger l'objet clairement. Indiquer les destinataires. Préciser les instructions et les modalités. Signer par l'autorité. Diffuser largement.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Circulaire du Ministère de l'Éducation : « Circulaire n°05/2025. À Messieurs les Directeurs provinciaux de l'éducation. Objet : Rentrée scolaire 2025-2026. Les cours débuteront le 2 septembre 2025 dans toutes les écoles. Les directeurs sont invités à prendre toutes les dispositions nécessaires. Le Ministre. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'une circulaire ?</p>
+<p><strong>Ex. 2 :</strong> Quelle est la différence avec la note ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit administratif adressé à plusieurs destinataires pour transmettre une instruction.</p>
+<p><strong>2)</strong> La circulaire a plusieurs destinataires ; la note est plus ciblée.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La circulaire est l'outil de diffusion des instructions administratives à grande échelle.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Manuel RDC.</div>
+    `
+},
+{
+    title: "Partie 3 — Les rapports et comptes rendus",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 3</div>
+<p><strong>Objectif de la partie :</strong> rédiger un rapport, un compte rendu, un procès-verbal.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 7 — Le rapport</li>
+<li>Leçon 8 — Le compte rendu</li>
+<li>Leçon 9 — Le procès-verbal</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 7 — Le rapport",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment rendre compte d'une mission, d'une activité, d'un problème ? Que doit contenir un rapport ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rapport. Connaître sa structure. Rédiger un rapport simple. Prérequis : leçons 1 à 6.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>rapport</strong> est un écrit administratif qui rend compte d'une mission, d'une activité, d'un problème ou d'une étude, et propose des conclusions ou des recommandations.</p>
+<p><strong>Types :</strong> rapport de mission, rapport d'activité, rapport d'enquête, rapport d'expertise.</p>
+<p><strong>Structure :</strong></p>
+<ol>
+<li>En-tête : rédacteur, date, destinataire.</li>
+<li>Objet.</li>
+<li>Introduction : contexte, objectif.</li>
+<li>Développement : faits observés, analyse, données.</li>
+<li>Conclusion : synthèse.</li>
+<li>Recommandations : propositions.</li>
+<li>Annexes : documents.</li>
+<li>Signature.</li>
+</ol>
+<p><strong>Style :</strong> neutre, objectif, structuré.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Rapport :</strong> écrit qui rend compte d'une activité. <strong>Mission :</strong> déplacement pour une tâche. <strong>Recommandation :</strong> proposition. <strong>Annexe :</strong> document joint.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Préparer la mission ou l'étude. Collecter les faits. Analyser les données. Structurer le rapport. Proposer des recommandations.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Rapport de mission : « Objet : Mission d'inspection dans les écoles de la province du Kasaï. Du 5 au 10 novembre 2025, nous avons visité 10 écoles. Constat : 7 fonctionnent normalement, 3 manquent de manuels. Recommandation : organiser une distribution de manuels. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'un rapport ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois parties d'un rapport.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit qui rend compte d'une mission, d'une activité ou d'une étude.</p>
+<p><strong>2)</strong> Introduction, développement, recommandations (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le rapport est un outil de suivi et d'aide à la décision.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Manuel RDC.</div>
+    `
+},
+{
+    title: "Leçon 8 — Le compte rendu",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment rendre compte d'une réunion administrative ? Que doit contenir le compte rendu ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le compte rendu administratif. Connaître sa structure. Rédiger un compte rendu simple. Prérequis : leçons 1 à 7.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>compte rendu administratif</strong> est un écrit qui rapporte les faits, les discussions et les décisions d'une réunion, d'une activité ou d'un événement, dans un cadre administratif.</p>
+<p><strong>Structure :</strong> en-tête, date et lieu, participants, ordre du jour, résumé des discussions, décisions, prochaines étapes, signature.</p>
+<p><strong>Style :</strong> neutre, objectif, précis.</p>
+<p><strong>Différence avec le rapport :</strong> le compte rendu rapporte une réunion ; le rapport analyse une mission ou une activité plus large.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Compte rendu :</strong> rapport de réunion. <strong>Ordre du jour :</strong> liste des points. <strong>Décision :</strong> résolution. <strong>Participants :</strong> personnes présentes.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Prendre des notes pendant la réunion. Structurer le compte rendu. Rester objectif. Faire valider par les participants.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Compte rendu de la réunion du service du personnel du 10 novembre 2025 : participants, ordre du jour (recrutement, formation), décisions (recruter deux agents, organiser une formation en décembre), responsable de suivi.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'un compte rendu administratif ?</p>
+<p><strong>Ex. 2 :</strong> Quelle est la différence avec le rapport ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit qui rapporte les faits et les décisions d'une réunion.</p>
+<p><strong>2)</strong> Le compte rendu rapporte une réunion ; le rapport analyse une mission ou une activité plus large.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le compte rendu est un outil de traçabilité et de suivi des décisions administratives.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025.</div>
+    `
+},
+{
+    title: "Leçon 9 — Le procès-verbal",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce qu'un procès-verbal ? Pourquoi dit-on qu'il fait foi ? Comment le rédiger ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le procès-verbal administratif. Connaître sa structure. Rédiger un procès-verbal simple. Prérequis : leçons 1 à 8.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>procès-verbal</strong> (PV) est un écrit administratif officiel qui rapporte fidèlement le déroulement d'une réunion, d'une assemblée ou d'un événement, ainsi que les décisions prises.</p>
+<p><strong>Caractères :</strong> officiel, fidèle, daté, signé, à valeur juridique.</p>
+<p><strong>Structure :</strong> en-tête, date, heure, lieu, nature de la réunion, liste des participants, ordre du jour, déroulement, décisions, clôture, signatures (président, secrétaire).</p>
+<p><strong>Style :</strong> neutre, impersonnel (souvent à la 3e personne), précis.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Procès-verbal :</strong> écrit officiel fidèle. <strong>Assemblée :</strong> réunion formelle. <strong>Résolution :</strong> décision. <strong>Faire foi :</strong> avoir valeur de preuve.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Prendre des notes détaillées. Rédiger au style impersonnel. Faire signer par les responsables. Conserver l'original.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Procès-verbal de la réunion du conseil d'administration d'une entreprise publique : participants, ordre du jour (budget, recrutement), résolutions adoptées, signatures.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'un procès-verbal ?</p>
+<p><strong>Ex. 2 :</strong> Pourquoi fait-il foi ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit officiel qui rapporte fidèlement le déroulement d'une réunion et les décisions.</p>
+<p><strong>2)</strong> Parce qu'il a valeur de preuve et peut être utilisé juridiquement.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le procès-verbal est un écrit à valeur juridique ; sa rédaction exige fidélité et précision.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; OHADA.</div>
+    `
+},
+{
+    title: "Partie 4 — Les écrits particuliers",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 4</div>
+<p><strong>Objectif de la partie :</strong> rédiger une correspondance diplomatique, un communiqué, un arrêté.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 10 — La correspondance diplomatique</li>
+<li>Leçon 11 — Le communiqué et l'arrêté</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 10 — La correspondance diplomatique",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment les États communiquent-ils officiellement ? Quels sont les documents diplomatiques ? Quelles règles de protocole respecter ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la correspondance diplomatique. Connaître ses formes. Rédiger un écrit diplomatique simple. Prérequis : leçons 1 à 9.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>correspondance diplomatique</strong> est l'ensemble des écrits échangés entre États, ambassades, organisations internationales.</p>
+<p><strong>Formes :</strong> note verbale, lettre diplomatique, mémorandum, communiqué conjoint, aide-mémoire, télégramme diplomatique.</p>
+<p><strong>Caractères :</strong> solennel, formel, protocolaire. Le ton est courtois, le langage soutenu, les formules codifiées.</p>
+<p><strong>Règles :</strong> respect du protocole (titres, formules d'appel, ordre des signatures), confidentialité, précision, neutralité.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Correspondance diplomatique :</strong> écrits entre États. <strong>Note verbale :</strong> écrit diplomatique. <strong>Protocole :</strong> règles cérémoniales. <strong>Ambassade :</strong> représentation diplomatique.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Respecter le protocole. Utiliser les formules codifiées. Rédiger avec précision et neutralité. Vérifier les titres et les noms. Conserver la confidentialité.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Note verbale : « L'Ambassade de la République démocratique du Congo auprès de la République du Congo présente ses compliments au Ministère des Affaires étrangères et a l'honneur de solliciter une audience pour son Ambassadeur. L'Ambassade saisit cette occasion pour renouveler au Ministère l'assurance de sa haute considération. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce que la correspondance diplomatique ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois formes.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> L'ensemble des écrits échangés entre États, ambassades, organisations internationales.</p>
+<p><strong>2)</strong> Note verbale, lettre diplomatique, communiqué conjoint (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La correspondance diplomatique est un instrument des relations internationales ; elle exige protocole et précision.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; usages diplomatiques.</div>
+    `
+},
+{
+    title: "Leçon 11 — Le communiqué et l'arrêté",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment informer le public d'une décision officielle ? Comment formaliser une décision administrative ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le communiqué et l'arrêté. Connaître leurs structures. Rédiger un communiqué et un arrêté simples. Prérequis : leçons 1 à 10.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>communiqué</strong> est un écrit officiel destiné à informer le public, la presse ou un groupe de personnes d'une décision, d'un événement ou d'une position. <strong>Structure :</strong> en-tête, date, objet, corps (qui, quoi, quand, où, pourquoi), signature. <strong>Style :</strong> clair, concis, neutre, sans commentaire.</p>
+<p>L'<strong>arrêté</strong> est un acte administratif pris par une autorité (ministre, gouverneur, maire) dans le cadre de ses compétences. Il fixe des règles, organise un service, nomme des agents. <strong>Structure :</strong> en-tête (autorité), visa (textes de référence), considérants (motifs), articles numérotés (dispositions), signature, date. <strong>Portée :</strong> l'arrêté est obligatoire et exécutoire.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Communiqué :</strong> information officielle au public. <strong>Arrêté :</strong> acte administratif réglementaire. <strong>Visa :</strong> référence aux textes. <strong>Considérant :</strong> motif. <strong>Article :</strong> disposition.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Rédiger le communiqué avec les 5W. Structurer l'arrêté en articles. Respecter les compétences de l'autorité. Signer et dater.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Communiqué : « Le Ministère de l'Éducation informe les parents que la rentrée scolaire est fixée au 2 septembre 2025 dans toutes les écoles publiques. Les inscriptions se feront du 20 au 30 août 2025. » Arrêté : « Arrêté n°05/2025 du 5 novembre 2025 fixant les modalités d'inscription dans les écoles publiques. Article 1 : Les inscriptions se feront du 20 au 30 août 2025. Article 2 : … Le Ministre. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'un communiqué ?</p>
+<p><strong>Ex. 2 :</strong> Qu'est-ce qu'un arrêté ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un écrit officiel destiné à informer le public d'une décision ou d'un événement.</p>
+<p><strong>2)</strong> Un acte administratif réglementaire pris par une autorité compétente.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le communiqué informe, l'arrêté réglemente ; les deux sont des instruments essentiels de l'action administrative.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; Loi-Cadre ; usages administratifs.</div>
+    `
+},
+{
+    title: "Partie 5 — Protocole et gestion documentaire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 5</div>
+<p><strong>Objectif de la partie :</strong> appliquer le protocole et gérer les documents administratifs.</p>
+<h3>Leçon de cette partie</h3>
+<ul>
+<li>Leçon 12 — Protocole et gestion documentaire</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 12 — Protocole et gestion documentaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment recevoir une autorité, organiser une cérémonie, classer des documents administratifs ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le protocole administratif. Organiser la gestion documentaire. Appliquer les règles. Prérequis : leçons 1 à 11.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>protocole</strong> est l'ensemble des règles de préséance, de cérémonial et de politesse qui régissent les relations officielles. <strong>Règles :</strong> ordre des préséances, titres et appellations, formules de politesse, disposition des places, ordre des discours, présentation des invités, tenue vestimentaire.</p>
+<p>La <strong>gestion documentaire</strong> est l'ensemble des opérations de réception, d'enregistrement, de classement, de conservation et d'archivage des documents administratifs. <strong>Outils :</strong> registre d'arrivée, registre de départ, plan de classement, boîtes d'archives, numérisation. <strong>Règles :</strong> enregistrer chaque document, classer selon un plan, conserver les originaux, respecter les durées de conservation, protéger la confidentialité.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Protocole :</strong> règles officielles. <strong>Préséance :</strong> ordre de priorité. <strong>Gestion documentaire :</strong> organisation des documents. <strong>Archivage :</strong> conservation des documents. <strong>Plan de classement :</strong> organisation des dossiers.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Respecter le protocole dans les cérémonies et la correspondance. Enregistrer chaque document à l'arrivée et au départ. Classer selon un plan clair. Conserver et archiver. Protéger la confidentialité.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Réception d'un ministre : le protocole prévoit l'ordre d'arrivée des invités, la disposition des places, l'ordre des discours, les formules de présentation. Gestion documentaire : un service reçoit 50 lettres par jour ; il les enregistre dans un registre d'arrivée, les classe par thème, les transmet au service concerné, archive les originaux.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce que le protocole ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois opérations de gestion documentaire.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> L'ensemble des règles de préséance et de cérémonial.</p>
+<p><strong>2)</strong> Enregistrement, classement, archivage (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Protocole et gestion documentaire sont au cœur du professionnalisme administratif.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches pédagogiques 2025 ; usages administratifs congolais.</div>
+    `
+},
+{
+    title: "Évaluation finale — Rédaction administrative",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "La rédaction administrative est :", options: ["Un sport", "L'ensemble des techniques d'écriture administrative", "Une loi"], correct: 1 },
+{ text: "Elle sert à :", options: ["Informer, instruire, décider, rendre compte", "Divertir", "Calculer"], correct: 0 },
+{ text: "Elle se distingue de la correspondance commerciale par :", options: ["Sa rapidité", "Son absence de règles", "Son contexte public et son style plus formel"], correct: 2 },
+{ text: "Le style administratif est :", options: ["Familier", "Impersonnel et neutre", "Poétique"], correct: 1 },
+{ text: "Il faut éviter :", options: ["Les jugements personnels", "La précision", "La clarté"], correct: 0 },
+{ text: "Une erreur à éviter est :", options: ["La concision", "La clarté", "Les phrases trop longues"], correct: 2 },
+{ text: "La structure d'un document comprend :", options: ["En-tête, objet, corps, signature", "Uniquement le corps", "Uniquement la signature"], correct: 0 },
+{ text: "L'en-tête contient :", options: ["Le corps", "L'identification de l'organisme", "La signature"], correct: 1 },
+{ text: "L'objet est :", options: ["La signature", "Le corps", "Un résumé du contenu"], correct: 2 },
+{ text: "Une lettre administrative est :", options: ["Un écrit officiel de l'administration", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Elle peut être :", options: ["Uniquement une demande", "Une demande, une réponse, une notification", "Uniquement une réponse"], correct: 1 },
+{ text: "Le style d'une lettre administrative est :", options: ["Familier", "Poétique", "Impersonnel et formel"], correct: 2 },
+{ text: "Une note administrative est :", options: ["Un écrit interne", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Une note de service est :", options: ["Une demande", "Une information descendante", "Une proposition"], correct: 1 },
+{ text: "Une note de synthèse est :", options: ["Une facture", "Un PV", "Un résumé de documents"], correct: 2 },
+{ text: "Une circulaire est :", options: ["Un écrit à plusieurs destinataires", "Un écrit à un seul destinataire", "Un contrat"], correct: 0 },
+{ text: "La circulaire transmet :", options: ["Une facture", "Une instruction officielle", "Un contrat"], correct: 1 },
+{ text: "La circulaire est :", options: ["Facultative", "Secrète", "Obligatoire"], correct: 2 },
+{ text: "Un rapport est :", options: ["Un écrit qui rend compte d'une activité", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Il comporte :", options: ["Uniquement un corps", "Introduction, développement, recommandations", "Uniquement une signature"], correct: 1 },
+{ text: "Le rapport est :", options: ["Subjectif", "Polémique", "Neutre et objectif"], correct: 2 },
+{ text: "Un compte rendu est :", options: ["Un écrit qui rapporte une réunion", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Il comporte :", options: ["Uniquement la signature", "Participants, ordre du jour, décisions", "Uniquement l'objet"], correct: 1 },
+{ text: "Le compte rendu est :", options: ["Subjectif", "Polémique", "Neutre et objectif"], correct: 2 },
+{ text: "Un procès-verbal est :", options: ["Un écrit officiel fidèle", "Une note", "Un compte rendu simplifié"], correct: 0 },
+{ text: "Il a valeur :", options: ["De contrat", "De preuve", "De facture"], correct: 1 },
+{ text: "Il est signé par :", options: ["Le secrétaire seul", "Personne", "Le président et le secrétaire"], correct: 2 },
+{ text: "La correspondance diplomatique est :", options: ["L'ensemble des écrits entre États", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Une note verbale est :", options: ["Une facture", "Un écrit diplomatique", "Un contrat"], correct: 1 },
+{ text: "Le protocole est :", options: ["Un contrat", "Une facture", "L'ensemble des règles de préséance"], correct: 2 },
+{ text: "Un communiqué est :", options: ["Un écrit officiel d'information", "Un contrat", "Une facture"], correct: 0 },
+{ text: "Un arrêté est :", options: ["Un contrat", "Un acte administratif réglementaire", "Une facture"], correct: 1 },
+{ text: "L'arrêté comporte :", options: ["Uniquement le corps", "Uniquement la signature", "Visa, considérants, articles"], correct: 2 },
+{ text: "Le protocole concerne :", options: ["Les cérémonies et la préséance", "La comptabilité", "La production"], correct: 0 },
+{ text: "La gestion documentaire comprend :", options: ["Production, vente, achat", "Enregistrement, classement, archivage", "Calcul, mesure, dessin"], correct: 1 },
+{ text: "L'archivage consiste à :", options: ["Jeter les documents", "Détruire les documents", "Conserver les documents"], correct: 2 }
+];
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"RedactionAdmin1","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"count":19,"sizeMo":16,"sizes":{"1":619776,"2":191040,"3":1347840,"4":1211520,"5":1269120,"6":167424,"7":1196352,"8":1201920,"9":1170816,"10":154368,"11":1083456,"12":1030656,"13":1032576,"14":152064,"15":1161600,"16":1359360,"17":127296,"18":1290816,"19":118848},"fallback":{"1":[["fr","Sommaire, Rédaction administrative. Sommaire. La rédaction administrative est le langage écrit de l'administration. Elle permet de transmettre des informations, des décisions, des instructions, de rendre compte, de communiquer avec les usagers. Dans ce cours, tu vas apprendre à rédiger les principaux écrits administratifs: lettre, note, circulaire, rapport, compte rendu, procès-verbal, communiqué, arrêté. Tu apprendras aussi le protocole et la gestion des documents. Leçon 1, Qu'est-ce que la rédaction administrative? Leçon 2, Le style administratif. Leçon 3, La structure des documents administratifs. Leçon 4, La lettre administrative. Leçon 5, La note administrative. Leçon 6, La circulaire. Leçon 7, Le rapport. Leçon 8, Le compte rendu. Leçon 9, Le procès-verbal. Leçon 10, La correspondance diplomatique. Leçon 11, Le communiqué et l'arrêté. Leçon 12, Protocole et gestion documentaire. Une évaluation finale de 36 questions couvre l'ensemble des leçons."]],"2":[["fr","Partie 1, Les fondements. Partie 1. Objectif de la partie: comprendre la rédaction administrative, le style administratif, la structure des documents. Leçons de cette partie. Leçon 1, Qu'est-ce que la rédaction administrative? Leçon 2, Le style administratif. Leçon 3, La structure des documents administratifs."]],"3":[["fr","Leçon 1, Qu'est-ce que la rédaction administrative? Situation. « Pourquoi l'administration écrit-elle? Quels sont les documents qu'elle produit? À qui s'adressent-ils? ». Objectifs. Définir la rédaction administrative. Comprendre son rôle. Distinguer ses types. Prérequis: maîtrise du français écrit (grammaire, orthographe, syntaxe). Théorie. La rédaction administrative est l'ensemble des techniques d'écriture utilisées dans l'administration publique et les organisations pour informer, instruire, décider, rendre compte, communiquer. Rôle: elle garantit la traçabilité, la transparence, la continuité et l'efficacité de l'action administrative. Types d'écrits: lettres administratives, notes, circulaires, arrêtés, rapports, comptes rendus, procès-verbaux, communiqués, correspondance diplomatique. Caractères: clarté, neutralité, précision, concision, courtoisie, respect de la hiérarchie. Elle se distingue de la correspondance commerciale (cours n°45) par son contexte public, son style plus formel, ses règles protocolaires. Définitions. Rédaction administrative: techniques d'écriture administrative. Administration: ensemble des services de l'État ou d'une organisation. Traçabilité: conservation de la trace écrite. Neutralité: absence de jugement personnel. Hiérarchie: organisation des responsabilités. Méthodes et règles. Identifier l'objectif de l'écrit. Adapter le ton et la forme au destinataire. Respecter la hiérarchie et les règles. Conserver une trace écrite. Exemple. Un ministère envoie une circulaire aux provinces pour rappeler les règles de gestion des écoles: le document est officiel, daté, numéroté, signé. Un chef de service rédige une note pour informer ses collaborateurs d'un changement d'horaire. Exercices. Ex. 1: Définis la rédaction administrative. Ex. 2: Cite trois types d'écrits administratifs. Corrigé. 1) L'ensemble des techniques d'écriture utilisées dans l'administration pour informer, instruire, décider, rendre compte, communiquer. 2) Lettre, note, circulaire (3 au choix). À retenir. La rédaction administrative est le langage écrit de l'administration; elle exige rigueur, neutralité et clarté."]],"4":[["fr","Leçon 2, Le style administratif. Situation. « Pourquoi le style administratif est-il différent du style littéraire? Quelles sont ses règles? ». Objectifs. Comprendre le style administratif. Connaître ses règles. L'appliquer. Prérequis: leçon 1. Théorie. Le style administratif est l'ensemble des règles d'écriture propres à l'administration. Il privilégie la clarté, la neutralité, la précision, la concision. Caractéristiques: Impersonnel: éviter le « je », utiliser « nous », « le service », « l'administration ». Neutre: pas de jugement, pas d'émotion, pas d'humour. Précis: informations exactes, dates, références, chiffres. Concis: phrases courtes, pas de redondance. Formel: registre courant ou soutenu, formules de politesse codifiées. Erreurs à éviter: familiarité, abréviations non expliquées, phrases trop longues, jugements personnels, fautes d'orthographe. Définitions. Style administratif: règles d'écriture administratives. Impersonnel: sans référence personnelle. Neutre: sans jugement. Formel: registre soutenu. Méthodes et règles. Rédiger au présent de vérité générale, ou au futur pour les décisions. Utiliser la voix passive quand nécessaire. Éviter le « je » et les émotions. Relire pour corriger. Exemple. Style familier: « On va fermer l'école demain. » Style administratif: « L'école sera fermée le 15 novembre 2025 pour cause de réunion pédagogique. » Style littéraire: « La douce lumière de l'aube inondait la cour de l'école. » Style administratif: « La cour de l'école est éclairée dès l'aube. ». Exercices. Ex. 1: Cite trois caractéristiques du style administratif. Ex. 2: Transforme en style administratif: « On va organiser une réunion. ». Corrigé. 1) Impersonnel, neutre, précis (3 au choix). 2) « Une réunion sera organisée. ». À retenir. Le style administratif est impersonnel, neutre, précis et formel; il garantit la qualité de la communication officielle."]],"5":[["fr","Leçon 3, La structure des documents administratifs. Situation. « Quelles sont les parties d'un document administratif? Dans quel ordre les disposer? ». Objectifs. Connaître les parties d'un document administratif. Les disposer correctement. Rédiger un document simple. Prérequis: leçons 1 et 2. Théorie. La plupart des documents administratifs partagent une structure commune: En-tête: nom de l'organisme, service, adresse, téléphone, courriel, logo. Références: numéro d'enregistrement, date, lieu. Objet: résumé du contenu. Destinataire: nom, fonction, adresse. Formule d'appel: « Monsieur le Directeur, », « Madame, », « Excellence, ». Corps: exposé des faits, décision ou demande, justification. Formule de politesse: formule codifiée. Signature: nom, fonction, signature. Pièces jointes: liste des documents joints. Copies: destinataires pour information. Présentation: marges régulières, police lisible, aération, alignement, propreté. Définitions. En-tête: identification de l'organisme. Références: numéro et date. Objet: résumé. Destinataire: personne ou service concerné. Pièces jointes: documents joints. Méthodes et règles. Présenter proprement. Respecter l'ordre des parties. Rédiger l'objet clairement. Signer et dater. Joindre les documents nécessaires. Exemple. Une lettre administrative comporte en-tête, référence, objet, destinataire, formule d'appel, corps, formule de politesse, signature. Une note administrative comporte en-tête, numéro, destinataires, objet, corps, signature. Exercices. Ex. 1: Cite trois parties d'un document administratif. Ex. 2: Pourquoi faut-il présenter proprement un document? Corrigé. 1) En-tête, objet, signature (3 au choix). 2) Pour la lisibilité, le professionnalisme et le respect du destinataire. À retenir. La structure des documents administratifs obéit à des règles précises; sa maîtrise garantit la qualité et la lisibilité."]],"6":[["fr","Partie 2, Les écrits administratifs. Partie 2. Objectif de la partie: rédiger une lettre administrative, une note, une circulaire. Leçons de cette partie. Leçon 4, La lettre administrative. Leçon 5, La note administrative. Leçon 6, La circulaire."]],"7":[["fr","Leçon 4, La lettre administrative. Situation. « Comment un service administratif écrit-il à un usager, à un autre service, à une autorité? ». Objectifs. Comprendre la lettre administrative. Connaître sa structure. Rédiger une lettre simple. Prérequis: leçons 1 à 3. Théorie. La lettre administrative est un écrit officiel adressé par une administration à un usager, à une autre administration, ou à une autorité. Types: lettre de demande (solliciter une autorisation, un renseignement, un stage); lettre de réponse (répondre à une demande); lettre de notification (informer d'une décision); lettre de réclamation (signaler un problème). Structure (rappel): en-tête, référence, objet, destinataire, formule d'appel, corps, formule de politesse, signature. Style: impersonnel, neutre, précis, formel. Définitions. Lettre administrative: écrit officiel de l'administration. Notification: information officielle. Formule d'appel: début de la lettre. Formule de politesse: fin de la lettre. Méthodes et règles. Identifier le destinataire et l'objet. Rédiger au style administratif. Respecter la structure. Signer et dater. Exemple. Lettre de notification: « Objet: Notification de décision. Monsieur, Nous avons l'honneur de vous informer que votre demande de stage a été acceptée. Le stage débutera le 1er décembre 2025 pour une durée de trois mois. Veuillez vous présenter au service du personnel muni de votre carte d'étudiant. Je vous prie d'agréer, Monsieur, l'expression de mes salutations distinguées. ». Exercices. Ex. 1: Qu'est-ce qu'une lettre administrative? Ex. 2: Cite trois types de lettre administrative. Corrigé. 1) Un écrit officiel de l'administration. 2) Demande, réponse, notification (3 au choix). À retenir. La lettre administrative est un outil essentiel de la communication officielle; sa rédaction exige rigueur et respect."]],"8":[["fr","Leçon 5, La note administrative. Situation. « Comment informer un service d'une décision? Comment demander une instruction? Comment rendre compte d'une situation? ». Objectifs. Comprendre la note administrative. Connaître sa structure. Rédiger une note simple. Prérequis: leçons 1 à 4. Théorie. La note administrative est un écrit interne à l'administration qui informe, demande une instruction, propose une décision ou rend compte d'une situation. Types: note de service (information descendante); note de synthèse (résumé de documents pour un supérieur); note d'information; note de proposition (suggestion d'une décision). Structure: en-tête, numéro, date, destinataires, objet, corps (exposé, proposition), signature. Style: impersonnel, concis, clair. Définitions. Note administrative: écrit interne. Note de service: information. Note de synthèse: résumé. Note de proposition: suggestion. Instruction: directive. Méthodes et règles. Rédiger l'objet clairement. Exposer les faits avec précision. Proposer une action si nécessaire. Signer par le responsable. Exemple. Note de service: « Note n°25 du 5 novembre 2025. À: tout le personnel. Objet: fermeture exceptionnelle. Le bureau sera fermé le 15 novembre 2025 pour cause de réunion. Le Directeur. » Note de synthèse: « Résumé: sur 120 écoles, 90 fonctionnent normalement, 30 rencontrent des difficultés d'approvisionnement. Proposition: organiser une mission d'évaluation. ». Exercices. Ex. 1: Qu'est-ce qu'une note administrative? Ex. 2: Cite trois types de note. Corrigé. 1) Un écrit interne qui informe, demande une instruction, propose une décision ou rend compte. 2) Note de service, note de synthèse, note de proposition (3 au choix). À retenir. La note administrative est un outil de communication interne rapide et efficace."]],"9":[["fr","Leçon 6, La circulaire. Situation. « Comment un ministère informe-t-il tous les services d'une nouvelle règle? Comment transmettre une instruction à plusieurs destinataires? ». Objectifs. Comprendre la circulaire. Connaître sa structure. Rédiger une circulaire simple. Prérequis: leçons 1 à 5. Théorie. La circulaire est un écrit administratif adressé par une autorité à un ensemble de services ou de destinataires, pour transmettre une instruction, une information ou une règle. Caractères: général, impersonnel, obligatoire (elle doit être appliquée). Structure: en-tête, numéro, date, destinataires (liste ou catégorie), objet, corps (instruction, justification, modalités d'application), signature. Différence avec la note: la circulaire est destinée à plusieurs destinataires (souvent hiérarchiquement subordonnés); la note est plus ciblée. Définitions. Circulaire: écrit administratif à plusieurs destinataires. Instruction: directive. Application: mise en œuvre. Hiérarchie: organisation. Méthodes et règles. Rédiger l'objet clairement. Indiquer les destinataires. Préciser les instructions et les modalités. Signer par l'autorité. Diffuser largement. Exemple. Circulaire du Ministère de l'Éducation: « Circulaire n°05 sur 2025. À Messieurs les Directeurs provinciaux de l'éducation. Objet: Rentrée scolaire 2025-2026. Les cours débuteront le 2 septembre 2025 dans toutes les écoles. Les directeurs sont invités à prendre toutes les dispositions nécessaires. Le Ministre. ». Exercices. Ex. 1: Qu'est-ce qu'une circulaire? Ex. 2: Quelle est la différence avec la note? Corrigé. 1) Un écrit administratif adressé à plusieurs destinataires pour transmettre une instruction. 2) La circulaire a plusieurs destinataires; la note est plus ciblée. À retenir. La circulaire est l'outil de diffusion des instructions administratives à grande échelle."]],"10":[["fr","Partie 3, Les rapports et comptes rendus. Partie 3. Objectif de la partie: rédiger un rapport, un compte rendu, un procès-verbal. Leçons de cette partie. Leçon 7, Le rapport. Leçon 8, Le compte rendu. Leçon 9, Le procès-verbal."]],"11":[["fr","Leçon 7, Le rapport. Situation. « Comment rendre compte d'une mission, d'une activité, d'un problème? Que doit contenir un rapport? ». Objectifs. Comprendre le rapport. Connaître sa structure. Rédiger un rapport simple. Prérequis: leçons 1 à 6. Théorie. Le rapport est un écrit administratif qui rend compte d'une mission, d'une activité, d'un problème ou d'une étude, et propose des conclusions ou des recommandations. Types: rapport de mission, rapport d'activité, rapport d'enquête, rapport d'expertise. Structure: En-tête: rédacteur, date, destinataire. Objet. Introduction: contexte, objectif. Développement: faits observés, analyse, données. Conclusion: synthèse. Recommandations: propositions. Annexes: documents. Signature. Style: neutre, objectif, structuré. Définitions. Rapport: écrit qui rend compte d'une activité. Mission: déplacement pour une tâche. Recommandation: proposition. Annexe: document joint. Méthodes et règles. Préparer la mission ou l'étude. Collecter les faits. Analyser les données. Structurer le rapport. Proposer des recommandations. Exemple. Rapport de mission: « Objet: Mission d'inspection dans les écoles de la province du Kasaï. Du 5 au 10 novembre 2025, nous avons visité 10 écoles. Constat: 7 fonctionnent normalement, 3 manquent de manuels. Recommandation: organiser une distribution de manuels. ». Exercices. Ex. 1: Qu'est-ce qu'un rapport? Ex. 2: Cite trois parties d'un rapport. Corrigé. 1) Un écrit qui rend compte d'une mission, d'une activité ou d'une étude. 2) Introduction, développement, recommandations (3 au choix). À retenir. Le rapport est un outil de suivi et d'aide à la décision."]],"12":[["fr","Leçon 8, Le compte rendu. Situation. « Comment rendre compte d'une réunion administrative? Que doit contenir le compte rendu? ». Objectifs. Comprendre le compte rendu administratif. Connaître sa structure. Rédiger un compte rendu simple. Prérequis: leçons 1 à 7. Théorie. Le compte rendu administratif est un écrit qui rapporte les faits, les discussions et les décisions d'une réunion, d'une activité ou d'un événement, dans un cadre administratif. Structure: en-tête, date et lieu, participants, ordre du jour, résumé des discussions, décisions, prochaines étapes, signature. Style: neutre, objectif, précis. Différence avec le rapport: le compte rendu rapporte une réunion; le rapport analyse une mission ou une activité plus large. Définitions. Compte rendu: rapport de réunion. Ordre du jour: liste des points. Décision: résolution. Participants: personnes présentes. Méthodes et règles. Prendre des notes pendant la réunion. Structurer le compte rendu. Rester objectif. Faire valider par les participants. Exemple. Compte rendu de la réunion du service du personnel du 10 novembre 2025: participants, ordre du jour (recrutement, formation), décisions (recruter deux agents, organiser une formation en décembre), responsable de suivi. Exercices. Ex. 1: Qu'est-ce qu'un compte rendu administratif? Ex. 2: Quelle est la différence avec le rapport? Corrigé. 1) Un écrit qui rapporte les faits et les décisions d'une réunion. 2) Le compte rendu rapporte une réunion; le rapport analyse une mission ou une activité plus large. À retenir. Le compte rendu est un outil de traçabilité et de suivi des décisions administratives."]],"13":[["fr","Leçon 9, Le procès-verbal. Situation. « Qu'est-ce qu'un procès-verbal? Pourquoi dit-on qu'il fait foi? Comment le rédiger? ». Objectifs. Comprendre le procès-verbal administratif. Connaître sa structure. Rédiger un procès-verbal simple. Prérequis: leçons 1 à 8. Théorie. Le procès-verbal (PV) est un écrit administratif officiel qui rapporte fidèlement le déroulement d'une réunion, d'une assemblée ou d'un événement, ainsi que les décisions prises. Caractères: officiel, fidèle, daté, signé, à valeur juridique. Structure: en-tête, date, heure, lieu, nature de la réunion, liste des participants, ordre du jour, déroulement, décisions, clôture, signatures (président, secrétaire). Style: neutre, impersonnel (souvent à la 3e personne), précis. Définitions. Procès-verbal: écrit officiel fidèle. Assemblée: réunion formelle. Résolution: décision. Faire foi: avoir valeur de preuve. Méthodes et règles. Prendre des notes détaillées. Rédiger au style impersonnel. Faire signer par les responsables. Conserver l'original. Exemple. Procès-verbal de la réunion du conseil d'administration d'une entreprise publique: participants, ordre du jour (budget, recrutement), résolutions adoptées, signatures. Exercices. Ex. 1: Qu'est-ce qu'un procès-verbal? Ex. 2: Pourquoi fait-il foi? Corrigé. 1) Un écrit officiel qui rapporte fidèlement le déroulement d'une réunion et les décisions. 2) Parce qu'il a valeur de preuve et peut être utilisé juridiquement. À retenir. Le procès-verbal est un écrit à valeur juridique; sa rédaction exige fidélité et précision."]],"14":[["fr","Partie 4, Les écrits particuliers. Partie 4. Objectif de la partie: rédiger une correspondance diplomatique, un communiqué, un arrêté. Leçons de cette partie. Leçon 10, La correspondance diplomatique. Leçon 11, Le communiqué et l'arrêté."]],"15":[["fr","Leçon 10, La correspondance diplomatique. Situation. « Comment les États communiquent-ils officiellement? Quels sont les documents diplomatiques? Quelles règles de protocole respecter? ». Objectifs. Comprendre la correspondance diplomatique. Connaître ses formes. Rédiger un écrit diplomatique simple. Prérequis: leçons 1 à 9. Théorie. La correspondance diplomatique est l'ensemble des écrits échangés entre États, ambassades, organisations internationales. Formes: note verbale, lettre diplomatique, mémorandum, communiqué conjoint, aide-mémoire, télégramme diplomatique. Caractères: solennel, formel, protocolaire. Le ton est courtois, le langage soutenu, les formules codifiées. Règles: respect du protocole (titres, formules d'appel, ordre des signatures), confidentialité, précision, neutralité. Définitions. Correspondance diplomatique: écrits entre États. Note verbale: écrit diplomatique. Protocole: règles cérémoniales. Ambassade: représentation diplomatique. Méthodes et règles. Respecter le protocole. Utiliser les formules codifiées. Rédiger avec précision et neutralité. Vérifier les titres et les noms. Conserver la confidentialité. Exemple. Note verbale: « L'Ambassade de la République démocratique du Congo auprès de la République du Congo présente ses compliments au Ministère des Affaires étrangères et a l'honneur de solliciter une audience pour son Ambassadeur. L'Ambassade saisit cette occasion pour renouveler au Ministère l'assurance de sa haute considération. ». Exercices. Ex. 1: Qu'est-ce que la correspondance diplomatique? Ex. 2: Cite trois formes. Corrigé. 1) L'ensemble des écrits échangés entre États, ambassades, organisations internationales. 2) Note verbale, lettre diplomatique, communiqué conjoint (3 au choix). À retenir. La correspondance diplomatique est un instrument des relations internationales; elle exige protocole et précision."]],"16":[["fr","Leçon 11, Le communiqué et l'arrêté. Situation. « Comment informer le public d'une décision officielle? Comment formaliser une décision administrative? ». Objectifs. Comprendre le communiqué et l'arrêté. Connaître leurs structures. Rédiger un communiqué et un arrêté simples. Prérequis: leçons 1 à 10. Théorie. Le communiqué est un écrit officiel destiné à informer le public, la presse ou un groupe de personnes d'une décision, d'un événement ou d'une position. Structure: en-tête, date, objet, corps (qui, quoi, quand, où, pourquoi), signature. Style: clair, concis, neutre, sans commentaire. L'arrêté est un acte administratif pris par une autorité (ministre, gouverneur, maire) dans le cadre de ses compétences. Il fixe des règles, organise un service, nomme des agents. Structure: en-tête (autorité), visa (textes de référence), considérants (motifs), articles numérotés (dispositions), signature, date. Portée: l'arrêté est obligatoire et exécutoire. Définitions. Communiqué: information officielle au public. Arrêté: acte administratif réglementaire. Visa: référence aux textes. Considérant: motif. Article: disposition. Méthodes et règles. Rédiger le communiqué avec les 5W. Structurer l'arrêté en articles. Respecter les compétences de l'autorité. Signer et dater. Exemple. Communiqué: « Le Ministère de l'Éducation informe les parents que la rentrée scolaire est fixée au 2 septembre 2025 dans toutes les écoles publiques. Les inscriptions se feront du 20 au 30 août 2025. » Arrêté: « Arrêté n°05 sur 2025 du 5 novembre 2025 fixant les modalités d'inscription dans les écoles publiques. Article 1: Les inscriptions se feront du 20 au 30 août 2025. Article 2: … Le Ministre. ». Exercices. Ex. 1: Qu'est-ce qu'un communiqué? Ex. 2: Qu'est-ce qu'un arrêté? Corrigé. 1) Un écrit officiel destiné à informer le public d'une décision ou d'un événement. 2) Un acte administratif réglementaire pris par une autorité compétente. À retenir. Le communiqué informe, l'arrêté réglemente; les deux sont des instruments essentiels de l'action administrative."]],"17":[["fr","Partie 5, Protocole et gestion documentaire. Partie 5. Objectif de la partie: appliquer le protocole et gérer les documents administratifs. Leçon de cette partie. Leçon 12, Protocole et gestion documentaire."]],"18":[["fr","Leçon 12, Protocole et gestion documentaire. Situation. « Comment recevoir une autorité, organiser une cérémonie, classer des documents administratifs? ». Objectifs. Comprendre le protocole administratif. Organiser la gestion documentaire. Appliquer les règles. Prérequis: leçons 1 à 11. Théorie. Le protocole est l'ensemble des règles de préséance, de cérémonial et de politesse qui régissent les relations officielles. Règles: ordre des préséances, titres et appellations, formules de politesse, disposition des places, ordre des discours, présentation des invités, tenue vestimentaire. La gestion documentaire est l'ensemble des opérations de réception, d'enregistrement, de classement, de conservation et d'archivage des documents administratifs. Outils: registre d'arrivée, registre de départ, plan de classement, boîtes d'archives, numérisation. Règles: enregistrer chaque document, classer selon un plan, conserver les originaux, respecter les durées de conservation, protéger la confidentialité. Définitions. Protocole: règles officielles. Préséance: ordre de priorité. Gestion documentaire: organisation des documents. Archivage: conservation des documents. Plan de classement: organisation des dossiers. Méthodes et règles. Respecter le protocole dans les cérémonies et la correspondance. Enregistrer chaque document à l'arrivée et au départ. Classer selon un plan clair. Conserver et archiver. Protéger la confidentialité. Exemple. Réception d'un ministre: le protocole prévoit l'ordre d'arrivée des invités, la disposition des places, l'ordre des discours, les formules de présentation. Gestion documentaire: un service reçoit 50 lettres par jour; il les enregistre dans un registre d'arrivée, les classe par thème, les transmet au service concerné, archive les originaux. Exercices. Ex. 1: Qu'est-ce que le protocole? Ex. 2: Cite trois opérations de gestion documentaire. Corrigé. 1) L'ensemble des règles de préséance et de cérémonial. 2) Enregistrement, classement, archivage (3 au choix). À retenir. Protocole et gestion documentaire sont au cœur du professionnalisme administratif."]],"19":[["fr","Évaluation finale, Rédaction administrative. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

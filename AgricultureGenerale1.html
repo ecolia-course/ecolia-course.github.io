@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="bleu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Agriculture Generale</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Agriculture générale — initiation à l'agriculture et à ses pratiques de base";
+
+const slides = [
+{
+    title: "Sommaire — Agriculture générale",
+    content: `
+        <div class="bloc resume">
+            <h3>Présentation générale du cours</h3>
+            <p><strong>Titre :</strong> Agriculture générale — initiation à l'agriculture et à ses pratiques de base.</p>
+            <p><strong>Niveau / domaine :</strong> 1re année, domaine agricole.</p>
+        </div>
+
+        <div class="bloc cas">
+            <h3>Note de positionnement</h3>
+            <p>Le cours est <strong>officiellement inscrit en 1re année, option Agriculture générale</strong> (programme EPST, fiches Édition 2025). Ce cours suit le programme national avec une <strong>adaptation pédagogique</strong> : les travaux pratiques se limitent aux gestes de base (défrichage, labour, semis) sur une parcelle-école ou des bacs de culture, avec des outils manuels et des semences à cycle court (amarante, maïs).</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs généraux</h3>
+            <ul>
+                <li>Comprendre la place de l'agriculture en RDC.</li>
+                <li>Identifier les facteurs du milieu.</li>
+                <li>Connaître les outils et travaux de base.</li>
+                <li>Distinguer les systèmes de culture.</li>
+                <li>Comprendre les enjeux de durabilité et de sécurité alimentaire.</li>
+            </ul>
+            <h3>Compétences visées</h3>
+            <ul>
+                <li>Décrire les facteurs agricoles de sa région.</li>
+                <li>Utiliser les outils manuels de base.</li>
+                <li>Expliquer les étapes d'une culture.</li>
+                <li>Distinguer monoculture et polyculture.</li>
+                <li>Proposer une pratique simple de conservation des sols.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Organisation des leçons</h3>
+            <ul>
+                <li><strong>Leçon 1 :</strong> L'agriculture en RDC : place, rôle et défis.</li>
+                <li><strong>Leçon 2 :</strong> Les facteurs du milieu : climat, sol et relief.</li>
+                <li><strong>Leçon 3 :</strong> Les outils et les travaux de base.</li>
+                <li><strong>Leçon 4 :</strong> Les systèmes de culture.</li>
+                <li><strong>Leçon 5 :</strong> Durabilité et sécurité alimentaire.</li>
+                <li><strong>Évaluation finale :</strong> 36 questions à choix multiple.</li>
+            </ul>
+            <p><strong>Prérequis :</strong> calcul élémentaire ; capacité d'observation.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Contextualisation RDC</h3>
+            <p>Maïs du Haut-Katanga (monoculture) vs vivrier du Kasaï (polyculture) ; gestion de l'érosion sur les pentes du Kivu ; cultures de bas-fonds et crues de la Ruzizi ; parcelle-école comme laboratoire.</p>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Limites documentaires</h3>
+            <ul>
+                <li>La fiche officielle de 1re année a été consultée.</li>
+                <li>La répartition annuelle complète n'a pas été lue ligne à ligne.</li>
+                <li>L'adaptation au niveau 12-14 ans est une sélection de gestes accessibles.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Plan d'images du cours</h3>
+            <table class="tableau-plan">
+                <thead>
+                    <tr><th>Identifiant</th><th>Leçon</th><th>Contenu visuel</th><th>Utilité</th><th>Emplacement</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>AgricultureGenerale1_L1_01</td><td>L1</td><td>Carte simplifiée des zones agricoles de la RDC</td><td>Contexte</td><td>Slide 1, bloc théorie</td></tr>
+                    <tr><td>AgricultureGenerale1_L2_01</td><td>L2</td><td>Schéma des facteurs du milieu</td><td>Facteurs</td><td>Slide 2, bloc théorie</td></tr>
+                    <tr><td>AgricultureGenerale1_L3_01</td><td>L3</td><td>Planche des outils manuels de base</td><td>Outils</td><td>Slide 3, bloc exercice</td></tr>
+                    <tr><td>AgricultureGenerale1_L4_01</td><td>L4</td><td>Comparaison monoculture / polyculture</td><td>Systèmes</td><td>Slide 4, bloc théorie</td></tr>
+                    <tr><td>AgricultureGenerale1_L5_01</td><td>L5</td><td>Cycle du compost et érosion ravinante</td><td>Durabilité</td><td>Slide 5, bloc exercice</td></tr>
+                </tbody>
+            </table>
+            <p>Identifiants stables et cohérents avec le HTML.</p>
+        </div>
+    `
+},
+{
+    title: "Leçon 1 — L'agriculture en RDC : place, rôle et défis",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un élève demande : « Pourquoi dit-on que l'agriculture est importante pour la RDC alors que beaucoup de gens ont faim ? » Comment expliquer cette contradiction ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Définir l'agriculture.</li>
+                <li>Expliquer son rôle économique et social en RDC.</li>
+                <li>Identifier les principaux défis.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>L'<strong>agriculture</strong> occupe une grande partie de la population et fournit l'alimentation. Elle est aussi une source de revenus et de devises (cultures de rente). Mais elle fait face à des défis : sols pauvres, érosion, manque d'intrants, accès difficile au marché. Comprendre ces défis permet d'agir.</p>
+            <ul>
+                <li><strong>agriculture vivrière :</strong> destinée à nourrir la famille et la communauté ;</li>
+                <li><strong>agriculture de rente :</strong> destinée à la vente (café, cacao) ;</li>
+                <li><strong>sécurité alimentaire :</strong> accès à une nourriture suffisante et saine.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="AgricultureGenerale1_L1_01">
+                <div class="image-cadre">[ Image AgricultureGenerale1_L1_01 : carte simplifiée des zones agricoles de la RDC ]</div>
+                <figcaption>L'agriculture est présente dans toutes les régions de la RDC.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Agriculture :</strong> ensemble des activités de production végétale et animale.</li>
+                <li><strong>Agriculture vivrière :</strong> production destinée à l'alimentation locale.</li>
+                <li><strong>Agriculture de rente :</strong> production destinée à la vente.</li>
+                <li><strong>Sécurité alimentaire :</strong> accès à une nourriture suffisante et saine.</li>
+                <li><strong>Défis :</strong> difficultés à surmonter.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Maïs du Haut-Katanga.</li>
+                <li>Manioc et vivrier du Kasaï.</li>
+                <li>Cultures de rente (café, cacao).</li>
+                <li>Agriculture familiale.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Liste trois rôles de l'agriculture.</li>
+                <li>Cite deux défis dans ta région.</li>
+                <li>Propose une action simple pour améliorer la production locale.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Nourrir, créer des emplois, fournir des revenus.</p>
+                <p><strong>2.</strong> Exemples : sols pauvres, manque d'eau, érosion.</p>
+                <p><strong>3.</strong> Exemple : organiser un petit jardin scolaire avec du compost.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>L'agriculture est un pilier économique et social.</li>
+                <li>Elle doit relever des défis structurels.</li>
+                <li>Distinguer vivrier et rente.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches pédagogiques Agriculture, 1re année, option Agriculture générale (Édition 2025).</li>
+                <li>Curriculum Agriculture générale (BSF, 2018).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 2 — Les facteurs du milieu : climat, sol et relief",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Deux élèves comparent la culture du maïs dans deux régions : l'une réussit bien, l'autre non. Pourquoi le même maïs ne pousse-t-il pas partout ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Identifier les facteurs naturels qui influencent l'agriculture.</li>
+                <li>Comprendre leur impact sur le choix des cultures.</li>
+                <li>Observer ces facteurs dans son environnement.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Chaque culture a des exigences :</p>
+            <ul>
+                <li>le <strong>maïs</strong> a besoin de chaleur et d'eau ;</li>
+                <li>le <strong>manioc</strong> tolère des sols pauvres ;</li>
+                <li>le <strong>riz</strong> préfère les bas-fonds humides.</li>
+            </ul>
+            <p>Le <strong>relief</strong> influence l'érosion et la disponibilité en eau. Le <strong>sol</strong> fournit les nutriments. Le <strong>climat</strong> apporte la pluie et la chaleur. Observer ces facteurs permet de choisir la culture adaptée.</p>
+
+            <figure class="bloc-image" data-image-id="AgricultureGenerale1_L2_01">
+                <div class="image-cadre">[ Image AgricultureGenerale1_L2_01 : schéma des facteurs du milieu ]</div>
+                <figcaption>Climat, sol et relief déterminent les cultures possibles.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Climat :</strong> pluie, température, saisons.</li>
+                <li><strong>Sol :</strong> support et source de nutriments.</li>
+                <li><strong>Relief :</strong> forme du terrain (pente, bas-fond).</li>
+                <li><strong>Facteur limitant :</strong> élément qui freine la production.</li>
+                <li><strong>Adaptation des cultures :</strong> choix selon le milieu.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Érosion sur les pentes du Kivu.</li>
+                <li>Cultures de bas-fonds dans la plaine de la Ruzizi.</li>
+                <li>Sables des Bateke (sols pauvres).</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Décris les facteurs du milieu de ton école ou village (pluie, sol visible, relief).</li>
+                <li>Propose deux cultures adaptées.</li>
+                <li>Indique un facteur limitant.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p>On vérifie que : les facteurs sont décrits ; les cultures sont adaptées (ex. manioc sur sol pauvre, riz en bas-fond) ; le facteur limitant est identifié (ex. pente, sécheresse).</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>L'agriculture réussie repose sur l'adaptation au milieu.</li>
+                <li>Chaque culture a ses exigences.</li>
+                <li>Observer avant de cultiver.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches 1re année (facteurs climatiques, types de sols).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 3 — Les outils et les travaux de base : du défrichage au semis",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Une parcelle-école est en friche. Par où commencer ? Quels outils utiliser dans quel ordre ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Nommer les outils manuels de base.</li>
+                <li>Décrire les étapes d'une culture.</li>
+                <li>Exécuter un geste simple en sécurité.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La mise en culture suit un ordre :</p>
+            <ul>
+                <li><strong>défrichage :</strong> enlever la végétation ;</li>
+                <li><strong>labour :</strong> aérer le sol ;</li>
+                <li><strong>préparation du lit de semence ;</strong></li>
+                <li><strong>semis ;</strong></li>
+                <li><strong>entretien.</strong></li>
+            </ul>
+            <p>Outils de base : houe, machette, râteau, arrosoir, cordeau. La sécurité évite les accidents (coupures, chutes).</p>
+
+            <figure class="bloc-image" data-image-id="AgricultureGenerale1_L3_01">
+                <div class="image-cadre">[ Image AgricultureGenerale1_L3_01 : planche des outils manuels de base ]</div>
+                <figcaption>Chaque outil a une fonction précise.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Défrichage :</strong> enlèvement de la végétation avant culture.</li>
+                <li><strong>Labour :</strong> travail du sol pour l'aérer.</li>
+                <li><strong>Hersage :</strong> nivellement et préparation fine.</li>
+                <li><strong>Semis :</strong> mise en terre des graines.</li>
+                <li><strong>Entretien :</strong> sarclage, arrosage.</li>
+                <li><strong>Outils manuels :</strong> houe, machette, râteau, arrosoir.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Travaux sur la parcelle-école avec houe et machette.</li>
+                <li>Semis d'amarante ou de maïs à cycle court.</li>
+                <li>Arrosage avec un arrosoir ou une calebasse.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Sur une petite parcelle ou un bac, réalise un labour léger.</li>
+                <li>Effectue un semis (sous surveillance).</li>
+                <li>Note les étapes dans un carnet.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p>On vérifie que : les étapes sont réalisées dans l'ordre ; le semis est régulier ; l'élève note les étapes.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Les gestes de base sont la fondation de la production.</li>
+                <li>Chaque outil a une fonction.</li>
+                <li>La sécurité protège l'élève.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches 1re année (outils, parcelle-école).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 4 — Les systèmes de culture : monoculture, polyculture et rotation",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un paysan cultive du maïs sur toute sa parcelle chaque année. Un autre alterne maïs et haricots. Lequel a le sol le plus sain à long terme ? Pourquoi ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Distinguer monoculture et polyculture.</li>
+                <li>Expliquer l'intérêt de la rotation et de l'association des cultures.</li>
+                <li>Identifier le système dominant dans sa région.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La <strong>monoculture</strong> répétée épuise le sol et favorise les maladies. La <strong>polyculture</strong> et la <strong>rotation</strong> diversifient les cultures, enrichissent le sol (légumineuses) et réduisent les risques. La <strong>jachère</strong> permet au sol de se reposer.</p>
+
+            <figure class="bloc-image" data-image-id="AgricultureGenerale1_L4_01">
+                <div class="image-cadre">[ Image AgricultureGenerale1_L4_01 : comparaison monoculture / polyculture ]</div>
+                <figcaption>Diversifier les cultures est une stratégie de durabilité.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Monoculture :</strong> une seule culture sur la parcelle.</li>
+                <li><strong>Polyculture :</strong> plusieurs cultures sur la parcelle.</li>
+                <li><strong>Association de cultures :</strong> cultures simultanées.</li>
+                <li><strong>Rotation :</strong> alternance des cultures dans le temps.</li>
+                <li><strong>Jachère :</strong> période de repos du sol.</li>
+                <li><strong>Fertilité du sol :</strong> capacité à nourrir les plantes.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Monoculture du maïs au Haut-Katanga.</li>
+                <li>Polyculture vivrière au Kasaï.</li>
+                <li>Association maïs-haricot.</li>
+                <li>Jachère en agriculture itinérante.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Compare deux parcelles (monoculture vs polyculture) sur un schéma.</li>
+                <li>Propose une rotation simple pour deux cultures.</li>
+                <li>Indique un avantage de la rotation.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p>On vérifie que : la comparaison est correcte ; la rotation proposée est cohérente (ex. maïs - haricot) ; l'avantage est cité (fertilité, maladies).</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Diversifier les cultures est une stratégie de durabilité.</li>
+                <li>La monoculture épuise le sol.</li>
+                <li>La rotation rompt le cycle des maladies.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches 1re année (systèmes de culture).</li>
+                <li>Phytotechnie spéciale (définitions).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 5 — Durabilité et sécurité alimentaire : conserver le sol et produire pour tous",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Après plusieurs années de culture, une parcelle produit de moins en moins. Le sol s'est-il fatigué ? Que peut-on faire sans engrais chimiques coûteux ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Comprendre les causes de la dégradation des sols.</li>
+                <li>Proposer des pratiques simples de conservation.</li>
+                <li>Expliquer le lien entre agriculture durable et sécurité alimentaire.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La dégradation des sols (érosion, perte de fertilité) menace la production. Des pratiques simples peuvent restaurer la fertilité :</p>
+            <ul>
+                <li><strong>compost ;</strong></li>
+                <li><strong>couverture du sol par des résidus ;</strong></li>
+                <li><strong>agroforesterie ;</strong></li>
+                <li><strong>rotation.</strong></li>
+            </ul>
+            <p>Ces pratiques sont accessibles et durables. La sécurité alimentaire dépend de la capacité à produire sans épuiser les ressources.</p>
+
+            <figure class="bloc-image" data-image-id="AgricultureGenerale1_L5_01">
+                <div class="image-cadre">[ Image AgricultureGenerale1_L5_01 : cycle du compost et érosion ravinante ]</div>
+                <figcaption>Produire durablement, c'est préserver le sol.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Dégradation des sols :</strong> perte de fertilité.</li>
+                <li><strong>Érosion :</strong> emportement de la couche fertile.</li>
+                <li><strong>Compost :</strong> engrais organique issu de déchets décomposés.</li>
+                <li><strong>Couverture végétale :</strong> protection du sol par des résidus.</li>
+                <li><strong>Agroforesterie :</strong> association arbres-cultures.</li>
+                <li><strong>Sécurité alimentaire :</strong> accès à une nourriture suffisante.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Érosion ravinante à Kananga et Kikwit.</li>
+                <li>Compost à base de déchets organiques.</li>
+                <li>Agroforesterie sur les pentes du Kivu.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Propose trois pratiques de conservation adaptées à une parcelle de ton milieu.</li>
+                <li>Explique leur effet sur le sol.</li>
+                <li>Indique un avantage pour la sécurité alimentaire.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p>On vérifie que : les pratiques sont adaptées ; l'effet est expliqué (fertilité, protection contre l'érosion) ; l'avantage est cité (meilleure production, durabilité).</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Produire durablement, c'est préserver le sol.</li>
+                <li>Les solutions locales existent.</li>
+                <li>La sécurité alimentaire dépend de la durabilité.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches 1re année (durabilité, parcelle-école).</li>
+                <li>Fiches de Pédologie (conservation des sols).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Évaluation finale — Agriculture générale",
+    content: `
+        <div class="bloc resume">
+            <h3>Évaluation finale</h3>
+            <p>36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide.</p>
+        </div>
+        <div class="quiz-container">
+            <div id="quizQuestions"></div>
+            <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    `
+}
+];
+
+const questions = [
+    { text: "L'agriculture vivrière sert à :", options: ["nourrir la famille et la communauté", "exporter massivement", "produire des fleurs"], correct: 0 },
+    { text: "Le maïs du Haut-Katanga est un exemple de :", options: ["monoculture", "polyculture", "jachère"], correct: 0 },
+    { text: "Le labour consiste à :", options: ["aérer le sol", "semer", "récolter"], correct: 0 },
+    { text: "La houe est un outil pour :", options: ["travailler le sol", "arroser", "mesurer"], correct: 0 },
+    { text: "La rotation des cultures consiste à :", options: ["alterner les cultures sur une parcelle", "cultiver la même chose", "laisser la terre nue"], correct: 0 },
+    { text: "L'érosion du sol est favorisée par :", options: ["la pente et l'absence de couverture", "le compost", "l'agroforesterie"], correct: 0 },
+    { text: "La sécurité alimentaire signifie :", options: ["accès à une nourriture suffisante et saine", "exporter plus", "stocker des armes"], correct: 0 },
+    { text: "La polyculture consiste à :", options: ["cultiver plusieurs espèces sur la même parcelle", "une seule culture", "laisser la terre en friche"], correct: 0 },
+    { text: "Le défrichage consiste à :", options: ["enlever la végétation avant la culture", "semer", "récolter"], correct: 0 },
+    { text: "Le compost est un :", options: ["engrais organique", "pesticide", "outil"], correct: 0 },
+    { text: "La jachère est :", options: ["une période de repos du sol", "une culture intensive", "un labour profond"], correct: 0 },
+    { text: "L'agroforesterie associe :", options: ["arbres et cultures", "cultures et pesticides", "élevage et pêche"], correct: 0 },
+
+    { text: "Les facteurs du milieu comprennent :", options: ["le prix du marché", "le climat, le sol et le relief", "la politique"], correct: 1 },
+    { text: "Le manioc est une culture :", options: ["exigeante en sol riche", "tolérante aux sols pauvres", "de bas-fond"], correct: 1 },
+    { text: "Le semis consiste à :", options: ["labourer", "mettre les graines en terre", "récolter"], correct: 1 },
+    { text: "La monoculture répétée :", options: ["l'enrichit", "épuise le sol", "le protège"], correct: 1 },
+    { text: "Les légumineuses enrichissent le sol en :", options: ["phosphore", "azote", "potassium"], correct: 1 },
+    { text: "La couverture du sol par des résidus réduit :", options: ["la fertilité", "l'érosion", "l'humidité"], correct: 1 },
+    { text: "La parcelle-école sert à :", options: ["vendre des légumes", "apprendre par la pratique", "stocker des outils"], correct: 1 },
+    { text: "Le râteau sert à :", options: ["arroser", "niveler et préparer le sol", "semer"], correct: 1 },
+    { text: "L'érosion ravinante est un problème à :", options: ["Kinshasa", "Kananga et Kikwit", "Goma"], correct: 1 },
+    { text: "La rotation des cultures permet de :", options: ["augmenter la monoculture", "rompre le cycle des maladies", "épuiser le sol"], correct: 1 },
+    { text: "Le compost provient de :", options: ["produits chimiques", "déchets organiques décomposés", "pétrole"], correct: 1 },
+    { text: "L'agriculture durable vise à :", options: ["maximiser à court terme", "produire en préservant les ressources", "épuiser le sol"], correct: 1 },
+
+    { text: "L'agriculture est importante pour la RDC car elle :", options: ["détruit les sols", "ignore les communautés", "nourrit la population et crée des emplois"], correct: 2 },
+    { text: "Le choix d'une culture dépend :", options: ["du hasard", "de la mode", "du climat, du sol et du relief"], correct: 2 },
+    { text: "Le labour a pour but :", options: ["de tasser le sol", "de semer", "d'aérer et de préparer le sol"], correct: 2 },
+    { text: "La polyculture réduit les risques car :", options: ["elle concentre les efforts", "elle épuise le sol", "elle diversifie la production"], correct: 2 },
+    { text: "La jachère permet :", options: ["d'augmenter la production immédiate", "de cultiver sans arrêt", "au sol de reconstituer sa fertilité"], correct: 2 },
+    { text: "L'érosion est causée par :", options: ["le compost", "l'agroforesterie", "l'eau et le vent sur un sol nu"], correct: 2 },
+    { text: "Le compost améliore :", options: ["la couleur des fleurs", "le goût des fruits", "la structure et la fertilité du sol"], correct: 2 },
+    { text: "La sécurité alimentaire dépend de :", options: ["des importations uniquement", "de l'aide extérieure", "la production durable et de l'accès à la nourriture"], correct: 2 },
+    { text: "L'agroforesterie est une pratique :", options: ["coûteuse", "industrielle", "durable et accessible"], correct: 2 },
+    { text: "La parcelle-école permet :", options: ["de vendre la production", "d'éviter la théorie", "d'apprendre en faisant"], correct: 2 },
+    { text: "La monoculture présente le risque de :", options: ["diversifier la production", "enrichir le sol", "propager les maladies et épuiser le sol"], correct: 2 },
+    { text: "Face à un sol dégradé, il faut :", options: ["abandonner la terre", "cultiver encore plus", "restaurer la fertilité par des pratiques durables"], correct: 2 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"AgricultureGenerale1","base":"audio_files/","available":[1,2,3,4,5,6,7],"count":7,"sizeMo":8,"sizes":{"1":1723776,"2":1339392,"3":1156224,"4":1060032,"5":1159872,"6":1256064,"7":116736},"fallback":{"1":[["fr","Sommaire, Agriculture générale. Présentation générale du cours. Titre: Agriculture générale, initiation à l'agriculture et à ses pratiques de base. Niveau ou domaine: 1re année, domaine agricole. Note de positionnement. Le cours est officiellement inscrit en 1re année, option Agriculture générale (programme EPST, fiches Édition 2025). Ce cours suit le programme national avec une adaptation pédagogique: les travaux pratiques se limitent aux gestes de base (défrichage, labour, semis) sur une parcelle-école ou des bacs de culture, avec des outils manuels et des semences à cycle court (amarante, maïs). Objectifs généraux. Comprendre la place de l'agriculture en R D C. Identifier les facteurs du milieu. Connaître les outils et travaux de base. Distinguer les systèmes de culture. Comprendre les enjeux de durabilité et de sécurité alimentaire. Compétences visées. Décrire les facteurs agricoles de sa région. Utiliser les outils manuels de base. Expliquer les étapes d'une culture. Distinguer monoculture et polyculture. Proposer une pratique simple de conservation des sols. Organisation des leçons. Leçon 1: L'agriculture en R D C: place, rôle et défis. Leçon 2: Les facteurs du milieu: climat, sol et relief. Leçon 3: Les outils et les travaux de base. Leçon 4: Les systèmes de culture. Leçon 5: Durabilité et sécurité alimentaire. Évaluation finale: 36 questions à choix multiple. Prérequis: calcul élémentaire; capacité d'observation. Contextualisation R D C. Maïs du Haut-Katanga (monoculture) vs vivrier du Kasaï (polyculture); gestion de l'érosion sur les pentes du Kivu; cultures de bas-fonds et crues de la Ruzizi; parcelle-école comme laboratoire. Limites documentaires. La fiche officielle de 1re année a été consultée. La répartition annuelle complète n'a pas été lue ligne à ligne. L'adaptation au niveau 12-14 ans est une sélection de gestes accessibles. Plan d'images du cours. Identifiant. Leçon. Contenu visuel. Utilité. Emplacement. AgricultureGenerale1_L1_01. L1. Carte simplifiée des zones agricoles de la R D C. Contexte. Slide 1, bloc théorie. AgricultureGenerale1_L2_01. L2. Schéma des facteurs du milieu. Facteurs. Slide 2, bloc théorie. AgricultureGenerale1_L3_01. L3. Planche des outils manuels de base. Outils. Slide 3, bloc exercice. AgricultureGenerale1_L4_01. L4. Comparaison monoculture ou polyculture. Systèmes. Slide 4, bloc théorie. AgricultureGenerale1_L5_01. L5. Cycle du compost et érosion ravinante. Durabilité. Slide 5, bloc exercice. Identifiants stables et cohérents avec le HTML."]],"2":[["fr","Leçon 1, L'agriculture en R D C: place, rôle et défis. Situation de départ. Un élève demande: « Pourquoi dit-on que l'agriculture est importante pour la R D C alors que beaucoup de gens ont faim? » Comment expliquer cette contradiction? Objectifs spécifiques. Définir l'agriculture. Expliquer son rôle économique et social en R D C. Identifier les principaux défis. Explication. L'agriculture occupe une grande partie de la population et fournit l'alimentation. Elle est aussi une source de revenus et de devises (cultures de rente). Mais elle fait face à des défis: sols pauvres, érosion, manque d'intrants, accès difficile au marché. Comprendre ces défis permet d'agir. agriculture vivrière: destinée à nourrir la famille et la communauté; agriculture de rente: destinée à la vente (café, cacao); sécurité alimentaire: accès à une nourriture suffisante et saine. [ Image AgricultureGenerale1_L1_01: carte simplifiée des zones agricoles de la R D C ]. L'agriculture est présente dans toutes les régions de la R D C. Notions et définitions. Agriculture: ensemble des activités de production végétale et animale. Agriculture vivrière: production destinée à l'alimentation locale. Agriculture de rente: production destinée à la vente. Sécurité alimentaire: accès à une nourriture suffisante et saine. Défis: difficultés à surmonter. Exemples concrets. Maïs du Haut-Katanga. Manioc et vivrier du Kasaï. Cultures de rente (café, cacao). Agriculture familiale. Exercice d'application. Liste trois rôles de l'agriculture. Cite deux défis dans ta région. Propose une action simple pour améliorer la production locale. Corrigé. 1. Nourrir, créer des emplois, fournir des revenus. 2. Exemples: sols pauvres, manque d'eau, érosion. 3. Exemple: organiser un petit jardin scolaire avec du compost. À retenir. L'agriculture est un pilier économique et social. Elle doit relever des défis structurels. Distinguer vivrier et rente. Sources utiles. Fiches pédagogiques Agriculture, 1re année, option Agriculture générale (Édition 2025). Curriculum Agriculture générale (BSF, 2018). Limite: l'adaptation en 1re est une simplification."]],"3":[["fr","Leçon 2, Les facteurs du milieu: climat, sol et relief. Situation de départ. Deux élèves comparent la culture du maïs dans deux régions: l'une réussit bien, l'autre non. Pourquoi le même maïs ne pousse-t-il pas partout? Objectifs spécifiques. Identifier les facteurs naturels qui influencent l'agriculture. Comprendre leur impact sur le choix des cultures. Observer ces facteurs dans son environnement. Explication. Chaque culture a des exigences: le maïs a besoin de chaleur et d'eau; le manioc tolère des sols pauvres; le riz préfère les bas-fonds humides. Le relief influence l'érosion et la disponibilité en eau. Le sol fournit les nutriments. Le climat apporte la pluie et la chaleur. Observer ces facteurs permet de choisir la culture adaptée. [ Image AgricultureGenerale1_L2_01: schéma des facteurs du milieu ]. Climat, sol et relief déterminent les cultures possibles. Notions et définitions. Climat: pluie, température, saisons. Sol: support et source de nutriments. Relief: forme du terrain (pente, bas-fond). Facteur limitant: élément qui freine la production. Adaptation des cultures: choix selon le milieu. Exemples concrets. Érosion sur les pentes du Kivu. Cultures de bas-fonds dans la plaine de la Ruzizi. Sables des Bateke (sols pauvres). Exercice d'application. Décris les facteurs du milieu de ton école ou village (pluie, sol visible, relief). Propose deux cultures adaptées. Indique un facteur limitant. Corrigé. On vérifie que: les facteurs sont décrits; les cultures sont adaptées (ex. manioc sur sol pauvre, riz en bas-fond); le facteur limitant est identifié (ex. pente, sécheresse). À retenir. L'agriculture réussie repose sur l'adaptation au milieu. Chaque culture a ses exigences. Observer avant de cultiver. Sources utiles. Fiches 1re année (facteurs climatiques, types de sols). Limite: l'adaptation en 1re est une simplification."]],"4":[["fr","Leçon 3, Les outils et les travaux de base: du défrichage au semis. Situation de départ. Une parcelle-école est en friche. Par où commencer? Quels outils utiliser dans quel ordre? Objectifs spécifiques. Nommer les outils manuels de base. Décrire les étapes d'une culture. Exécuter un geste simple en sécurité. Explication. La mise en culture suit un ordre: défrichage: enlever la végétation; labour: aérer le sol; préparation du lit de semence; semis; entretien. Outils de base: houe, machette, râteau, arrosoir, cordeau. La sécurité évite les accidents (coupures, chutes). [ Image AgricultureGenerale1_L3_01: planche des outils manuels de base ]. Chaque outil a une fonction précise. Notions et définitions. Défrichage: enlèvement de la végétation avant culture. Labour: travail du sol pour l'aérer. Hersage: nivellement et préparation fine. Semis: mise en terre des graines. Entretien: sarclage, arrosage. Outils manuels: houe, machette, râteau, arrosoir. Exemples concrets. Travaux sur la parcelle-école avec houe et machette. Semis d'amarante ou de maïs à cycle court. Arrosage avec un arrosoir ou une calebasse. Exercice d'application. Sur une petite parcelle ou un bac, réalise un labour léger. Effectue un semis (sous surveillance). Note les étapes dans un carnet. Corrigé. On vérifie que: les étapes sont réalisées dans l'ordre; le semis est régulier; l'élève note les étapes. À retenir. Les gestes de base sont la fondation de la production. Chaque outil a une fonction. La sécurité protège l'élève. Sources utiles. Fiches 1re année (outils, parcelle-école). Limite: l'adaptation en 1re est une simplification."]],"5":[["fr","Leçon 4, Les systèmes de culture: monoculture, polyculture et rotation. Situation de départ. Un paysan cultive du maïs sur toute sa parcelle chaque année. Un autre alterne maïs et haricots. Lequel a le sol le plus sain à long terme? Pourquoi? Objectifs spécifiques. Distinguer monoculture et polyculture. Expliquer l'intérêt de la rotation et de l'association des cultures. Identifier le système dominant dans sa région. Explication. La monoculture répétée épuise le sol et favorise les maladies. La polyculture et la rotation diversifient les cultures, enrichissent le sol (légumineuses) et réduisent les risques. La jachère permet au sol de se reposer. [ Image AgricultureGenerale1_L4_01: comparaison monoculture ou polyculture ]. Diversifier les cultures est une stratégie de durabilité. Notions et définitions. Monoculture: une seule culture sur la parcelle. Polyculture: plusieurs cultures sur la parcelle. Association de cultures: cultures simultanées. Rotation: alternance des cultures dans le temps. Jachère: période de repos du sol. Fertilité du sol: capacité à nourrir les plantes. Exemples concrets. Monoculture du maïs au Haut-Katanga. Polyculture vivrière au Kasaï. Association maïs-haricot. Jachère en agriculture itinérante. Exercice d'application. Compare deux parcelles (monoculture vs polyculture) sur un schéma. Propose une rotation simple pour deux cultures. Indique un avantage de la rotation. Corrigé. On vérifie que: la comparaison est correcte; la rotation proposée est cohérente (ex. maïs, haricot); l'avantage est cité (fertilité, maladies). À retenir. Diversifier les cultures est une stratégie de durabilité. La monoculture épuise le sol. La rotation rompt le cycle des maladies. Sources utiles. Fiches 1re année (systèmes de culture). Phytotechnie spéciale (définitions). Limite: l'adaptation en 1re est une simplification."]],"6":[["fr","Leçon 5, Durabilité et sécurité alimentaire: conserver le sol et produire pour tous. Situation de départ. Après plusieurs années de culture, une parcelle produit de moins en moins. Le sol s'est-il fatigué? Que peut-on faire sans engrais chimiques coûteux? Objectifs spécifiques. Comprendre les causes de la dégradation des sols. Proposer des pratiques simples de conservation. Expliquer le lien entre agriculture durable et sécurité alimentaire. Explication. La dégradation des sols (érosion, perte de fertilité) menace la production. Des pratiques simples peuvent restaurer la fertilité: compost; couverture du sol par des résidus; agroforesterie; rotation. Ces pratiques sont accessibles et durables. La sécurité alimentaire dépend de la capacité à produire sans épuiser les ressources. [ Image AgricultureGenerale1_L5_01: cycle du compost et érosion ravinante ]. Produire durablement, c'est préserver le sol. Notions et définitions. Dégradation des sols: perte de fertilité. Érosion: emportement de la couche fertile. Compost: engrais organique issu de déchets décomposés. Couverture végétale: protection du sol par des résidus. Agroforesterie: association arbres-cultures. Sécurité alimentaire: accès à une nourriture suffisante. Exemples concrets. Érosion ravinante à Kananga et Kikwit. Compost à base de déchets organiques. Agroforesterie sur les pentes du Kivu. Exercice d'application. Propose trois pratiques de conservation adaptées à une parcelle de ton milieu. Explique leur effet sur le sol. Indique un avantage pour la sécurité alimentaire. Corrigé. On vérifie que: les pratiques sont adaptées; l'effet est expliqué (fertilité, protection contre l'érosion); l'avantage est cité (meilleure production, durabilité). À retenir. Produire durablement, c'est préserver le sol. Les solutions locales existent. La sécurité alimentaire dépend de la durabilité. Sources utiles. Fiches 1re année (durabilité, parcelle-école). Fiches de Pédologie (conservation des sols). Limite: l'adaptation en 1re est une simplification."]],"7":[["fr","Évaluation finale, Agriculture générale. Évaluation finale. 36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

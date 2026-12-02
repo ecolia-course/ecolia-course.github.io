@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="rouge">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Hematologie</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Hématologie";
+const slides = [
+{
+    title: "Sommaire — Hématologie",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>L'hématologie est la science du sang. Dans ce cours, tu vas apprendre à connaître les cellules sanguines, à lire un hémogramme, à comprendre les anémies, les groupes sanguins et la coagulation. Tu découvriras aussi le rôle du technicien de laboratoire dans le diagnostic et la sécurité transfusionnelle. Ces connaissances sont essentielles pour soigner les malades en RDC, où les maladies du sang sont fréquentes.</p>
+<p><strong>Note :</strong> ce cours est une initiation adaptée à la 1re année. L'hématologie approfondie relève de la 2e année.</p>
+<ul>
+<li>Leçon 1 — Qu'est-ce que l'hématologie ?</li>
+<li>Leçon 2 — Le sang et ses cellules</li>
+<li>Leçon 3 — L'hématopoïèse</li>
+<li>Leçon 4 — Le prélèvement sanguin</li>
+<li>Leçon 5 — La numération formule sanguine (NFS)</li>
+<li>Leçon 6 — L'interprétation des lignées</li>
+<li>Leçon 7 — L'anémie</li>
+<li>Leçon 8 — La drépanocytose</li>
+<li>Leçon 9 — Les groupes sanguins</li>
+<li>Leçon 10 — La transfusion sanguine</li>
+<li>Leçon 11 — L'hémostase et la coagulation</li>
+<li>Leçon 12 — Le rôle du technicien de laboratoire</li>
+</ul>
+<p>Une évaluation finale de 36 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme ISTM/Goma (G2 Techniques de Laboratoire) ; programme ISTM/Kolwezi ; référentiels standard (NFS, anémie, drépanocytose, groupes sanguins, hémostase) ; CNTS/RDC ; données contextuelles RDC (anémie, drépanocytose, Hemocue).</div>
+    `
+},
+{
+    title: "Partie 1 — Les fondements",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 1</div>
+<p><strong>Objectif de la partie :</strong> définir l'hématologie, les cellules sanguines, l'hématopoïèse.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 1 — Qu'est-ce que l'hématologie ?</li>
+<li>Leçon 2 — Le sang et ses cellules</li>
+<li>Leçon 3 — L'hématopoïèse</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 1 — Qu'est-ce que l'hématologie ?",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi étudie-t-on le sang ? Que peut-il révéler sur la santé d'une personne ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir l'hématologie. Distinguer ses domaines. Comprendre son importance pour le technicien de laboratoire. Prérequis : notions d'anatomie et de physiologie (cours n°52).</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'<strong>hématologie</strong> est la branche de la biologie médicale qui étudie le sang, les organes hématopoïétiques (moelle osseuse, ganglions, rate) et les maladies du sang.</p>
+<p><strong>Domaines :</strong></p>
+<ul>
+<li><strong>Hématologie cellulaire :</strong> étude des cellules sanguines (globules rouges, globules blancs, plaquettes).</li>
+<li><strong>Hémostase :</strong> étude de la coagulation.</li>
+<li><strong>Immuno-hématologie :</strong> étude des groupes sanguins et de la transfusion.</li>
+<li><strong>Hématologie clinique :</strong> étude des maladies du sang (anémies, leucémies, lymphomes).</li>
+</ul>
+<p>Pour le technicien de laboratoire, l'hématologie est essentielle : il réalise les prélèvements, les analyses (hémogramme, bilan de coagulation, groupage), interprète les résultats et participe au diagnostic et au suivi des traitements. En RDC, les maladies du sang (anémie, drépanocytose, paludisme) sont très fréquentes.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Hématologie :</strong> science du sang et des organes hématopoïétiques. <strong>Hématopoïèse :</strong> formation des cellules sanguines. <strong>Hémostase :</strong> arrêt du saignement. <strong>Immuno-hématologie :</strong> étude des groupes sanguins.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Distinguer les domaines de l'hématologie. Relier l'hématologie à la pratique du laboratoire.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient consulte pour une fatigue intense. Le technicien réalise un hémogramme qui révèle une anémie. Le médecin prescrit un traitement. Le technicien a contribué au diagnostic.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis l'hématologie.</p>
+<p><strong>Ex. 2 :</strong> Cite trois domaines de l'hématologie.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> La science qui étudie le sang, les organes hématopoïétiques et leurs maladies.</p>
+<p><strong>2)</strong> Hématologie cellulaire, hémostase, immuno-hématologie (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'hématologie est la science du sang ; elle est indispensable au diagnostic et au suivi des maladies.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme ISTM/Goma ; référentiels standard.</div>
+    `
+},
+{
+    title: "Leçon 2 — Le sang et ses cellules",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« De quoi est fait le sang ? Pourquoi est-il rouge ? Quelles cellules contient-il ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Décrire la composition du sang. Identifier les cellules sanguines. Comprendre leurs fonctions. Prérequis : leçon 1.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>sang</strong> est un tissu liquide composé de :</p>
+<ul>
+<li><strong>Plasma</strong> (55 %) : liquide jaunâtre, composé d'eau, de protéines, de sels, de nutriments.</li>
+<li><strong>Cellules sanguines</strong> (45 %) : globules rouges, globules blancs, plaquettes.</li>
+</ul>
+<p><strong>Globules rouges</strong> (érythrocytes) : transportent l'oxygène grâce à l'hémoglobine. Durée de vie : 120 jours. <strong>Globules blancs</strong> (leucocytes) : défendent l'organisme contre les infections. Plusieurs types (neutrophiles, lymphocytes, monocytes, éosinophiles, basophiles). <strong>Plaquettes</strong> (thrombocytes) : participent à la coagulation.</p>
+<p>L'<strong>hémoglobine</strong> est la protéine rouge qui fixe l'oxygène. Une diminution de l'hémoglobine définit l'anémie.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Plasma :</strong> partie liquide du sang. <strong>Hématie :</strong> globule rouge. <strong>Leucocyte :</strong> globule blanc. <strong>Plaquette :</strong> thrombocyte. <strong>Hémoglobine :</strong> protéine de transport de l'oxygène.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Identifier chaque type de cellule sur un schéma. Comprendre sa fonction.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient pâle et fatigué a un taux d'hémoglobine bas : ses globules rouges sont insuffisants ou l'hémoglobine est altérée. C'est une anémie.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les trois types de cellules sanguines.</p>
+<p><strong>Ex. 2 :</strong> Quel est le rôle de l'hémoglobine ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Globules rouges, globules blancs, plaquettes.</p>
+<p><strong>2)</strong> Transporter l'oxygène.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le sang est un tissu complexe ; chaque cellule a un rôle vital.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Référentiels d'hématologie ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Leçon 3 — L'hématopoïèse",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Où sont fabriquées les cellules du sang ? Comment le corps remplace-t-il les cellules usées ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir l'hématopoïèse. Connaître le lieu de production des cellules. Comprendre la régulation. Prérequis : leçons 1 et 2.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'<strong>hématopoïèse</strong> est l'ensemble des processus de formation et de renouvellement des cellules sanguines. Elle se déroule principalement dans la <strong>moelle osseuse</strong> (os plats : sternum, côtes, bassin, vertèbres).</p>
+<p>Toutes les cellules sanguines dérivent d'une <strong>cellule souche hématopoïétique (CSH)</strong> qui se différencie en :</p>
+<ul>
+<li><strong>Lignée myéloïde :</strong> globules rouges, plaquettes, certains globules blancs (neutrophiles, monocytes, éosinophiles, basophiles).</li>
+<li><strong>Lignée lymphoïde :</strong> lymphocytes.</li>
+</ul>
+<p><strong>Régulation :</strong> par des hormones (érythropoïétine, EPO, produite par les reins ; thrombopoïétine, TPO) et des facteurs de croissance. <strong>Anomalies :</strong> insuffisance médullaire, leucémie.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Hématopoïèse :</strong> formation des cellules sanguines. <strong>Moelle osseuse :</strong> lieu de production. <strong>Cellule souche :</strong> cellule capable de se différencier. <strong>EPO :</strong> hormone qui stimule la production de globules rouges.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Comprendre le schéma de l'hématopoïèse. Relier l'EPO à l'anémie rénale.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient insuffisant rénal produit moins d'EPO, ce qui entraîne une anémie. Le technicien dose l'hémoglobine et le médecin prescrit de l'EPO.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Où se déroule l'hématopoïèse ?</p>
+<p><strong>Ex. 2 :</strong> Quelle hormone stimule la production des globules rouges ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Dans la moelle osseuse.</p>
+<p><strong>2)</strong> L'érythropoïétine (EPO).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'hématopoïèse est le processus de fabrication des cellules sanguines ; elle est régulée par des hormones.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Référentiels d'hématologie ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Partie 2 — L'hémogramme",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 2</div>
+<p><strong>Objectif de la partie :</strong> comprendre le prélèvement, lire la NFS, interpréter les lignées.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 4 — Le prélèvement sanguin</li>
+<li>Leçon 5 — La numération formule sanguine (NFS)</li>
+<li>Leçon 6 — L'interprétation des lignées</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 4 — Le prélèvement sanguin",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment prélève-t-on le sang pour une analyse ? Quelles précautions faut-il prendre ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les types de prélèvement. Comprendre les précautions. Assurer la qualité de l'échantillon. Prérequis : leçons 1 à 3 ; notions d'hygiène (cours n°53).</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>prélèvement sanguin</strong> est la première étape de toute analyse d'hématologie.</p>
+<p><strong>Types :</strong></p>
+<ul>
+<li><strong>Prélèvement veineux :</strong> le plus courant, au pli du coude, avec une aiguille et un tube adapté (EDTA pour l'hémogramme).</li>
+<li><strong>Prélèvement capillaire :</strong> au bout du doigt (goutte de sang), utilisé pour la goutte épaisse (paludisme), l'hémoglobine (Hemocue) ou la glycémie.</li>
+</ul>
+<p><strong>Précautions :</strong> identifier le patient ; respecter l'asepsie ; utiliser le bon tube ; éviter l'hémolyse (ne pas secouer trop fort) ; étiqueter le tube et le transporter rapidement. Un prélèvement de mauvaise qualité fausse les résultats.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Prélèvement :</strong> échantillon de sang. <strong>EDTA :</strong> anticoagulant. <strong>Hémolyse :</strong> destruction des globules rouges. <strong>Capillaire :</strong> au bout du doigt.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Identifier le patient. Respecter l'asepsie. Choisir le bon tube. Étiqueter et transporter.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une infirmière prélève du sang dans un tube EDTA, l'étiquette avec le nom du patient, le secoue doucement et l'envoie au laboratoire dans l'heure.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quel anticoagulant utilise-t-on pour l'hémogramme ?</p>
+<p><strong>Ex. 2 :</strong> Cite deux types de prélèvement.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> L'EDTA.</p>
+<p><strong>2)</strong> Veineux, capillaire (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Un prélèvement de qualité est la garantie d'un résultat fiable.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Recommandations OMS ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Leçon 5 — La numération formule sanguine (NFS)",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce qu'un hémogramme ? Que mesure-t-on exactement ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la NFS. Connaître les paramètres. Comprendre les valeurs normales. Prérequis : leçons 1 à 4.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'<strong>hémogramme</strong> (ou <strong>NFS</strong>, numération formule sanguine) est l'analyse la plus prescrite en hématologie. Il mesure :</p>
+<ul>
+<li><strong>Lignée rouge :</strong> nombre de globules rouges, hémoglobine (Hb), hématocrite (Ht), VGM (volume globulaire moyen), CCMH (concentration corpusculaire moyenne en hémoglobine).</li>
+<li><strong>Lignée blanche :</strong> nombre de globules blancs et formule leucocytaire (pourcentages de neutrophiles, lymphocytes, monocytes, éosinophiles, basophiles).</li>
+<li><strong>Plaquettes :</strong> nombre de plaquettes.</li>
+</ul>
+<p><strong>Valeurs normales (adultes, ordre de grandeur) :</strong> Hb 12-16 g/dL (femme), 13-17 g/dL (homme) ; globules rouges 4-5,5 T/L ; globules blancs 4-10 G/L ; plaquettes 150-400 G/L.</p>
+<p><strong>Interprétation :</strong> une Hb basse = anémie ; des globules blancs élevés = infection ou leucémie ; des plaquettes basses = risque hémorragique.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>NFS :</strong> numération formule sanguine. <strong>VGM :</strong> volume globulaire moyen. <strong>CCMH :</strong> concentration corpusculaire moyenne en hémoglobine. <strong>Formule leucocytaire :</strong> répartition des globules blancs.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Lire les résultats. Comparer aux valeurs normales. Interpréter les anomalies.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une NFS montre : Hb 8 g/dL, VGM 70 fL, globules blancs 6 G/L, plaquettes 250 G/L. Conclusion : anémie microcytaire, probablement par carence en fer.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois paramètres de la NFS.</p>
+<p><strong>Ex. 2 :</strong> Que signifie une Hb basse ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Hb, globules blancs, plaquettes (3 au choix).</p>
+<p><strong>2)</strong> Une anémie.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La NFS est l'outil de base de l'hématologie ; elle guide le diagnostic.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Référentiels d'hématologie ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Leçon 6 — L'interprétation des lignées",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Que signifient une anémie, une leucocytose, une thrombopénie ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Interpréter la lignée rouge. Interpréter la lignée blanche. Interpréter les plaquettes. Prérequis : leçons 1 à 5.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Lignée rouge :</strong> anémie (Hb basse ; causes : carence en fer, paludisme, drépanocytose, saignement) ; polyglobulie (Hb élevée, rare).</p>
+<p><strong>Lignée blanche :</strong> leucocytose (globules blancs élevés : infection, inflammation, leucémie) ; leucopénie (globules blancs bas : viroses, insuffisance médullaire) ; formule : neutrophilie (infection bactérienne), lymphocytose (virose), éosinophilie (parasitose).</p>
+<p><strong>Plaquettes :</strong> thrombopénie (plaquettes basses : risque hémorragique) ; thrombocytose (plaquettes élevées).</p>
+<p>Le rôle du technicien est de signaler les anomalies, d'alerter, d'orienter.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Anémie :</strong> Hb basse. <strong>Leucocytose :</strong> globules blancs élevés. <strong>Thrombopénie :</strong> plaquettes basses. <strong>Neutrophilie :</strong> neutrophiles élevés.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Comparer aux valeurs normales. Identifier l'anomalie. Signaler au clinicien.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une NFS montre des globules blancs à 15 G/L avec 85 % de neutrophiles. Conclusion : leucocytose à neutrophiles, probablement une infection bactérienne.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Que signifie une thrombopénie ?</p>
+<p><strong>Ex. 2 :</strong> Quelle anomalie évoque une infection bactérienne ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un taux bas de plaquettes.</p>
+<p><strong>2)</strong> Une neutrophilie.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'interprétation des lignées guide le diagnostic et la conduite à tenir.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Référentiels d'hématologie ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Partie 3 — Les anémies",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 3</div>
+<p><strong>Objectif de la partie :</strong> comprendre l'anémie et la drépanocytose.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 7 — L'anémie</li>
+<li>Leçon 8 — La drépanocytose</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 7 — L'anémie",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certaines personnes sont-elles pâles et fatiguées ? Qu'est-ce que l'anémie ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir l'anémie. Connaître les causes. Comprendre le diagnostic. Prérequis : leçons 1 à 6.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'<strong>anémie</strong> est une diminution du taux d'hémoglobine dans le sang, en dessous des valeurs normales (Hb inférieure à 12 g/dL chez la femme, à 13 g/dL chez l'homme).</p>
+<p><strong>Causes :</strong></p>
+<ul>
+<li><strong>Carence en fer</strong> (ferriprive) : la plus fréquente, liée à une alimentation pauvre en fer, à la grossesse, aux saignements.</li>
+<li><strong>Paludisme :</strong> destruction des globules rouges.</li>
+<li><strong>Drépanocytose :</strong> hémoglobine anormale.</li>
+<li><strong>Malnutrition :</strong> carence en vitamine B12, folates.</li>
+<li><strong>Saignements chroniques</strong> (ulcère, règles abondantes).</li>
+</ul>
+<p><strong>Signes :</strong> pâleur, fatigue, essoufflement, vertiges, palpitations. <strong>Diagnostic :</strong> NFS (Hb basse), VGM (microcytaire ou normocytaire), ferritine (carence en fer). En RDC, l'anémie est une cause majeure de morbidité et de mortalité, surtout chez les enfants de moins de 5 ans.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Anémie :</strong> Hb basse. <strong>Ferriprive :</strong> liée au manque de fer. <strong>Microcytaire :</strong> petits globules rouges. <strong>Ferritine :</strong> protéine de stockage du fer.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Mesurer l'Hb. Rechercher la cause. Orienter pour le traitement.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un enfant de 3 ans est pâle et fatigué. Sa NFS montre Hb 7 g/dL, VGM 65 fL. Conclusion : anémie microcytaire, probablement ferriprive et palustre.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce que l'anémie ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois causes d'anémie.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Une diminution de l'hémoglobine.</p>
+<p><strong>2)</strong> Carence en fer, paludisme, drépanocytose (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'anémie est fréquente et évitable ; le diagnostic biologique guide le traitement.</p></div>
+
+<div class="sources"><strong>Sources :</strong> OMS ; programme ISTM/Goma ; données RDC.</div>
+    `
+},
+{
+    title: "Leçon 8 — La drépanocytose",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Qu'est-ce que la drépanocytose ? Pourquoi est-elle fréquente en Afrique ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir la drépanocytose. Comprendre le diagnostic. Connaître les complications. Prérequis : leçons 1 à 7.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>drépanocytose</strong> est une hémoglobinopathie génétique : l'hémoglobine anormale (HbS) déforme les globules rouges en faucille (drépanocytes).</p>
+<p><strong>Transmission :</strong> autosomique récessive (les deux parents doivent être porteurs). <strong>Conséquences :</strong> anémie chronique, crises douloureuses (crises vaso-occlusives), infections, accidents vasculaires.</p>
+<p><strong>Diagnostic :</strong></p>
+<ul>
+<li><strong>Test de solubilité (Emmel) :</strong> dépistage.</li>
+<li><strong>Électrophorèse de l'hémoglobine :</strong> confirmation.</li>
+<li><strong>NFS :</strong> anémie hémolytique.</li>
+</ul>
+<p>En RDC, la drépanocytose est fréquente (prévalence du trait drépanocytaire élevée). Le dépistage néonatal est recommandé. Le rôle du technicien est de réaliser les tests, interpréter, conseiller.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Drépanocytose :</strong> maladie génétique de l'hémoglobine. <strong>HbS :</strong> hémoglobine anormale. <strong>Drépanocyte :</strong> globule rouge en faucille. <strong>Électrophorèse :</strong> technique de séparation des protéines.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Réaliser le test de dépistage. Confirmer par électrophorèse. Orienter pour le suivi.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un adolescent a des crises douloureuses répétées. Le test de solubilité est positif, l'électrophorèse confirme une drépanocytose homozygote (HbSS).</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce que la drépanocytose ?</p>
+<p><strong>Ex. 2 :</strong> Cite deux tests de diagnostic.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Une maladie génétique de l'hémoglobine qui déforme les globules rouges.</p>
+<p><strong>2)</strong> Test de solubilité, électrophorèse (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La drépanocytose est une maladie génétique fréquente en RDC ; le diagnostic biologique est essentiel.</p></div>
+
+<div class="sources"><strong>Sources :</strong> OMS ; programme ISTM/Goma ; données RDC.</div>
+    `
+},
+{
+    title: "Partie 4 — Immuno-hématologie",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 4</div>
+<p><strong>Objectif de la partie :</strong> connaître les groupes sanguins et la transfusion.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 9 — Les groupes sanguins</li>
+<li>Leçon 10 — La transfusion sanguine</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 9 — Les groupes sanguins",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi doit-on connaître son groupe sanguin avant une transfusion ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître le système ABO et Rhésus. Comprendre la compatibilité. Réaliser un groupage. Prérequis : leçons 1 à 8.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les <strong>groupes sanguins</strong> sont déterminés par la présence d'antigènes à la surface des globules rouges.</p>
+<p><strong>Système ABO :</strong> A (antigène A, anticorps anti-B) ; B (antigène B, anticorps anti-A) ; AB (antigènes A et B, pas d'anticorps) ; O (pas d'antigène, anticorps anti-A et anti-B).</p>
+<p><strong>Système Rhésus :</strong> présence (Rh+) ou absence (Rh-) de l'antigène D.</p>
+<p><strong>Compatibilité :</strong> le donneur O- est universel ; le receveur AB+ est universel. <strong>Groupage :</strong> réalisation au laboratoire (test de Beth-Vincent et test de Simonin). En RDC, le groupe O prédomine (57,14 % à Kinshasa).</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Antigène :</strong> substance à la surface des globules rouges. <strong>Anticorps :</strong> protéine qui reconnaît l'antigène. <strong>Groupage :</strong> détermination du groupe sanguin. <strong>Rhésus :</strong> antigène D.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Réaliser le groupage. Interpréter les résultats. Vérifier la compatibilité.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient de groupe A+ peut recevoir du sang A+ ou O+. Il ne peut pas recevoir de sang B ou AB.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quel groupe est donneur universel ?</p>
+<p><strong>Ex. 2 :</strong> Quel groupe est receveur universel ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> O-.</p>
+<p><strong>2)</strong> AB+.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les groupes sanguins déterminent la compatibilité transfusionnelle ; le groupage est un acte essentiel.</p></div>
+
+<div class="sources"><strong>Sources :</strong> CNTS/RDC ; référentiels d'immuno-hématologie.</div>
+    `
+},
+{
+    title: "Leçon 10 — La transfusion sanguine",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi une transfusion peut-elle sauver une vie ? Quels sont les risques ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la transfusion. Connaître les règles de sécurité. Connaître les risques. Prérequis : leçons 1 à 9.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>transfusion sanguine</strong> est l'administration de sang ou de produits sanguins (globules rouges, plaquettes, plasma) à un patient.</p>
+<p><strong>Indications :</strong> anémie sévère, hémorragie, drépanocytose, leucémie.</p>
+<p><strong>Sécurité :</strong> groupage et phénotypage du donneur et du receveur ; test de compatibilité (cross-match) ; contrôle ultime au lit du patient ; surveillance pendant et après la transfusion.</p>
+<p><strong>Risques :</strong> réactions hémolytiques, allergies, infections (VIH, hépatites), surcharge. <strong>Rôle du technicien :</strong> groupage, compatibilité, contrôle qualité, sécurité.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Transfusion :</strong> administration de sang. <strong>Cross-match :</strong> test de compatibilité. <strong>Produit sanguin :</strong> sang total, globules, plaquettes, plasma. <strong>Hémolyse :</strong> destruction des globules rouges.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Vérifier la compatibilité. Contrôler l'identité. Surveiller le patient.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient AB+ reçoit du sang AB+. Le technicien a réalisé le groupage, le cross-match et vérifié l'identité avant la transfusion.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'un cross-match ?</p>
+<p><strong>Ex. 2 :</strong> Cite deux risques de la transfusion.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un test de compatibilité entre le sang du donneur et celui du receveur.</p>
+<p><strong>2)</strong> Réaction hémolytique, infection (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La transfusion sauve des vies mais exige une sécurité rigoureuse.</p></div>
+
+<div class="sources"><strong>Sources :</strong> CNTS/RDC ; OMS.</div>
+    `
+},
+{
+    title: "Partie 5 — Hémostase et rôle professionnel",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 5</div>
+<p><strong>Objectif de la partie :</strong> comprendre la coagulation et le rôle du technicien.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 11 — L'hémostase et la coagulation</li>
+<li>Leçon 12 — Le rôle du technicien de laboratoire</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 11 — L'hémostase et la coagulation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi le sang ne coule-t-il pas en permanence ? Comment s'arrête un saignement ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir l'hémostase. Connaître ses phases. Comprendre le bilan de coagulation. Prérequis : leçons 1 à 10.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'<strong>hémostase</strong> est l'ensemble des mécanismes qui arrêtent le saignement et maintiennent le sang fluide dans les vaisseaux.</p>
+<p><strong>Trois phases :</strong></p>
+<ol>
+<li><strong>Hémostase primaire :</strong> vasoconstriction, adhésion et agrégation des plaquettes (thrombus blanc).</li>
+<li><strong>Coagulation plasmatique :</strong> cascade de facteurs aboutissant à la formation de fibrine (caillot définitif).</li>
+<li><strong>Fibrinolyse :</strong> destruction du caillot après la réparation.</li>
+</ol>
+<p><strong>Bilan de coagulation :</strong> TP (temps de prothrombine), TCA (temps de céphaline activée), fibrinogène, D-dimères. <strong>Anomalies :</strong> hémophilie (déficit en facteur VIII ou IX), thrombopénie, CIVD.</p>
+<p>Le rôle du technicien est de réaliser les tests, interpréter, signaler les anomalies.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Hémostase :</strong> arrêt du saignement. <strong>Thrombus :</strong> caillot. <strong>Fibrine :</strong> protéine du caillot. <strong>TP :</strong> temps de prothrombine. <strong>TCA :</strong> temps de céphaline activée.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Comprendre les phases. Réaliser les tests. Interpréter les résultats.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un patient saigne beaucoup après une extraction dentaire. Le TP et le TCA sont allongés. Le technicien suspecte un trouble de la coagulation et alerte.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les trois phases de l'hémostase.</p>
+<p><strong>Ex. 2 :</strong> Cite deux tests de coagulation.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Hémostase primaire, coagulation, fibrinolyse.</p>
+<p><strong>2)</strong> TP, TCA (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'hémostase est un équilibre complexe ; le technicien participe à son exploration.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Référentiels d'hémostase ; programme ISTM/Goma.</div>
+    `
+},
+{
+    title: "Leçon 12 — Le rôle du technicien de laboratoire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Quel est le rôle du technicien de laboratoire en hématologie ? Comment garantir la qualité et la sécurité ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rôle du technicien. Appliquer les bonnes pratiques. Respecter l'éthique. Prérequis : leçons 1 à 11.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le technicien de laboratoire intervient à plusieurs niveaux :</p>
+<ul>
+<li><strong>Prélèvement :</strong> veineux, capillaire.</li>
+<li><strong>Analyse :</strong> hémogramme, groupage, bilan de coagulation, électrophorèse.</li>
+<li><strong>Contrôle qualité :</strong> vérification des résultats, calibration, maintenance.</li>
+<li><strong>Sécurité :</strong> biosécurité, gestion des déchets, prévention des accidents d'exposition au sang.</li>
+<li><strong>Communication :</strong> transmission des résultats, alerte en cas d'anomalie critique.</li>
+</ul>
+<p><strong>Éthique :</strong> confidentialité, rigueur, honnêteté, respect du patient. <strong>Formation continue :</strong> indispensable pour maîtriser les nouvelles techniques.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Contrôle qualité :</strong> vérification de la fiabilité. <strong>Biosécurité :</strong> protection contre les risques biologiques. <strong>AES :</strong> accident d'exposition au sang. <strong>Confidentialité :</strong> secret professionnel.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Respecter les procédures. Contrôler la qualité. Assurer la sécurité. Communiquer les résultats.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un technicien réalise un hémogramme, obtient un résultat critique (Hb 4 g/dL), vérifie l'absence d'erreur, alerte immédiatement le médecin et note la transmission.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois responsabilités du technicien.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi la confidentialité est-elle importante ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Prélèvement, analyse, contrôle qualité (3 au choix).</p>
+<p><strong>2)</strong> Pour respecter la vie privée du patient.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le technicien de laboratoire est un acteur clé du diagnostic ; sa rigueur et son éthique garantissent la qualité des soins.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme ISTM/Goma ; programme ISTM/Kolwezi.</div>
+    `
+},
+{
+    title: "Évaluation finale — Hématologie",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "L'hématologie étudie :", options: ["Le foie", "Le sang et les organes hématopoïétiques", "Les reins"], correct: 1 },
+{ text: "Un domaine de l'hématologie est :", options: ["L'immuno-hématologie", "La cardiologie", "La dermatologie"], correct: 0 },
+{ text: "Le technicien de laboratoire en hématologie :", options: ["Prescrit les médicaments", "Opère", "Réalise les analyses et interprète les résultats"], correct: 2 },
+{ text: "Le plasma représente environ :", options: ["55 % du sang", "10 %", "90 %"], correct: 0 },
+{ text: "Les globules rouges transportent :", options: ["Le dioxyde de carbone", "L'oxygène", "Les hormones"], correct: 1 },
+{ text: "Les plaquettes participent à :", options: ["La digestion", "La respiration", "La coagulation"], correct: 2 },
+{ text: "L'hématopoïèse se déroule dans :", options: ["La moelle osseuse", "Le foie", "Le cœur"], correct: 0 },
+{ text: "L'EPO stimule la production des :", options: ["Globules blancs", "Globules rouges", "Plaquettes"], correct: 1 },
+{ text: "La cellule souche hématopoïétique donne :", options: ["Uniquement les globules rouges", "Uniquement les plaquettes", "Toutes les cellules sanguines"], correct: 2 },
+{ text: "Le tube pour l'hémogramme contient :", options: ["De l'EDTA", "De l'héparine", "Du citrate"], correct: 0 },
+{ text: "Un prélèvement capillaire se fait :", options: ["Au pli du coude", "Au bout du doigt", "Au talon"], correct: 1 },
+{ text: "Il faut éviter :", options: ["L'étiquetage", "Le transport", "L'hémolyse"], correct: 2 },
+{ text: "La NFS mesure :", options: ["Les cellules sanguines", "La glycémie", "La créatinine"], correct: 0 },
+{ text: "Une Hb basse signifie :", options: ["Une infection", "Une anémie", "Une thrombose"], correct: 1 },
+{ text: "Le VGM mesure :", options: ["Le nombre de globules blancs", "Les plaquettes", "Le volume des globules rouges"], correct: 2 },
+{ text: "Une leucocytose est :", options: ["Une augmentation des globules blancs", "Une diminution", "Une augmentation des plaquettes"], correct: 0 },
+{ text: "Une thrombopénie est :", options: ["Une augmentation", "Une diminution des plaquettes", "Une normale"], correct: 1 },
+{ text: "Une neutrophilie évoque :", options: ["Une virose", "Une anémie", "Une infection bactérienne"], correct: 2 },
+{ text: "L'anémie est définie par :", options: ["Une Hb basse", "Une Hb élevée", "Des plaquettes basses"], correct: 0 },
+{ text: "Une cause fréquente d'anémie en RDC est :", options: ["Le diabète", "Le paludisme", "L'hypertension"], correct: 1 },
+{ text: "L'anémie ferriprive est due à :", options: ["Un excès de fer", "Un manque de sucre", "Un manque de fer"], correct: 2 },
+{ text: "La drépanocytose est :", options: ["Une maladie génétique de l'hémoglobine", "Une infection", "Une carence"], correct: 0 },
+{ text: "Le test de dépistage de la drépanocytose est :", options: ["Le TP", "Le test de solubilité", "Le TCA"], correct: 1 },
+{ text: "L'électrophorèse de l'Hb permet :", options: ["De mesurer la glycémie", "De compter les plaquettes", "De confirmer la drépanocytose"], correct: 2 },
+{ text: "Le groupe sanguin O possède :", options: ["Des anticorps anti-A et anti-B", "L'antigène A", "L'antigène B"], correct: 0 },
+{ text: "Le donneur universel est :", options: ["AB+", "O-", "A+"], correct: 1 },
+{ text: "Le receveur universel est :", options: ["O-", "B+", "AB+"], correct: 2 },
+{ text: "La transfusion doit être précédée de :", options: ["Un groupage et un cross-match", "Une radiographie", "Une échographie"], correct: 0 },
+{ text: "Un risque de la transfusion est :", options: ["Une fracture", "Une réaction hémolytique", "Une carie"], correct: 1 },
+{ text: "Le contrôle ultime se fait :", options: ["Au laboratoire", "À la pharmacie", "Au lit du patient"], correct: 2 },
+{ text: "L'hémostase primaire implique :", options: ["Les plaquettes", "Les globules rouges", "Les lymphocytes"], correct: 0 },
+{ text: "La coagulation aboutit à la formation de :", options: ["Hémoglobine", "Fibrine", "Glucose"], correct: 1 },
+{ text: "Le TP mesure :", options: ["La numération", "Le groupage", "La voie extrinsèque"], correct: 2 },
+{ text: "Le rôle du technicien comprend :", options: ["Le prélèvement et l'analyse", "La prescription", "La chirurgie"], correct: 0 },
+{ text: "La confidentialité est :", options: ["Une option", "Une obligation", "Inutile"], correct: 1 },
+{ text: "Face à un résultat critique, le technicien doit :", options: ["Attendre", "Ignorer", "Alerter immédiatement"], correct: 2 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Hematologie1","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"count":19,"sizeMo":15,"sizes":{"1":634176,"2":153216,"3":1221888,"4":993216,"5":1039680,"6":177216,"7":952704,"8":1239360,"9":983040,"10":115200,"11":1107072,"12":1094208,"13":126144,"14":984960,"15":990528,"16":150336,"17":1056384,"18":1084608,"19":110592},"fallback":{"1":[["fr","Sommaire, Hématologie. Sommaire. L'hématologie est la science du sang. Dans ce cours, tu vas apprendre à connaître les cellules sanguines, à lire un hémogramme, à comprendre les anémies, les groupes sanguins et la coagulation. Tu découvriras aussi le rôle du technicien de laboratoire dans le diagnostic et la sécurité transfusionnelle. Ces connaissances sont essentielles pour soigner les malades en R D C, où les maladies du sang sont fréquentes. Note: ce cours est une initiation adaptée à la 1re année. L'hématologie approfondie relève de la 2e année. Leçon 1, Qu'est-ce que l'hématologie? Leçon 2, Le sang et ses cellules. Leçon 3, L'hématopoïèse. Leçon 4, Le prélèvement sanguin. Leçon 5, La numération formule sanguine (NFS). Leçon 6, L'interprétation des lignées. Leçon 7, L'anémie. Leçon 8, La drépanocytose. Leçon 9, Les groupes sanguins. Leçon 10, La transfusion sanguine. Leçon 11, L'hémostase et la coagulation. Leçon 12, Le rôle du technicien de laboratoire. Une évaluation finale de 36 questions couvre l'ensemble des leçons."]],"2":[["fr","Partie 1, Les fondements. Partie 1. Objectif de la partie: définir l'hématologie, les cellules sanguines, l'hématopoïèse. Leçons de cette partie. Leçon 1, Qu'est-ce que l'hématologie? Leçon 2, Le sang et ses cellules. Leçon 3, L'hématopoïèse."]],"3":[["fr","Leçon 1, Qu'est-ce que l'hématologie? Situation. « Pourquoi étudie-t-on le sang? Que peut-il révéler sur la santé d'une personne? ». Objectifs. Définir l'hématologie. Distinguer ses domaines. Comprendre son importance pour le technicien de laboratoire. Prérequis: notions d'anatomie et de physiologie (cours n°52). Théorie. L'hématologie est la branche de la biologie médicale qui étudie le sang, les organes hématopoïétiques (moelle osseuse, ganglions, rate) et les maladies du sang. Domaines: Hématologie cellulaire: étude des cellules sanguines (globules rouges, globules blancs, plaquettes). Hémostase: étude de la coagulation. Immuno-hématologie: étude des groupes sanguins et de la transfusion. Hématologie clinique: étude des maladies du sang (anémies, leucémies, lymphomes). Pour le technicien de laboratoire, l'hématologie est essentielle: il réalise les prélèvements, les analyses (hémogramme, bilan de coagulation, groupage), interprète les résultats et participe au diagnostic et au suivi des traitements. En R D C, les maladies du sang (anémie, drépanocytose, paludisme) sont très fréquentes. Définitions. Hématologie: science du sang et des organes hématopoïétiques. Hématopoïèse: formation des cellules sanguines. Hémostase: arrêt du saignement. Immuno-hématologie: étude des groupes sanguins. Méthodes et règles. Distinguer les domaines de l'hématologie. Relier l'hématologie à la pratique du laboratoire. Exemple. Un patient consulte pour une fatigue intense. Le technicien réalise un hémogramme qui révèle une anémie. Le médecin prescrit un traitement. Le technicien a contribué au diagnostic. Exercices. Ex. 1: Définis l'hématologie. Ex. 2: Cite trois domaines de l'hématologie. Corrigé. 1) La science qui étudie le sang, les organes hématopoïétiques et leurs maladies. 2) Hématologie cellulaire, hémostase, immuno-hématologie (3 au choix). À retenir. L'hématologie est la science du sang; elle est indispensable au diagnostic et au suivi des maladies."]],"4":[["fr","Leçon 2, Le sang et ses cellules. Situation. « De quoi est fait le sang? Pourquoi est-il rouge? Quelles cellules contient-il? ». Objectifs. Décrire la composition du sang. Identifier les cellules sanguines. Comprendre leurs fonctions. Prérequis: leçon 1. Théorie. Le sang est un tissu liquide composé de: Plasma (55 pour cent ): liquide jaunâtre, composé d'eau, de protéines, de sels, de nutriments. Cellules sanguines (45 pour cent ): globules rouges, globules blancs, plaquettes. Globules rouges (érythrocytes): transportent l'oxygène grâce à l'hémoglobine. Durée de vie: 120 jours. Globules blancs (leucocytes): défendent l'organisme contre les infections. Plusieurs types (neutrophiles, lymphocytes, monocytes, éosinophiles, basophiles). Plaquettes (thrombocytes): participent à la coagulation. L'hémoglobine est la protéine rouge qui fixe l'oxygène. Une diminution de l'hémoglobine définit l'anémie. Définitions. Plasma: partie liquide du sang. Hématie: globule rouge. Leucocyte: globule blanc. Plaquette: thrombocyte. Hémoglobine: protéine de transport de l'oxygène. Méthodes et règles. Identifier chaque type de cellule sur un schéma. Comprendre sa fonction. Exemple. Un patient pâle et fatigué a un taux d'hémoglobine bas: ses globules rouges sont insuffisants ou l'hémoglobine est altérée. C'est une anémie. Exercices. Ex. 1: Cite les trois types de cellules sanguines. Ex. 2: Quel est le rôle de l'hémoglobine? Corrigé. 1) Globules rouges, globules blancs, plaquettes. 2) Transporter l'oxygène. À retenir. Le sang est un tissu complexe; chaque cellule a un rôle vital."]],"5":[["fr","Leçon 3, L'hématopoïèse. Situation. « Où sont fabriquées les cellules du sang? Comment le corps remplace-t-il les cellules usées? ». Objectifs. Définir l'hématopoïèse. Connaître le lieu de production des cellules. Comprendre la régulation. Prérequis: leçons 1 et 2. Théorie. L'hématopoïèse est l'ensemble des processus de formation et de renouvellement des cellules sanguines. Elle se déroule principalement dans la moelle osseuse (os plats: sternum, côtes, bassin, vertèbres). Toutes les cellules sanguines dérivent d'une cellule souche hématopoïétique (CSH) qui se différencie en: Lignée myéloïde: globules rouges, plaquettes, certains globules blancs (neutrophiles, monocytes, éosinophiles, basophiles). Lignée lymphoïde: lymphocytes. Régulation: par des hormones (érythropoïétine, EPO, produite par les reins; thrombopoïétine, TPO) et des facteurs de croissance. Anomalies: insuffisance médullaire, leucémie. Définitions. Hématopoïèse: formation des cellules sanguines. Moelle osseuse: lieu de production. Cellule souche: cellule capable de se différencier. EPO: hormone qui stimule la production de globules rouges. Méthodes et règles. Comprendre le schéma de l'hématopoïèse. Relier l'EPO à l'anémie rénale. Exemple. Un patient insuffisant rénal produit moins d'EPO, ce qui entraîne une anémie. Le technicien dose l'hémoglobine et le médecin prescrit de l'EPO. Exercices. Ex. 1: Où se déroule l'hématopoïèse? Ex. 2: Quelle hormone stimule la production des globules rouges? Corrigé. 1) Dans la moelle osseuse. 2) L'érythropoïétine (EPO). À retenir. L'hématopoïèse est le processus de fabrication des cellules sanguines; elle est régulée par des hormones."]],"6":[["fr","Partie 2, L'hémogramme. Partie 2. Objectif de la partie: comprendre le prélèvement, lire la NFS, interpréter les lignées. Leçons de cette partie. Leçon 4, Le prélèvement sanguin. Leçon 5, La numération formule sanguine (NFS). Leçon 6, L'interprétation des lignées."]],"7":[["fr","Leçon 4, Le prélèvement sanguin. Situation. « Comment prélève-t-on le sang pour une analyse? Quelles précautions faut-il prendre? ». Objectifs. Connaître les types de prélèvement. Comprendre les précautions. Assurer la qualité de l'échantillon. Prérequis: leçons 1 à 3; notions d'hygiène (cours n°53). Théorie. Le prélèvement sanguin est la première étape de toute analyse d'hématologie. Types: Prélèvement veineux: le plus courant, au pli du coude, avec une aiguille et un tube adapté (EDTA pour l'hémogramme). Prélèvement capillaire: au bout du doigt (goutte de sang), utilisé pour la goutte épaisse (paludisme), l'hémoglobine (Hemocue) ou la glycémie. Précautions: identifier le patient; respecter l'asepsie; utiliser le bon tube; éviter l'hémolyse (ne pas secouer trop fort); étiqueter le tube et le transporter rapidement. Un prélèvement de mauvaise qualité fausse les résultats. Définitions. Prélèvement: échantillon de sang. EDTA: anticoagulant. Hémolyse: destruction des globules rouges. Capillaire: au bout du doigt. Méthodes et règles. Identifier le patient. Respecter l'asepsie. Choisir le bon tube. Étiqueter et transporter. Exemple. Une infirmière prélève du sang dans un tube EDTA, l'étiquette avec le nom du patient, le secoue doucement et l'envoie au laboratoire dans l'heure. Exercices. Ex. 1: Quel anticoagulant utilise-t-on pour l'hémogramme? Ex. 2: Cite deux types de prélèvement. Corrigé. 1) L'EDTA. 2) Veineux, capillaire (2 au choix). À retenir. Un prélèvement de qualité est la garantie d'un résultat fiable."]],"8":[["fr","Leçon 5, La numération formule sanguine (NFS). Situation. « Qu'est-ce qu'un hémogramme? Que mesure-t-on exactement? ». Objectifs. Définir la NFS. Connaître les paramètres. Comprendre les valeurs normales. Prérequis: leçons 1 à 4. Théorie. L'hémogramme (ou NFS, numération formule sanguine) est l'analyse la plus prescrite en hématologie. Il mesure: Lignée rouge: nombre de globules rouges, hémoglobine (Hb), hématocrite (Ht), VGM (volume globulaire moyen), CCMH (concentration corpusculaire moyenne en hémoglobine). Lignée blanche: nombre de globules blancs et formule leucocytaire (pourcentages de neutrophiles, lymphocytes, monocytes, éosinophiles, basophiles). Plaquettes: nombre de plaquettes. Valeurs normales (adultes, ordre de grandeur): Hb 12-16 grammes ou dL (femme), 13-17 grammes ou dL (homme); globules rouges 4-5,5 T ou L; globules blancs 4-10 G ou L; plaquettes 150-400 G ou L. Interprétation: une Hb basse égale anémie; des globules blancs élevés égale infection ou leucémie; des plaquettes basses égale risque hémorragique. Définitions. NFS: numération formule sanguine. VGM: volume globulaire moyen. CCMH: concentration corpusculaire moyenne en hémoglobine. Formule leucocytaire: répartition des globules blancs. Méthodes et règles. Lire les résultats. Comparer aux valeurs normales. Interpréter les anomalies. Exemple. Une NFS montre: Hb 8 grammes ou dL, VGM 70 fL, globules blancs 6 G ou L, plaquettes 250 G ou L. Conclusion: anémie microcytaire, probablement par carence en fer. Exercices. Ex. 1: Cite trois paramètres de la NFS. Ex. 2: Que signifie une Hb basse? Corrigé. 1) Hb, globules blancs, plaquettes (3 au choix). 2) Une anémie. À retenir. La NFS est l'outil de base de l'hématologie; elle guide le diagnostic."]],"9":[["fr","Leçon 6, L'interprétation des lignées. Situation. « Que signifient une anémie, une leucocytose, une thrombopénie? ». Objectifs. Interpréter la lignée rouge. Interpréter la lignée blanche. Interpréter les plaquettes. Prérequis: leçons 1 à 5. Théorie. Lignée rouge: anémie (Hb basse; causes: carence en fer, paludisme, drépanocytose, saignement); polyglobulie (Hb élevée, rare). Lignée blanche: leucocytose (globules blancs élevés: infection, inflammation, leucémie); leucopénie (globules blancs bas: viroses, insuffisance médullaire); formule: neutrophilie (infection bactérienne), lymphocytose (virose), éosinophilie (parasitose). Plaquettes: thrombopénie (plaquettes basses: risque hémorragique); thrombocytose (plaquettes élevées). Le rôle du technicien est de signaler les anomalies, d'alerter, d'orienter. Définitions. Anémie: Hb basse. Leucocytose: globules blancs élevés. Thrombopénie: plaquettes basses. Neutrophilie: neutrophiles élevés. Méthodes et règles. Comparer aux valeurs normales. Identifier l'anomalie. Signaler au clinicien. Exemple. Une NFS montre des globules blancs à 15 G ou L avec 85 pour cent de neutrophiles. Conclusion: leucocytose à neutrophiles, probablement une infection bactérienne. Exercices. Ex. 1: Que signifie une thrombopénie? Ex. 2: Quelle anomalie évoque une infection bactérienne? Corrigé. 1) Un taux bas de plaquettes. 2) Une neutrophilie. À retenir. L'interprétation des lignées guide le diagnostic et la conduite à tenir."]],"10":[["fr","Partie 3, Les anémies. Partie 3. Objectif de la partie: comprendre l'anémie et la drépanocytose. Leçons de cette partie. Leçon 7, L'anémie. Leçon 8, La drépanocytose."]],"11":[["fr","Leçon 7, L'anémie. Situation. « Pourquoi certaines personnes sont-elles pâles et fatiguées? Qu'est-ce que l'anémie? ». Objectifs. Définir l'anémie. Connaître les causes. Comprendre le diagnostic. Prérequis: leçons 1 à 6. Théorie. L'anémie est une diminution du taux d'hémoglobine dans le sang, en dessous des valeurs normales (Hb inférieure à 12 grammes ou dL chez la femme, à 13 grammes ou dL chez l'homme). Causes: Carence en fer (ferriprive): la plus fréquente, liée à une alimentation pauvre en fer, à la grossesse, aux saignements. Paludisme: destruction des globules rouges. Drépanocytose: hémoglobine anormale. Malnutrition: carence en vitamine B12, folates. Saignements chroniques (ulcère, règles abondantes). Signes: pâleur, fatigue, essoufflement, vertiges, palpitations. Diagnostic: NFS (Hb basse), VGM (microcytaire ou normocytaire), ferritine (carence en fer). En R D C, l'anémie est une cause majeure de morbidité et de mortalité, surtout chez les enfants de moins de 5 ans. Définitions. Anémie: Hb basse. Ferriprive: liée au manque de fer. Microcytaire: petits globules rouges. Ferritine: protéine de stockage du fer. Méthodes et règles. Mesurer l'Hb. Rechercher la cause. Orienter pour le traitement. Exemple. Un enfant de 3 ans est pâle et fatigué. Sa NFS montre Hb 7 grammes ou dL, VGM 65 fL. Conclusion: anémie microcytaire, probablement ferriprive et palustre. Exercices. Ex. 1: Qu'est-ce que l'anémie? Ex. 2: Cite trois causes d'anémie. Corrigé. 1) Une diminution de l'hémoglobine. 2) Carence en fer, paludisme, drépanocytose (3 au choix). À retenir. L'anémie est fréquente et évitable; le diagnostic biologique guide le traitement."]],"12":[["fr","Leçon 8, La drépanocytose. Situation. « Qu'est-ce que la drépanocytose? Pourquoi est-elle fréquente en Afrique? ». Objectifs. Définir la drépanocytose. Comprendre le diagnostic. Connaître les complications. Prérequis: leçons 1 à 7. Théorie. La drépanocytose est une hémoglobinopathie génétique: l'hémoglobine anormale (HbS) déforme les globules rouges en faucille (drépanocytes). Transmission: autosomique récessive (les deux parents doivent être porteurs). Conséquences: anémie chronique, crises douloureuses (crises vaso-occlusives), infections, accidents vasculaires. Diagnostic: Test de solubilité (Emmel): dépistage. Électrophorèse de l'hémoglobine: confirmation. NFS: anémie hémolytique. En R D C, la drépanocytose est fréquente (prévalence du trait drépanocytaire élevée). Le dépistage néonatal est recommandé. Le rôle du technicien est de réaliser les tests, interpréter, conseiller. Définitions. Drépanocytose: maladie génétique de l'hémoglobine. HbS: hémoglobine anormale. Drépanocyte: globule rouge en faucille. Électrophorèse: technique de séparation des protéines. Méthodes et règles. Réaliser le test de dépistage. Confirmer par électrophorèse. Orienter pour le suivi. Exemple. Un adolescent a des crises douloureuses répétées. Le test de solubilité est positif, l'électrophorèse confirme une drépanocytose homozygote (HbSS). Exercices. Ex. 1: Qu'est-ce que la drépanocytose? Ex. 2: Cite deux tests de diagnostic. Corrigé. 1) Une maladie génétique de l'hémoglobine qui déforme les globules rouges. 2) Test de solubilité, électrophorèse (2 au choix). À retenir. La drépanocytose est une maladie génétique fréquente en R D C; le diagnostic biologique est essentiel."]],"13":[["fr","Partie 4, Immuno-hématologie. Partie 4. Objectif de la partie: connaître les groupes sanguins et la transfusion. Leçons de cette partie. Leçon 9, Les groupes sanguins. Leçon 10, La transfusion sanguine."]],"14":[["fr","Leçon 9, Les groupes sanguins. Situation. « Pourquoi doit-on connaître son groupe sanguin avant une transfusion? ». Objectifs. Connaître le système ABO et Rhésus. Comprendre la compatibilité. Réaliser un groupage. Prérequis: leçons 1 à 8. Théorie. Les groupes sanguins sont déterminés par la présence d'antigènes à la surface des globules rouges. Système ABO: A (antigène A, anticorps anti-B); B (antigène B, anticorps anti-A); AB (antigènes A et B, pas d'anticorps); O (pas d'antigène, anticorps anti-A et anti-B). Système Rhésus: présence (Rh plus ) ou absence (Rh-) de l'antigène D. Compatibilité: le donneur O- est universel; le receveur AB plus est universel. Groupage: réalisation au laboratoire (test de Beth-Vincent et test de Simonin). En R D C, le groupe O prédomine (57,14 pour cent à Kinshasa). Définitions. Antigène: substance à la surface des globules rouges. Anticorps: protéine qui reconnaît l'antigène. Groupage: détermination du groupe sanguin. Rhésus: antigène D. Méthodes et règles. Réaliser le groupage. Interpréter les résultats. Vérifier la compatibilité. Exemple. Un patient de groupe A plus peut recevoir du sang A plus ou O plus. Il ne peut pas recevoir de sang B ou AB. Exercices. Ex. 1: Quel groupe est donneur universel? Ex. 2: Quel groupe est receveur universel? Corrigé. 1) O-. 2) AB plus. À retenir. Les groupes sanguins déterminent la compatibilité transfusionnelle; le groupage est un acte essentiel."]],"15":[["fr","Leçon 10, La transfusion sanguine. Situation. « Pourquoi une transfusion peut-elle sauver une vie? Quels sont les risques? ». Objectifs. Comprendre la transfusion. Connaître les règles de sécurité. Connaître les risques. Prérequis: leçons 1 à 9. Théorie. La transfusion sanguine est l'administration de sang ou de produits sanguins (globules rouges, plaquettes, plasma) à un patient. Indications: anémie sévère, hémorragie, drépanocytose, leucémie. Sécurité: groupage et phénotypage du donneur et du receveur; test de compatibilité (cross-match); contrôle ultime au lit du patient; surveillance pendant et après la transfusion. Risques: réactions hémolytiques, allergies, infections (VIH, hépatites), surcharge. Rôle du technicien: groupage, compatibilité, contrôle qualité, sécurité. Définitions. Transfusion: administration de sang. Cross-match: test de compatibilité. Produit sanguin: sang total, globules, plaquettes, plasma. Hémolyse: destruction des globules rouges. Méthodes et règles. Vérifier la compatibilité. Contrôler l'identité. Surveiller le patient. Exemple. Un patient AB plus reçoit du sang AB plus. Le technicien a réalisé le groupage, le cross-match et vérifié l'identité avant la transfusion. Exercices. Ex. 1: Qu'est-ce qu'un cross-match? Ex. 2: Cite deux risques de la transfusion. Corrigé. 1) Un test de compatibilité entre le sang du donneur et celui du receveur. 2) Réaction hémolytique, infection (2 au choix). À retenir. La transfusion sauve des vies mais exige une sécurité rigoureuse."]],"16":[["fr","Partie 5, Hémostase et rôle professionnel. Partie 5. Objectif de la partie: comprendre la coagulation et le rôle du technicien. Leçons de cette partie. Leçon 11, L'hémostase et la coagulation. Leçon 12, Le rôle du technicien de laboratoire."]],"17":[["fr","Leçon 11, L'hémostase et la coagulation. Situation. « Pourquoi le sang ne coule-t-il pas en permanence? Comment s'arrête un saignement? ». Objectifs. Définir l'hémostase. Connaître ses phases. Comprendre le bilan de coagulation. Prérequis: leçons 1 à 10. Théorie. L'hémostase est l'ensemble des mécanismes qui arrêtent le saignement et maintiennent le sang fluide dans les vaisseaux. Trois phases: Hémostase primaire: vasoconstriction, adhésion et agrégation des plaquettes (thrombus blanc). Coagulation plasmatique: cascade de facteurs aboutissant à la formation de fibrine (caillot définitif). Fibrinolyse: destruction du caillot après la réparation. Bilan de coagulation: TP (temps de prothrombine), TCA (temps de céphaline activée), fibrinogène, D-dimères. Anomalies: hémophilie (déficit en facteur VIII ou IX), thrombopénie, CIVD. Le rôle du technicien est de réaliser les tests, interpréter, signaler les anomalies. Définitions. Hémostase: arrêt du saignement. Thrombus: caillot. Fibrine: protéine du caillot. TP: temps de prothrombine. TCA: temps de céphaline activée. Méthodes et règles. Comprendre les phases. Réaliser les tests. Interpréter les résultats. Exemple. Un patient saigne beaucoup après une extraction dentaire. Le TP et le TCA sont allongés. Le technicien suspecte un trouble de la coagulation et alerte. Exercices. Ex. 1: Cite les trois phases de l'hémostase. Ex. 2: Cite deux tests de coagulation. Corrigé. 1) Hémostase primaire, coagulation, fibrinolyse. 2) TP, TCA (2 au choix). À retenir. L'hémostase est un équilibre complexe; le technicien participe à son exploration."]],"18":[["fr","Leçon 12, Le rôle du technicien de laboratoire. Situation. « Quel est le rôle du technicien de laboratoire en hématologie? Comment garantir la qualité et la sécurité? ». Objectifs. Comprendre le rôle du technicien. Appliquer les bonnes pratiques. Respecter l'éthique. Prérequis: leçons 1 à 11. Théorie. Le technicien de laboratoire intervient à plusieurs niveaux: Prélèvement: veineux, capillaire. Analyse: hémogramme, groupage, bilan de coagulation, électrophorèse. Contrôle qualité: vérification des résultats, calibration, maintenance. Sécurité: biosécurité, gestion des déchets, prévention des accidents d'exposition au sang. Communication: transmission des résultats, alerte en cas d'anomalie critique. Éthique: confidentialité, rigueur, honnêteté, respect du patient. Formation continue: indispensable pour maîtriser les nouvelles techniques. Définitions. Contrôle qualité: vérification de la fiabilité. Biosécurité: protection contre les risques biologiques. AES: accident d'exposition au sang. Confidentialité: secret professionnel. Méthodes et règles. Respecter les procédures. Contrôler la qualité. Assurer la sécurité. Communiquer les résultats. Exemple. Un technicien réalise un hémogramme, obtient un résultat critique (Hb 4 grammes ou dL), vérifie l'absence d'erreur, alerte immédiatement le médecin et note la transmission. Exercices. Ex. 1: Cite trois responsabilités du technicien. Ex. 2: Pourquoi la confidentialité est-elle importante? Corrigé. 1) Prélèvement, analyse, contrôle qualité (3 au choix). 2) Pour respecter la vie privée du patient. À retenir. Le technicien de laboratoire est un acteur clé du diagnostic; sa rigueur et son éthique garantissent la qualité des soins."]],"19":[["fr","Évaluation finale, Hématologie. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="bleu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Mécanique</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Mécanique générale — initiation aux forces, aux mouvements et à l'équilibre";
+
+const slides = [
+{
+    title: "Sommaire — Mécanique générale",
+    content: `
+        <div class="bloc resume">
+            <h3>Présentation générale du cours</h3>
+            <p><strong>Titre :</strong> Mécanique générale — initiation aux forces, aux mouvements et à l'équilibre.</p>
+            <p><strong>Niveau / domaine :</strong> 1re année, domaine Technique industriel (option Mécanique automobile).</p>
+        </div>
+
+        <div class="bloc cas">
+            <h3>Note de positionnement</h3>
+            <p>Le cours est <strong>officiellement inscrit en 1re année, option Mécanique automobile</strong> (programme EPST, fiches Édition 2025). Ce cours suit le programme avec une <strong>adaptation pédagogique</strong> : les calculs vectoriels sont simplifiés, les exemples sont issus de la mécanique automobile et des engins courants en RDC, et les activités pratiques se limitent à des observations et des mesures simples (leviers, poulies, dynamomètres).</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs généraux</h3>
+            <ul>
+                <li>Comprendre les notions de force, de moment et d'équilibre.</li>
+                <li>Connaître les bases de la cinématique.</li>
+                <li>Appliquer les lois de Newton à des cas simples.</li>
+                <li>Utiliser les unités du Système International.</li>
+                <li>Résoudre un problème mécanique simple.</li>
+            </ul>
+            <h3>Compétences visées</h3>
+            <ul>
+                <li>Représenter une force par un vecteur.</li>
+                <li>Calculer un moment de force.</li>
+                <li>Vérifier l'équilibre d'un solide soumis à deux ou trois forces.</li>
+                <li>Décrire un MRU et un MRUV.</li>
+                <li>Appliquer la relation fondamentale de la dynamique.</li>
+                <li>Convertir des unités.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Organisation des leçons</h3>
+            <ul>
+                <li><strong>Leçon 1 :</strong> La force : représentation et effets.</li>
+                <li><strong>Leçon 2 :</strong> Le moment d'une force et l'équilibre.</li>
+                <li><strong>Leçon 3 :</strong> La cinématique du point : mouvement rectiligne.</li>
+                <li><strong>Leçon 4 :</strong> La dynamique du point : les lois de Newton.</li>
+                <li><strong>Leçon 5 :</strong> Applications : leviers, poulies et transmission de mouvement.</li>
+                <li><strong>Évaluation finale :</strong> 36 questions à choix multiple.</li>
+            </ul>
+            <p><strong>Prérequis :</strong> mathématiques de base (algèbre, géométrie, trigonométrie) ; notions de physique.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Contextualisation RDC</h3>
+            <p>Stabilité des véhicules surchargés à Bukavu ; résistance des attelages sur les pistes du Sud-Ubangi ; calcul du centre de gravité pour le chargement des camions ; entretien des engins et des machines.</p>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Limites documentaires</h3>
+            <ul>
+                <li>La fiche officielle de 1re année (Mécanique automobile) a été consultée.</li>
+                <li>La répartition annuelle complète n'a pas été lue ligne à ligne.</li>
+                <li>L'adaptation au niveau 12-14 ans est une sélection de notions accessibles.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Plan d'images du cours</h3>
+            <table class="tableau-plan">
+                <thead>
+                    <tr><th>Identifiant</th><th>Leçon</th><th>Contenu visuel</th><th>Utilité</th><th>Emplacement</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Mecanique1_L1_01</td><td>L1</td><td>Représentation vectorielle d'une force</td><td>Notions de base</td><td>Slide 1, bloc théorie</td></tr>
+                    <tr><td>Mecanique1_L2_01</td><td>L2</td><td>Levier avec forces et bras de levier</td><td>Statique</td><td>Slide 2, bloc exercice</td></tr>
+                    <tr><td>Mecanique1_L3_01</td><td>L3</td><td>Graphique vitesse-temps (MRU et MRUV)</td><td>Cinématique</td><td>Slide 3, bloc théorie</td></tr>
+                    <tr><td>Mecanique1_L4_01</td><td>L4</td><td>Illustration des trois lois de Newton</td><td>Dynamique</td><td>Slide 4, bloc résumé</td></tr>
+                    <tr><td>Mecanique1_L5_01</td><td>L5</td><td>Poulies et engrenages</td><td>Mécanismes</td><td>Slide 5, bloc exercice</td></tr>
+                </tbody>
+            </table>
+            <p>Identifiants stables et cohérents avec le HTML.</p>
+        </div>
+    `
+},
+{
+    title: "Leçon 1 — La force : représentation et effets",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un élève pousse une caisse et un autre la tire. Les deux agissent, mais pas de la même manière. Comment représenter ces actions pour les comparer ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Définir une force.</li>
+                <li>Représenter une force par un vecteur.</li>
+                <li>Distinguer les types de forces.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Une <strong>force</strong> est une action mécanique capable de déformer un corps ou de modifier son mouvement. On la représente par un <strong>vecteur</strong> : une flèche dont la longueur est proportionnelle à l'intensité. Ses quatre éléments : point d'application, direction, sens, intensité (en newtons).</p>
+            <ul>
+                <li><strong>poids :</strong> P = m × g ;</li>
+                <li><strong>réaction du support :</strong> force exercée par le sol ou une surface ;</li>
+                <li><strong>tension :</strong> force dans un câble ;</li>
+                <li><strong>frottement :</strong> force qui s'oppose au mouvement.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="Mecanique1_L1_01">
+                <div class="image-cadre">[ Image Mecanique1_L1_01 : représentation vectorielle d'une force ]</div>
+                <figcaption>Une force est une grandeur vectorielle.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Force :</strong> action mécanique vectorielle.</li>
+                <li><strong>Vecteur :</strong> représenté par une flèche.</li>
+                <li><strong>Point d'application :</strong> lieu où s'exerce la force.</li>
+                <li><strong>Direction :</strong> droite d'action.</li>
+                <li><strong>Sens :</strong> orientation sur la droite.</li>
+                <li><strong>Intensité :</strong> valeur en newtons.</li>
+                <li><strong>Poids :</strong> P = m × g (g ≈ 9,8 N/kg).</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Poids d'une charge sur un camion.</li>
+                <li>Tension d'un câble de remorquage.</li>
+                <li>Frottement des pneus sur une piste en terre.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Représente par des flèches le poids et la réaction du sol sur une caisse posée.</li>
+                <li>Mesure une force avec un dynamomètre simple.</li>
+                <li>Indique les quatre éléments d'une force.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p>On vérifie que : le poids est dirigé vers le bas ; la réaction du sol vers le haut ; les deux flèches ont la même longueur si la caisse est immobile ; les quatre éléments sont nommés.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La force est une grandeur vectorielle.</li>
+                <li>Quatre éléments la caractérisent.</li>
+                <li>Sa représentation permet de comprendre ses effets.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Mécanique Générale, 1re année, option Mécanique automobile (Édition 2025).</li>
+                <li>Programme national de mécanique (cycle long).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 2 — Le moment d'une force et l'équilibre",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Une barre repose sur un pivot. Un enfant léger s'assoit loin du pivot, un adulte lourd s'assoit près. La barre peut-elle rester équilibrée ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Définir le moment d'une force.</li>
+                <li>Calculer un moment simple.</li>
+                <li>Vérifier l'équilibre d'un levier.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Le <strong>moment</strong> d'une force mesure son effet de rotation autour d'un point. Il dépend de l'intensité de la force et de la distance au pivot (bras de levier) : M = F × d. Un levier est en <strong>équilibre</strong> si la somme des moments qui tendent à le faire tourner dans un sens égale la somme des moments qui tendent à le faire tourner dans l'autre sens.</p>
+
+            <figure class="bloc-image" data-image-id="Mecanique1_L2_01">
+                <div class="image-cadre">[ Image Mecanique1_L2_01 : levier avec forces et bras de levier ]</div>
+                <figcaption>L'équilibre d'un levier repose sur l'égalité des moments.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Moment d'une force (M) :</strong> en newtons-mètres (N·m).</li>
+                <li><strong>Bras de levier (d) :</strong> distance entre pivot et point d'application.</li>
+                <li><strong>Levier :</strong> barre rigide qui pivote autour d'un point.</li>
+                <li><strong>Équilibre :</strong> somme des moments = 0.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Levier utilisé pour soulever une charge.</li>
+                <li>Clé de serrage.</li>
+                <li>Cric de voiture.</li>
+                <li>Balance romaine.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Calcule le moment d'une force de 50 N appliquée à 0,5 m du pivot.</li>
+                <li>Vérifie l'équilibre d'un levier avec deux forces données.</li>
+                <li>Indique ce qui se passe si le bras de levier double.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> M = 50 × 0,5 = 25 N·m.</p>
+                <p><strong>2.</strong> F1 × d1 = F2 × d2.</p>
+                <p><strong>3.</strong> Le moment double pour la même force.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Le moment traduit l'effet de rotation.</li>
+                <li>Il dépend de la force et du bras de levier.</li>
+                <li>L'équilibre exige l'égalité des moments.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Mécanique Générale, 1re année (statique, moments).</li>
+                <li>Fiches de RDM (condition d'équilibre).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 3 — La cinématique du point : mouvement rectiligne",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un camion part de Bukavu et roule vers Uvira. Sa vitesse augmente puis reste constante. Comment décrire ces deux phases de mouvement ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Définir la cinématique.</li>
+                <li>Distinguer trajectoire, vitesse et accélération.</li>
+                <li>Décrire un MRU et un MRUV.</li>
+                <li>Utiliser les unités (m, s, m/s, m/s²).</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La <strong>cinématique</strong> décrit le mouvement sans s'intéresser à ses causes. La <strong>vitesse</strong> est la distance parcourue par unité de temps (v = d/t). L'<strong>accélération</strong> est la variation de vitesse par unité de temps (a = Δv/Δt).</p>
+            <ul>
+                <li><strong>MRU :</strong> vitesse constante ;</li>
+                <li><strong>MRUV :</strong> accélération constante.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="Mecanique1_L3_01">
+                <div class="image-cadre">[ Image Mecanique1_L3_01 : graphique vitesse-temps (MRU et MRUV) ]</div>
+                <figcaption>Le graphique permet de distinguer les types de mouvement.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Cinématique :</strong> description du mouvement.</li>
+                <li><strong>Référentiel :</strong> repère par rapport auquel on observe.</li>
+                <li><strong>Trajectoire :</strong> ensemble des positions occupées.</li>
+                <li><strong>Vitesse :</strong> v = d/t (m/s).</li>
+                <li><strong>Accélération :</strong> a = Δv/Δt (m/s²).</li>
+                <li><strong>MRU :</strong> mouvement rectiligne uniforme.</li>
+                <li><strong>MRUV :</strong> mouvement rectiligne uniformément varié.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Camion sur la route Bukavu-Uvira.</li>
+                <li>Véhicule qui freine.</li>
+                <li>Rotation d'une meule.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Calcule la vitesse moyenne d'un véhicule qui parcourt 120 km en 2 h.</li>
+                <li>Distingue MRU et MRUV sur des graphiques simples.</li>
+                <li>Indique l'unité de l'accélération.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> v = 120/2 = 60 km/h.</p>
+                <p><strong>2.</strong> MRU : droite horizontale ; MRUV : droite inclinée.</p>
+                <p><strong>3.</strong> m/s².</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La cinématique décrit les mouvements.</li>
+                <li>Vitesse et accélération sont distinctes.</li>
+                <li>MRU et MRUV ont des graphiques différents.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Mécanique Générale, 1re année (cinématique).</li>
+                <li>Programme national de mécanique.</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 4 — La dynamique du point : les lois de Newton",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un passager est projeté vers l'avant quand le bus freine brusquement. Pourquoi ? Quelle loi de Newton explique ce phénomène ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Énoncer les trois lois de Newton.</li>
+                <li>Appliquer la deuxième loi à un cas simple.</li>
+                <li>Comprendre l'inertie et l'action-réaction.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Les trois lois de Newton :</p>
+            <ul>
+                <li><strong>1re loi (inertie) :</strong> un corps reste au repos ou en MRU si les forces se compensent ;</li>
+                <li><strong>2e loi (fondamentale) :</strong> F = m × a ;</li>
+                <li><strong>3e loi (action-réaction) :</strong> deux corps exercent l'un sur l'autre des forces égales et opposées.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="Mecanique1_L4_01">
+                <div class="image-cadre">[ Image Mecanique1_L4_01 : illustration des trois lois de Newton ]</div>
+                <figcaption>Les lois de Newton relient forces et mouvements.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Principe d'inertie :</strong> 1re loi.</li>
+                <li><strong>Principe fondamental de la dynamique :</strong> F = m × a.</li>
+                <li><strong>Principe d'action-réaction :</strong> 3e loi.</li>
+                <li><strong>Masse :</strong> quantité de matière (kg).</li>
+                <li><strong>Accélération :</strong> variation de vitesse.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Freinage d'un bus.</li>
+                <li>Propulsion d'une pirogue à moteur.</li>
+                <li>Recul d'une arme à feu.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Calcule l'accélération d'un corps de 10 kg soumis à 50 N.</li>
+                <li>Identifie la loi de Newton dans deux situations.</li>
+                <li>Explique pourquoi un passager est projeté vers l'avant au freinage.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> a = F/m = 50/10 = 5 m/s².</p>
+                <p><strong>2.</strong> Identifier selon l'exemple.</p>
+                <p><strong>3.</strong> Par inertie : le corps tend à conserver sa vitesse.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Les lois de Newton relient forces et mouvements.</li>
+                <li>F = m × a est la loi fondamentale.</li>
+                <li>L'inertie explique de nombreux phénomènes quotidiens.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Mécanique Générale, 1re année (dynamique).</li>
+                <li>Manuels de physique.</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 5 — Applications : leviers, poulies et transmission de mouvement",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un mécanicien utilise une poulie pour soulever un moteur. Pourquoi est-ce plus facile qu'à mains nues ? Comment fonctionne une poulie ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Identifier des mécanismes simples.</li>
+                <li>Comprendre leur fonction.</li>
+                <li>Calculer un rapport de transmission simple.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Les mécanismes simples transforment ou transmettent un mouvement :</p>
+            <ul>
+                <li><strong>poulie fixe :</strong> change la direction de la force ;</li>
+                <li><strong>poulie mobile :</strong> divise l'effort par deux ;</li>
+                <li><strong>engrenage :</strong> transmet le mouvement entre arbres ;</li>
+                <li><strong>courroie :</strong> transmet entre deux poulies.</li>
+            </ul>
+            <p>Le <strong>rapport de transmission</strong> dépend du nombre de dents ou des diamètres.</p>
+
+            <figure class="bloc-image" data-image-id="Mecanique1_L5_01">
+                <div class="image-cadre">[ Image Mecanique1_L5_01 : poulies et engrenages ]</div>
+                <figcaption>Les mécanismes simples sont partout dans les machines.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Levier :</strong> inter-appui, inter-résistant, inter-moteur.</li>
+                <li><strong>Poulie fixe :</strong> change la direction.</li>
+                <li><strong>Poulie mobile :</strong> divise l'effort.</li>
+                <li><strong>Engrenage :</strong> roues dentées.</li>
+                <li><strong>Courroie :</strong> transmission souple.</li>
+                <li><strong>Rapport de transmission :</strong> rapport entre les vitesses.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Poulie de levage dans un atelier.</li>
+                <li>Courroie de transmission sur une machine.</li>
+                <li>Engrenages d'une boîte de vitesses.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Calcule le rapport de transmission d'un engrenage de 10 dents entraînant un engrenage de 30 dents.</li>
+                <li>Identifie des mécanismes sur une photo d'atelier.</li>
+                <li>Explique la différence entre poulie fixe et poulie mobile.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Rapport = 30/10 = 3.</p>
+                <p><strong>2.</strong> Identifier poulies, courroies, engrenages.</p>
+                <p><strong>3.</strong> Fixe : direction ; mobile : effort divisé.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Les mécanismes simples sont à la base de toutes les machines.</li>
+                <li>La poulie transforme ou divise l'effort.</li>
+                <li>Le rapport de transmission se calcule simplement.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Mécanique Générale, 1re année (mécanismes).</li>
+                <li>Fiches de Mécanique Automobile.</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Évaluation finale — Mécanique générale",
+    content: `
+        <div class="bloc resume">
+            <h3>Évaluation finale</h3>
+            <p>36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide.</p>
+        </div>
+        <div class="quiz-container">
+            <div id="quizQuestions"></div>
+            <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    `
+}
+];
+
+const questions = [
+    { text: "Une force est une grandeur :", options: ["vectorielle", "scalaire", "sans unité"], correct: 0 },
+    { text: "L'unité de la force est :", options: ["le newton", "le joule", "le watt"], correct: 0 },
+    { text: "Le poids d'un corps est :", options: ["la force d'attraction terrestre", "sa masse", "son volume"], correct: 0 },
+    { text: "Le moment d'une force se calcule par :", options: ["M = F × d", "M = F / d", "M = d / F"], correct: 0 },
+    { text: "La condition d'équilibre d'un levier est :", options: ["somme des moments = 0", "somme des forces = 0", "vitesse = 0"], correct: 0 },
+    { text: "La cinématique étudie :", options: ["le mouvement sans ses causes", "les forces", "l'énergie"], correct: 0 },
+    { text: "La vitesse moyenne est :", options: ["d / t", "t / d", "d × t"], correct: 0 },
+    { text: "L'accélération est :", options: ["la variation de vitesse par unité de temps", "la distance parcourue", "la force appliquée"], correct: 0 },
+    { text: "La première loi de Newton est le principe :", options: ["d'inertie", "fondamental de la dynamique", "d'action-réaction"], correct: 0 },
+    { text: "La deuxième loi de Newton s'écrit :", options: ["F = m × a", "F = m / a", "F = a / m"], correct: 0 },
+    { text: "Une poulie fixe :", options: ["change la direction de la force", "divise l'effort par deux", "supprime la force"], correct: 0 },
+    { text: "Le rapport de transmission d'un engrenage dépend :", options: ["du nombre de dents", "de la couleur", "du poids"], correct: 0 },
+
+    { text: "Le poids se calcule par :", options: ["P = m / g", "P = m × g", "P = g / m"], correct: 1 },
+    { text: "La réaction du support est :", options: ["une masse", "une force", "une vitesse"], correct: 1 },
+    { text: "Le bras de levier est :", options: ["la longueur de la force", "la distance entre le pivot et le point d'application", "la masse"], correct: 1 },
+    { text: "Un levier inter-appui a :", options: ["le pivot à l'extrémité", "le pivot entre les forces", "deux pivots"], correct: 1 },
+    { text: "Le MRU est un mouvement :", options: ["circulaire", "rectiligne uniforme", "accéléré"], correct: 1 },
+    { text: "L'unité de la vitesse est :", options: ["m", "m/s", "s"], correct: 1 },
+    { text: "L'accélération s'exprime en :", options: ["m/s", "m/s²", "N"], correct: 1 },
+    { text: "Le principe d'action-réaction est la :", options: ["première loi", "troisième loi de Newton", "deuxième loi"], correct: 1 },
+    { text: "Une poulie mobile :", options: ["change la direction", "divise l'effort par deux", "ne sert à rien"], correct: 1 },
+    { text: "Un engrenage transmet :", options: ["un mouvement rectiligne", "un mouvement de rotation", "de la chaleur"], correct: 1 },
+    { text: "Le frottement est une force qui :", options: ["favorise le mouvement", "s'oppose au mouvement", "est toujours motrice"], correct: 1 },
+    { text: "La masse d'un corps est :", options: ["une force", "une grandeur scalaire", "un vecteur"], correct: 1 },
+
+    { text: "Les quatre éléments d'une force sont :", options: ["masse, volume, temps, vitesse", "longueur, largeur, hauteur, poids", "point d'application, direction, sens, intensité"], correct: 2 },
+    { text: "L'équilibre d'un solide soumis à deux forces exige :", options: ["des forces inégales", "une seule force", "des forces égales, opposées et colinéaires"], correct: 2 },
+    { text: "La trajectoire d'un mobile est :", options: ["sa vitesse", "son accélération", "l'ensemble des positions occupées"], correct: 2 },
+    { text: "Le MRUV est un mouvement :", options: ["circulaire uniforme", "quelconque", "rectiligne uniformément varié"], correct: 2 },
+    { text: "La deuxième loi de Newton relie :", options: ["vitesse et distance", "temps et masse", "force, masse et accélération"], correct: 2 },
+    { text: "L'inertie est la tendance d'un corps à :", options: ["changer de direction", "accélérer", "conserver son état de repos ou de mouvement"], correct: 2 },
+    { text: "Une courroie transmet le mouvement entre :", options: ["deux forces", "deux masses", "deux poulies"], correct: 2 },
+    { text: "Le rapport de transmission d'un engrenage de 10 dents entraînant un engrenage de 30 dents est :", options: ["1/3", "10", "3"], correct: 2 },
+    { text: "Les mécanismes simples servent à :", options: ["créer de l'énergie", "supprimer les forces", "transformer ou transmettre un mouvement"], correct: 2 },
+    { text: "La sécurité en mécanique impose de :", options: ["ignorer les règles", "travailler seul", "vérifier les fixations et les charges"], correct: 2 },
+    { text: "Le centre de gravité d'un camion chargé influence :", options: ["sa couleur", "son prix", "sa stabilité"], correct: 2 },
+    { text: "Face à un problème mécanique, il faut :", options: ["deviner", "ignorer", "identifier les forces et appliquer les lois"], correct: 2 }
+];
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Mecanique1","base":"audio_files/","available":[1,2,3,4,5,6,7],"count":7,"sizeMo":8,"sizes":{"1":1789440,"2":1282560,"3":1135488,"4":1260480,"5":1096512,"6":1132608,"7":115200},"fallback":{"1":[["fr","Sommaire, Mécanique générale. Présentation générale du cours. Titre: Mécanique générale, initiation aux forces, aux mouvements et à l'équilibre. Niveau ou domaine: 1re année, domaine Technique industriel (option Mécanique automobile). Note de positionnement. Le cours est officiellement inscrit en 1re année, option Mécanique automobile (programme EPST, fiches Édition 2025). Ce cours suit le programme avec une adaptation pédagogique: les calculs vectoriels sont simplifiés, les exemples sont issus de la mécanique automobile et des engins courants en R D C, et les activités pratiques se limitent à des observations et des mesures simples (leviers, poulies, dynamomètres). Objectifs généraux. Comprendre les notions de force, de moment et d'équilibre. Connaître les bases de la cinématique. Appliquer les lois de Newton à des cas simples. Utiliser les unités du Système International. Résoudre un problème mécanique simple. Compétences visées. Représenter une force par un vecteur. Calculer un moment de force. Vérifier l'équilibre d'un solide soumis à deux ou trois forces. Décrire un MRU et un MRUV. Appliquer la relation fondamentale de la dynamique. Convertir des unités. Organisation des leçons. Leçon 1: La force: représentation et effets. Leçon 2: Le moment d'une force et l'équilibre. Leçon 3: La cinématique du point: mouvement rectiligne. Leçon 4: La dynamique du point: les lois de Newton. Leçon 5: Applications: leviers, poulies et transmission de mouvement. Évaluation finale: 36 questions à choix multiple. Prérequis: mathématiques de base (algèbre, géométrie, trigonométrie); notions de physique. Contextualisation R D C. Stabilité des véhicules surchargés à Bukavu; résistance des attelages sur les pistes du Sud-Ubangi; calcul du centre de gravité pour le chargement des camions; entretien des engins et des machines. Limites documentaires. La fiche officielle de 1re année (Mécanique automobile) a été consultée. La répartition annuelle complète n'a pas été lue ligne à ligne. L'adaptation au niveau 12-14 ans est une sélection de notions accessibles. Plan d'images du cours. Identifiant. Leçon. Contenu visuel. Utilité. Emplacement. Mecanique1_L1_01. L1. Représentation vectorielle d'une force. Notions de base. Slide 1, bloc théorie. Mecanique1_L2_01. L2. Levier avec forces et bras de levier. Statique. Slide 2, bloc exercice. Mecanique1_L3_01. L3. Graphique vitesse-temps (MRU et MRUV). Cinématique. Slide 3, bloc théorie. Mecanique1_L4_01. L4. Illustration des trois lois de Newton. Dynamique. Slide 4, bloc résumé. Mecanique1_L5_01. L5. Poulies et engrenages. Mécanismes. Slide 5, bloc exercice. Identifiants stables et cohérents avec le HTML."]],"2":[["fr","Leçon 1, La force: représentation et effets. Situation de départ. Un élève pousse une caisse et un autre la tire. Les deux agissent, mais pas de la même manière. Comment représenter ces actions pour les comparer? Objectifs spécifiques. Définir une force. Représenter une force par un vecteur. Distinguer les types de forces. Explication. Une force est une action mécanique capable de déformer un corps ou de modifier son mouvement. On la représente par un vecteur: une flèche dont la longueur est proportionnelle à l'intensité. Ses quatre éléments: point d'application, direction, sens, intensité (en newtons). poids: P égale m multiplié par g; réaction du support: force exercée par le sol ou une surface; tension: force dans un câble; frottement: force qui s'oppose au mouvement. [ Image Mecanique1_L1_01: représentation vectorielle d'une force ]. Une force est une grandeur vectorielle. Notions et définitions. Force: action mécanique vectorielle. Vecteur: représenté par une flèche. Point d'application: lieu où s'exerce la force. Direction: droite d'action. Sens: orientation sur la droite. Intensité: valeur en newtons. Poids: P égale m multiplié par g (g environ égal à 9,8 N ou kg). Exemples concrets. Poids d'une charge sur un camion. Tension d'un câble de remorquage. Frottement des pneus sur une piste en terre. Exercice d'application. Représente par des flèches le poids et la réaction du sol sur une caisse posée. Mesure une force avec un dynamomètre simple. Indique les quatre éléments d'une force. Corrigé. On vérifie que: le poids est dirigé vers le bas; la réaction du sol vers le haut; les deux flèches ont la même longueur si la caisse est immobile; les quatre éléments sont nommés. À retenir. La force est une grandeur vectorielle. Quatre éléments la caractérisent. Sa représentation permet de comprendre ses effets. Sources utiles. Fiches de Mécanique Générale, 1re année, option Mécanique automobile (Édition 2025). Programme national de mécanique (cycle long). Limite: l'adaptation en 1re est une simplification."]],"3":[["fr","Leçon 2, Le moment d'une force et l'équilibre. Situation de départ. Une barre repose sur un pivot. Un enfant léger s'assoit loin du pivot, un adulte lourd s'assoit près. La barre peut-elle rester équilibrée? Objectifs spécifiques. Définir le moment d'une force. Calculer un moment simple. Vérifier l'équilibre d'un levier. Explication. Le moment d'une force mesure son effet de rotation autour d'un point. Il dépend de l'intensité de la force et de la distance au pivot (bras de levier): M égale F multiplié par d. Un levier est en équilibre si la somme des moments qui tendent à le faire tourner dans un sens égale la somme des moments qui tendent à le faire tourner dans l'autre sens. [ Image Mecanique1_L2_01: levier avec forces et bras de levier ]. L'équilibre d'un levier repose sur l'égalité des moments. Notions et définitions. Moment d'une force (M): en newtons-mètres (N multiplié par m). Bras de levier (d): distance entre pivot et point d'application. Levier: barre rigide qui pivote autour d'un point. Équilibre: somme des moments égale 0. Exemples concrets. Levier utilisé pour soulever une charge. Clé de serrage. Cric de voiture. Balance romaine. Exercice d'application. Calcule le moment d'une force de 50 N appliquée à 0,5 mètres du pivot. Vérifie l'équilibre d'un levier avec deux forces données. Indique ce qui se passe si le bras de levier double. Corrigé. 1. M égale 50 multiplié par 0,5 égale 25 N multiplié par m. 2. F1 multiplié par d1 égale F2 multiplié par d2. 3. Le moment double pour la même force. À retenir. Le moment traduit l'effet de rotation. Il dépend de la force et du bras de levier. L'équilibre exige l'égalité des moments. Sources utiles. Fiches de Mécanique Générale, 1re année (statique, moments). Fiches de RDM (condition d'équilibre). Limite: l'adaptation en 1re est une simplification."]],"4":[["fr","Leçon 3, La cinématique du point: mouvement rectiligne. Situation de départ. Un camion part de Bukavu et roule vers Uvira. Sa vitesse augmente puis reste constante. Comment décrire ces deux phases de mouvement? Objectifs spécifiques. Définir la cinématique. Distinguer trajectoire, vitesse et accélération. Décrire un MRU et un MRUV. Utiliser les unités (m, s, m ou s, m ou s au carré ). Explication. La cinématique décrit le mouvement sans s'intéresser à ses causes. La vitesse est la distance parcourue par unité de temps (v égale d ou t). L'accélération est la variation de vitesse par unité de temps (a égale Δv/Δt). MRU: vitesse constante; MRUV: accélération constante. [ Image Mecanique1_L3_01: graphique vitesse-temps (MRU et MRUV) ]. Le graphique permet de distinguer les types de mouvement. Notions et définitions. Cinématique: description du mouvement. Référentiel: repère par rapport auquel on observe. Trajectoire: ensemble des positions occupées. Vitesse: v égale d ou t (m ou s). Accélération: a égale Δv/Δt (m ou s au carré ). MRU: mouvement rectiligne uniforme. MRUV: mouvement rectiligne uniformément varié. Exemples concrets. Camion sur la route Bukavu-Uvira. Véhicule qui freine. Rotation d'une meule. Exercice d'application. Calcule la vitesse moyenne d'un véhicule qui parcourt 120 kilomètres en 2 heures. Distingue MRU et MRUV sur des graphiques simples. Indique l'unité de l'accélération. Corrigé. 1. v égale 120 sur 2 égale 60 kilomètres par heure. 2. MRU: droite horizontale; MRUV: droite inclinée. 3. m ou s au carré. À retenir. La cinématique décrit les mouvements. Vitesse et accélération sont distinctes. MRU et MRUV ont des graphiques différents. Sources utiles. Fiches de Mécanique Générale, 1re année (cinématique). Programme national de mécanique. Limite: l'adaptation en 1re est une simplification."]],"5":[["fr","Leçon 4, La dynamique du point: les lois de Newton. Situation de départ. Un passager est projeté vers l'avant quand le bus freine brusquement. Pourquoi? Quelle loi de Newton explique ce phénomène? Objectifs spécifiques. Énoncer les trois lois de Newton. Appliquer la deuxième loi à un cas simple. Comprendre l'inertie et l'action-réaction. Explication. Les trois lois de Newton: 1re loi (inertie): un corps reste au repos ou en MRU si les forces se compensent; 2e loi (fondamentale): F égale m multiplié par a; 3e loi (action-réaction): deux corps exercent l'un sur l'autre des forces égales et opposées. [ Image Mecanique1_L4_01: illustration des trois lois de Newton ]. Les lois de Newton relient forces et mouvements. Notions et définitions. Principe d'inertie: 1re loi. Principe fondamental de la dynamique: F égale m multiplié par a. Principe d'action-réaction: 3e loi. Masse: quantité de matière (kg). Accélération: variation de vitesse. Exemples concrets. Freinage d'un bus. Propulsion d'une pirogue à moteur. Recul d'une arme à feu. Exercice d'application. Calcule l'accélération d'un corps de 10 kilogrammes soumis à 50 N. Identifie la loi de Newton dans deux situations. Explique pourquoi un passager est projeté vers l'avant au freinage. Corrigé. 1. a égale F ou m égale 50 sur 10 égale 5 mètres ou s au carré. 2. Identifier selon l'exemple. 3. Par inertie: le corps tend à conserver sa vitesse. À retenir. Les lois de Newton relient forces et mouvements. F égale m multiplié par a est la loi fondamentale. L'inertie explique de nombreux phénomènes quotidiens. Sources utiles. Fiches de Mécanique Générale, 1re année (dynamique). Manuels de physique. Limite: l'adaptation en 1re est une simplification."]],"6":[["fr","Leçon 5, Applications: leviers, poulies et transmission de mouvement. Situation de départ. Un mécanicien utilise une poulie pour soulever un moteur. Pourquoi est-ce plus facile qu'à mains nues? Comment fonctionne une poulie? Objectifs spécifiques. Identifier des mécanismes simples. Comprendre leur fonction. Calculer un rapport de transmission simple. Explication. Les mécanismes simples transforment ou transmettent un mouvement: poulie fixe: change la direction de la force; poulie mobile: divise l'effort par deux; engrenage: transmet le mouvement entre arbres; courroie: transmet entre deux poulies. Le rapport de transmission dépend du nombre de dents ou des diamètres. [ Image Mecanique1_L5_01: poulies et engrenages ]. Les mécanismes simples sont partout dans les machines. Notions et définitions. Levier: inter-appui, inter-résistant, inter-moteur. Poulie fixe: change la direction. Poulie mobile: divise l'effort. Engrenage: roues dentées. Courroie: transmission souple. Rapport de transmission: rapport entre les vitesses. Exemples concrets. Poulie de levage dans un atelier. Courroie de transmission sur une machine. Engrenages d'une boîte de vitesses. Exercice d'application. Calcule le rapport de transmission d'un engrenage de 10 dents entraînant un engrenage de 30 dents. Identifie des mécanismes sur une photo d'atelier. Explique la différence entre poulie fixe et poulie mobile. Corrigé. 1. Rapport égale 30 sur 10 égale 3. 2. Identifier poulies, courroies, engrenages. 3. Fixe: direction; mobile: effort divisé. À retenir. Les mécanismes simples sont à la base de toutes les machines. La poulie transforme ou divise l'effort. Le rapport de transmission se calcule simplement. Sources utiles. Fiches de Mécanique Générale, 1re année (mécanismes). Fiches de Mécanique Automobile. Limite: l'adaptation en 1re est une simplification."]],"7":[["fr","Évaluation finale, Mécanique générale. Évaluation finale. 36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="bleu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Industries Agricoles</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Industries Agricoles — initiation à la conservation et à la transformation des produits agricoles";
+
+const slides = [
+{
+    title: "Sommaire — Industries Agricoles",
+    content: `
+        <div class="bloc resume">
+            <h3>Présentation générale du cours</h3>
+            <p><strong>Titre :</strong> Industries Agricoles — initiation à la conservation et à la transformation des produits agricoles.</p>
+            <p><strong>Niveau / domaine :</strong> 1re année, domaine agricole (option Industries Agricoles).</p>
+        </div>
+
+        <div class="bloc cas">
+            <h3>Note de positionnement</h3>
+            <p>Les Industries Agricoles sont l'une des <strong>six options officielles de l'enseignement technique agricole</strong> en RDC (curriculum 2010, réforme BSF). Les fiches de Technologie Agricole (conservation et transformation) sont officiellement disponibles en 3e année (Édition 2025), avec un fort ancrage RDC (huileries de palme du Kwilu, fumage du poisson sur le fleuve Congo, pertes post-récolte de 40 %). Ce cours est une <strong>initiation adaptée au niveau 1re année</strong> : il se limite aux principes de base et aux procédés artisanaux simples (farine de manioc, huile de palme, fumage), sans viser la production industrielle.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs généraux</h3>
+            <ul>
+                <li>Comprendre pourquoi les aliments s'altèrent.</li>
+                <li>Connaître les méthodes de conservation.</li>
+                <li>Découvrir des procédés de transformation locaux.</li>
+                <li>Comprendre l'importance de la qualité et de l'hygiène.</li>
+            </ul>
+            <h3>Compétences visées</h3>
+            <ul>
+                <li>Expliquer les causes d'altération.</li>
+                <li>Citer trois méthodes de conservation.</li>
+                <li>Décrire le procédé de fabrication de la farine de manioc.</li>
+                <li>Expliquer l'extraction de l'huile de palme.</li>
+                <li>Identifier les règles d'hygiène d'un atelier.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Organisation des leçons</h3>
+            <ul>
+                <li><strong>Leçon 1 :</strong> Pourquoi transformer les produits agricoles ? Altération et conservation.</li>
+                <li><strong>Leçon 2 :</strong> Les méthodes de conservation.</li>
+                <li><strong>Leçon 3 :</strong> La transformation du manioc.</li>
+                <li><strong>Leçon 4 :</strong> L'extraction de l'huile de palme et le fumage du poisson.</li>
+                <li><strong>Leçon 5 :</strong> Hygiène, qualité et organisation d'un petit atelier.</li>
+                <li><strong>Évaluation finale :</strong> 36 questions à choix multiple.</li>
+            </ul>
+            <p><strong>Prérequis :</strong> productions agricoles (cours 88) ; phytotechnie (cours 89) ; notions de chimie de base.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Contextualisation RDC</h3>
+            <p>Transformation artisanale du manioc (chikwangue, cossettes, farine) ; huile de palme (Kwilu, Tshopo) ; fumage du poisson (fleuve Congo) ; pertes post-récolte ; petits ateliers de transformation.</p>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Limites documentaires</h3>
+            <ul>
+                <li>Les fiches disponibles ciblent la 3e année.</li>
+                <li>Aucune fiche de 1re spécifique aux Industries Agricoles n'a été identifiée.</li>
+                <li>L'adaptation au niveau 12-14 ans est une simplification volontaire.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Plan d'images du cours</h3>
+            <table class="tableau-plan">
+                <thead>
+                    <tr><th>Identifiant</th><th>Leçon</th><th>Contenu visuel</th><th>Utilité</th><th>Emplacement</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>IndustriesAgricoles1_L1_01</td><td>L1</td><td>Causes d'altération et avantages de la transformation</td><td>Principes</td><td>Slide 1, bloc théorie</td></tr>
+                    <tr><td>IndustriesAgricoles1_L2_01</td><td>L2</td><td>Tableau des méthodes de conservation</td><td>Méthodes</td><td>Slide 2, bloc théorie</td></tr>
+                    <tr><td>IndustriesAgricoles1_L3_01</td><td>L3</td><td>Diagramme de fabrication de la farine de manioc</td><td>Procédé</td><td>Slide 3, bloc exercice</td></tr>
+                    <tr><td>IndustriesAgricoles1_L4_01</td><td>L4</td><td>Extraction de l'huile de palme et fumage du poisson</td><td>Procédés locaux</td><td>Slide 4, bloc résumé</td></tr>
+                    <tr><td>IndustriesAgricoles1_L5_01</td><td>L5</td><td>Plan d'un petit atelier (zones propres/sales)</td><td>Organisation</td><td>Slide 5, bloc exercice</td></tr>
+                </tbody>
+            </table>
+            <p>Identifiants stables et cohérents avec le HTML.</p>
+        </div>
+    `
+},
+{
+    title: "Leçon 1 — Pourquoi transformer les produits agricoles ? Altération et conservation",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Une famille récolte beaucoup de manioc, mais une partie pourrit avant d'être consommée. Comment éviter ces pertes et valoriser la production ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Comprendre les causes de l'altération des aliments.</li>
+                <li>Expliquer l'intérêt de la transformation.</li>
+                <li>Distinguer conservation et transformation.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Les aliments s'altèrent sous l'action des <strong>micro-organismes</strong>, de l'<strong>oxygène</strong> et des <strong>enzymes</strong>. La transformation (farine, huile, fumage) permet de :</p>
+            <ul>
+                <li>conserver plus longtemps ;</li>
+                <li>réduire les pertes (jusqu'à 40 % pour certains produits) ;</li>
+                <li>augmenter la valeur ajoutée.</li>
+            </ul>
+            <p>C'est un levier de sécurité alimentaire et de revenus.</p>
+
+            <figure class="bloc-image" data-image-id="IndustriesAgricoles1_L1_01">
+                <div class="image-cadre">[ Image IndustriesAgricoles1_L1_01 : causes d'altération et avantages de la transformation ]</div>
+                <figcaption>Transformer, c'est conserver et valoriser.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Altération :</strong> dégradation de l'aliment.</li>
+                <li><strong>Micro-organismes :</strong> êtres invisibles qui décomposent.</li>
+                <li><strong>Oxydation :</strong> réaction avec l'oxygène.</li>
+                <li><strong>Enzymes :</strong> substances qui accélèrent les réactions.</li>
+                <li><strong>Conservation :</strong> maintien de la qualité.</li>
+                <li><strong>Transformation :</strong> changement de forme du produit.</li>
+                <li><strong>Valeur ajoutée :</strong> gain de valeur.</li>
+                <li><strong>Pertes post-récolte :</strong> pertes après la récolte.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Transformation du manioc en farine, chikwangue, cossettes.</li>
+                <li>Fumage du poisson.</li>
+                <li>Extraction de l'huile de palme.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Liste trois causes d'altération.</li>
+                <li>Cite trois avantages de la transformation.</li>
+                <li>Explique pourquoi la transformation est importante pour une famille d'agriculteurs.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Micro-organismes, oxygène, enzymes.</p>
+                <p><strong>2.</strong> Conservation, réduction des pertes, valeur ajoutée.</p>
+                <p><strong>3.</strong> Elle évite les pertes et permet de vendre plus cher.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Transformer, c'est conserver et valoriser.</li>
+                <li>C'est une réponse aux pertes post-récolte.</li>
+                <li>C'est un levier de revenus.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Technologie Agricole, 3e année (principes de conservation).</li>
+                <li>Curriculum Industries Agricoles (BSF, 2010).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 2 — Les méthodes de conservation : chaleur, séchage, fermentation",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Deux produits sont conservés : l'un par séchage, l'autre par fermentation. Quels sont les principes derrière ces méthodes ? Pourquoi fonctionnent-elles ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Distinguer les grandes méthodes de conservation.</li>
+                <li>Comprendre leur principe.</li>
+                <li>Associer une méthode à un produit local.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Chaque méthode agit sur un facteur :</p>
+            <ul>
+                <li><strong>chaleur</strong> (pasteurisation, stérilisation) : détruit les micro-organismes ;</li>
+                <li><strong>séchage</strong> : réduit l'humidité ;</li>
+                <li><strong>fermentation</strong> : modifie l'acidité et empêche les germes pathogènes de se développer ;</li>
+                <li><strong>froid</strong> : ralentit la croissance microbienne.</li>
+            </ul>
+            <p>Le choix dépend du produit et des moyens disponibles.</p>
+
+            <figure class="bloc-image" data-image-id="IndustriesAgricoles1_L2_01">
+                <div class="image-cadre">[ Image IndustriesAgricoles1_L2_01 : tableau des méthodes de conservation ]</div>
+                <figcaption>Chaque méthode agit sur un facteur d'altération.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Pasteurisation :</strong> chauffage modéré.</li>
+                <li><strong>Stérilisation :</strong> chauffage fort.</li>
+                <li><strong>Séchage :</strong> élimination de l'eau.</li>
+                <li><strong>Fermentation :</strong> transformation par micro-organismes.</li>
+                <li><strong>Froid :</strong> conservation à basse température.</li>
+                <li><strong>Humidité :</strong> teneur en eau.</li>
+                <li><strong>Activité de l'eau :</strong> eau disponible pour les microbes.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Séchage du manioc.</li>
+                <li>Fermentation du manioc pour la chikwangue.</li>
+                <li>Fumage du poisson.</li>
+                <li>Conservation au froid (si disponible).</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Associe cinq produits locaux à une méthode de conservation adaptée.</li>
+                <li>Explique le principe de la fermentation.</li>
+                <li>Indique pourquoi le séchage fonctionne.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Manioc = séchage ou fermentation ; poisson = fumage ; haricots = séchage.</p>
+                <p><strong>2.</strong> La fermentation modifie l'acidité et empêche la croissance des germes.</p>
+                <p><strong>3.</strong> Le séchage prive les microbes de l'eau nécessaire.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Les méthodes agissent sur les facteurs d'altération.</li>
+                <li>Elles se combinent souvent.</li>
+                <li>Chaque produit a sa méthode adaptée.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Technologie Agricole, 3e année (conservation).</li>
+                <li>FAO (conservation des aliments).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 3 — La transformation du manioc : farine, chikwangue, cossettes",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Une coopérative veut produire de la farine de manioc de qualité pour le marché. Quelles étapes doit-elle suivre ? Quels sont les points critiques ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Décrire les étapes de la transformation du manioc.</li>
+                <li>Distinguer les produits obtenus.</li>
+                <li>Comprendre l'importance de l'hygiène.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La transformation du manioc suit un diagramme précis :</p>
+            <ul>
+                <li><strong>épluchage</strong> ;</li>
+                <li><strong>lavage</strong> ;</li>
+                <li><strong>râpage</strong> ;</li>
+                <li><strong>fermentation</strong> (pour éliminer l'acide cyanhydrique) ;</li>
+                <li><strong>pressage</strong> ;</li>
+                <li><strong>séchage</strong> ;</li>
+                <li><strong>mouture</strong>.</li>
+            </ul>
+            <p>Chaque étape influence la qualité. L'hygiène est essentielle.</p>
+
+            <figure class="bloc-image" data-image-id="IndustriesAgricoles1_L3_01">
+                <div class="image-cadre">[ Image IndustriesAgricoles1_L3_01 : diagramme de fabrication de la farine de manioc ]</div>
+                <figcaption>Chaque étape influence la qualité du produit.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Manioc :</strong> plante amylacée.</li>
+                <li><strong>Épluchage :</strong> retrait de la peau.</li>
+                <li><strong>Râpage :</strong> réduction en pulpe.</li>
+                <li><strong>Fermentation :</strong> transformation par micro-organismes.</li>
+                <li><strong>Pressage :</strong> extraction de l'eau.</li>
+                <li><strong>Séchage :</strong> élimination de l'humidité.</li>
+                <li><strong>Mouture :</strong> réduction en farine.</li>
+                <li><strong>Chikwangue :</strong> pâte de manioc fermentée.</li>
+                <li><strong>Cossettes :</strong> morceaux de manioc séchés.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Farine de manioc (fufu).</li>
+                <li>Chikwangue.</li>
+                <li>Cossettes.</li>
+                <li>Production artisanale et semi-industrielle.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Construis un diagramme de fabrication de la farine de manioc.</li>
+                <li>Identifie trois points critiques pour la qualité.</li>
+                <li>Indique deux produits transformés du manioc.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Épluchage → lavage → râpage → fermentation → pressage → séchage → mouture.</p>
+                <p><strong>2.</strong> Fermentation suffisante, hygiène, séchage complet.</p>
+                <p><strong>3.</strong> Chikwangue et cossettes.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La transformation du manioc est maîtrisée localement.</li>
+                <li>La qualité dépend du respect des étapes.</li>
+                <li>L'hygiène est essentielle.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Technologie Agricole (diagrammes de fabrication).</li>
+                <li>Sources congolaises (ACP).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 4 — L'extraction de l'huile de palme et le fumage du poisson",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Deux ateliers produisent de l'huile de palme : l'un obtient une huile claire, l'autre une huile trouble. Pourquoi cette différence ? Quel procédé est le plus maîtrisé ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Décrire le procédé artisanal d'extraction de l'huile de palme.</li>
+                <li>Comprendre le principe du fumage du poisson.</li>
+                <li>Identifier les facteurs de qualité.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>L'huile de palme est extraite des noix après :</p>
+            <ul>
+                <li><strong>cuisson</strong> ;</li>
+                <li><strong>pressage</strong> ;</li>
+                <li><strong>clarification</strong>.</li>
+            </ul>
+            <p>Le <strong>fumage du poisson</strong> combine séchage et action de la fumée, qui conserve et aromatise. La maîtrise des étapes garantit la qualité.</p>
+
+            <figure class="bloc-image" data-image-id="IndustriesAgricoles1_L4_01">
+                <div class="image-cadre">[ Image IndustriesAgricoles1_L4_01 : extraction de l'huile de palme et fumage du poisson ]</div>
+                <figcaption>Les procédés artisanaux bien conduits donnent des produits de qualité.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Huile de palme :</strong> huile extraite des noix de palme.</li>
+                <li><strong>Noix de palme :</strong> fruit du palmier à huile.</li>
+                <li><strong>Extraction :</strong> opération qui sépare l'huile.</li>
+                <li><strong>Pressage :</strong> pression pour extraire l'huile.</li>
+                <li><strong>Clarification :</strong> séparation des impuretés.</li>
+                <li><strong>Fumage :</strong> conservation par la fumée.</li>
+                <li><strong>Séchage :</strong> élimination de l'eau.</li>
+                <li><strong>Qualité :</strong> conformité aux attentes.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Huileries de palme du Kwilu.</li>
+                <li>Fumage du poisson sur le fleuve Congo.</li>
+                <li>Production artisanale.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Décris les étapes de l'extraction de l'huile de palme.</li>
+                <li>Explique le rôle de la fumée dans la conservation du poisson.</li>
+                <li>Indique deux facteurs de qualité.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Cuisson, pressage, clarification.</p>
+                <p><strong>2.</strong> La fumée sèche et protège le poisson.</p>
+                <p><strong>3.</strong> Hygiène, maîtrise de la température.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Les procédés artisanaux bien conduits donnent des produits de qualité.</li>
+                <li>La maîtrise des étapes est essentielle.</li>
+                <li>L'huile et le poisson fumé sont des produits importants.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Technologie Agricole (huilerie, fumage).</li>
+                <li>ACP (transformation locale).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 5 — Hygiène, qualité et organisation d'un petit atelier",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un atelier de transformation du manioc est mal organisé : les produits finis côtoient les déchets. Quels risques pour la qualité ? Comment améliorer l'organisation ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Appliquer les règles d'hygiène dans un atelier de transformation.</li>
+                <li>Comprendre l'importance de la qualité.</li>
+                <li>Organiser un petit atelier.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>L'hygiène et l'organisation sont essentielles :</p>
+            <ul>
+                <li>séparer les zones propres et sales ;</li>
+                <li>nettoyer le matériel ;</li>
+                <li>former le personnel.</li>
+            </ul>
+            <p>La qualité se construit à chaque étape. Un petit atelier bien organisé peut produire des aliments sûrs et compétitifs.</p>
+
+            <figure class="bloc-image" data-image-id="IndustriesAgricoles1_L5_01">
+                <div class="image-cadre">[ Image IndustriesAgricoles1_L5_01 : plan d'un petit atelier (zones propres/sales) ]</div>
+                <figcaption>La qualité et l'hygiène sont les piliers d'une transformation réussie.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Hygiène :</strong> propreté et prévention.</li>
+                <li><strong>Contamination :</strong> introduction de microbes.</li>
+                <li><strong>Marche en avant :</strong> séparation propre/sale.</li>
+                <li><strong>Poste de travail :</strong> lieu d'une opération.</li>
+                <li><strong>Qualité :</strong> conformité aux attentes.</li>
+                <li><strong>Conditionnement :</strong> emballage.</li>
+                <li><strong>Étiquetage :</strong> information sur le produit.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Petits ateliers de transformation.</li>
+                <li>Hygiène du fumage.</li>
+                <li>Conditionnement de la farine.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Conçois le plan d'un petit atelier (zones, postes, flux).</li>
+                <li>Liste cinq règles d'hygiène.</li>
+                <li>Explique pourquoi le conditionnement est important.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Séparation propre/sale, postes dédiés, flux logique.</p>
+                <p><strong>2.</strong> Mains propres, tenue propre, matériel nettoyé, sol propre, déchets séparés.</p>
+                <p><strong>3.</strong> Il protège le produit et informe le consommateur.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La qualité et l'hygiène sont les piliers de la transformation.</li>
+                <li>Un atelier bien organisé est plus efficace.</li>
+                <li>La marche en avant évite les contaminations.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Technologie Agricole (hygiène, atelier).</li>
+                <li>FAO (bonnes pratiques).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Évaluation finale — Industries Agricoles",
+    content: `
+        <div class="bloc resume">
+            <h3>Évaluation finale</h3>
+            <p>36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide.</p>
+        </div>
+        <div class="quiz-container">
+            <div id="quizQuestions"></div>
+            <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    `
+}
+];
+
+const questions = [
+    { text: "La transformation des produits agricoles permet de :", options: ["réduire les pertes et créer de la valeur", "augmenter les pertes", "ignorer la qualité"], correct: 0 },
+    { text: "Les aliments s'altèrent à cause de :", options: ["micro-organismes, oxygène et enzymes", "du froid", "du sel"], correct: 0 },
+    { text: "Le séchage conserve les aliments en :", options: ["réduisant l'humidité", "augmentant l'eau", "chauffant"], correct: 0 },
+    { text: "La fermentation du manioc permet d'éliminer :", options: ["l'acide cyanhydrique", "l'amidon", "les vitamines"], correct: 0 },
+    { text: "La farine de manioc est obtenue par :", options: ["séchage et mouture", "fermentation seule", "pressage seul"], correct: 0 },
+    { text: "L'huile de palme est extraite des :", options: ["noix de palme", "feuilles", "racines"], correct: 0 },
+    { text: "Le fumage du poisson combine :", options: ["séchage et action de la fumée", "cuisson et sel", "froid et sucre"], correct: 0 },
+    { text: "La chikwangue est un produit :", options: ["du manioc", "du maïs", "du riz"], correct: 0 },
+    { text: "La marche en avant consiste à :", options: ["séparer les zones propres et sales", "mélanger les produits", "ignorer l'hygiène"], correct: 0 },
+    { text: "Les pertes post-récolte peuvent atteindre :", options: ["40 %", "5 %", "80 %"], correct: 0 },
+    { text: "La qualité d'un produit transformé dépend :", options: ["du respect des étapes", "du hasard", "de la chance"], correct: 0 },
+    { text: "L'hygiène dans un atelier vise à :", options: ["éviter les contaminations", "accélérer la production", "réduire les coûts"], correct: 0 },
+
+    { text: "Les méthodes de conservation comprennent :", options: ["uniquement le froid", "la chaleur, le séchage et la fermentation", "uniquement le sel"], correct: 1 },
+    { text: "La pasteurisation consiste à :", options: ["congeler", "chauffer pour détruire les micro-organismes", "sécher"], correct: 1 },
+    { text: "Le pressage du manioc permet :", options: ["d'ajouter de l'eau", "d'extraire l'eau", "de cuire"], correct: 1 },
+    { text: "L'huile de palme est utilisée pour :", options: ["la construction", "la cuisine et la savonnerie", "la navigation"], correct: 1 },
+    { text: "Le fumage du poisson est pratiqué :", options: ["en ville", "sur le fleuve Congo", "dans le désert"], correct: 1 },
+    { text: "La fermentation du manioc est :", options: ["une cuisson", "une méthode de conservation", "un séchage"], correct: 1 },
+    { text: "Le conditionnement sert à :", options: ["le décorer", "protéger le produit", "l'exposer"], correct: 1 },
+    { text: "Les études de cas locales comprennent :", options: ["les usines de Kinshasa", "les huileries du Kwilu et le fumage du poisson", "les fermes européennes"], correct: 1 },
+    { text: "La valeur ajoutée d'un produit transformé est :", options: ["plus faible", "plus élevée que celle de la matière première", "identique"], correct: 1 },
+    { text: "L'activité de l'eau est un facteur :", options: ["de cuisson", "de conservation", "de navigation"], correct: 1 },
+    { text: "Un atelier bien organisé :", options: ["mélange tout", "sépare les flux propres et sales", "ignore l'hygiène"], correct: 1 },
+    { text: "La qualité d'un produit fini se mesure à :", options: ["son prix", "sa conformité aux standards", "sa couleur"], correct: 1 },
+
+    { text: "La transformation agricole est un levier :", options: ["de gaspillage", "de pollution", "de sécurité alimentaire et de revenus"], correct: 2 },
+    { text: "Les causes d'altération comprennent :", options: ["le sel", "le froid", "les micro-organismes et l'oxydation"], correct: 2 },
+    { text: "La fermentation du manioc est essentielle car :", options: ["elle ajoute de l'eau", "elle détruit les vitamines", "elle élimine les composés toxiques"], correct: 2 },
+    { text: "L'extraction de l'huile de palme nécessite :", options: ["fermentation", "séchage", "cuisson, pressage et clarification"], correct: 2 },
+    { text: "Le fumage du poisson permet :", options: ["de refroidir", "de saler", "de conserver et d'aromatiser"], correct: 2 },
+    { text: "La marche en avant évite :", options: ["la production", "la vente", "la contamination croisée"], correct: 2 },
+    { text: "Les pertes post-récolte sont réduites par :", options: ["l'abandon", "la vente rapide", "la transformation et la conservation"], correct: 2 },
+    { text: "La qualité d'un produit transformé dépend :", options: ["du hasard", "de la chance", "de la maîtrise de chaque étape"], correct: 2 },
+    { text: "Le curriculum des Industries Agricoles définit :", options: ["les prix du marché", "les recettes", "le profil du technicien A2"], correct: 2 },
+    { text: "La chikwangue est un produit :", options: ["du maïs", "du riz", "transformé du manioc"], correct: 2 },
+    { text: "L'hygiène dans la transformation est :", options: ["facultative", "inutile", "indispensable à la qualité"], correct: 2 },
+    { text: "Face aux pertes post-récolte, il faut :", options: ["jeter", "ignorer", "transformer et conserver"], correct: 2 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"IndustriesAgricoles1","base":"audio_files/","available":[1,2,3,4,5,6,7],"count":7,"sizeMo":8,"sizes":{"1":1931520,"2":1229568,"3":1211328,"4":1205184,"5":1150080,"6":1154304,"7":115968},"fallback":{"1":[["fr","Sommaire, Industries Agricoles. Présentation générale du cours. Titre: Industries Agricoles, initiation à la conservation et à la transformation des produits agricoles. Niveau ou domaine: 1re année, domaine agricole (option Industries Agricoles). Note de positionnement. Les Industries Agricoles sont l'une des six options officielles de l'enseignement technique agricole en R D C (curriculum 2010, réforme BSF). Les fiches de Technologie Agricole (conservation et transformation) sont officiellement disponibles en 3e année (Édition 2025), avec un fort ancrage R D C (huileries de palme du Kwilu, fumage du poisson sur le fleuve Congo, pertes post-récolte de 40 pour cent ). Ce cours est une initiation adaptée au niveau 1re année: il se limite aux principes de base et aux procédés artisanaux simples (farine de manioc, huile de palme, fumage), sans viser la production industrielle. Objectifs généraux. Comprendre pourquoi les aliments s'altèrent. Connaître les méthodes de conservation. Découvrir des procédés de transformation locaux. Comprendre l'importance de la qualité et de l'hygiène. Compétences visées. Expliquer les causes d'altération. Citer trois méthodes de conservation. Décrire le procédé de fabrication de la farine de manioc. Expliquer l'extraction de l'huile de palme. Identifier les règles d'hygiène d'un atelier. Organisation des leçons. Leçon 1: Pourquoi transformer les produits agricoles? Altération et conservation. Leçon 2: Les méthodes de conservation. Leçon 3: La transformation du manioc. Leçon 4: L'extraction de l'huile de palme et le fumage du poisson. Leçon 5: Hygiène, qualité et organisation d'un petit atelier. Évaluation finale: 36 questions à choix multiple. Prérequis: productions agricoles (cours 88); phytotechnie (cours 89); notions de chimie de base. Contextualisation R D C. Transformation artisanale du manioc (chikwangue, cossettes, farine); huile de palme (Kwilu, Tshopo); fumage du poisson (fleuve Congo); pertes post-récolte; petits ateliers de transformation. Limites documentaires. Les fiches disponibles ciblent la 3e année. Aucune fiche de 1re spécifique aux Industries Agricoles n'a été identifiée. L'adaptation au niveau 12-14 ans est une simplification volontaire. Plan d'images du cours. Identifiant. Leçon. Contenu visuel. Utilité. Emplacement. IndustriesAgricoles1_L1_01. L1. Causes d'altération et avantages de la transformation. Principes. Slide 1, bloc théorie. IndustriesAgricoles1_L2_01. L2. Tableau des méthodes de conservation. Méthodes. Slide 2, bloc théorie. IndustriesAgricoles1_L3_01. L3. Diagramme de fabrication de la farine de manioc. Procédé. Slide 3, bloc exercice. IndustriesAgricoles1_L4_01. L4. Extraction de l'huile de palme et fumage du poisson. Procédés locaux. Slide 4, bloc résumé. IndustriesAgricoles1_L5_01. L5. Plan d'un petit atelier (zones propres ou sales). Organisation. Slide 5, bloc exercice. Identifiants stables et cohérents avec le HTML."]],"2":[["fr","Leçon 1, Pourquoi transformer les produits agricoles? Altération et conservation. Situation de départ. Une famille récolte beaucoup de manioc, mais une partie pourrit avant d'être consommée. Comment éviter ces pertes et valoriser la production? Objectifs spécifiques. Comprendre les causes de l'altération des aliments. Expliquer l'intérêt de la transformation. Distinguer conservation et transformation. Explication. Les aliments s'altèrent sous l'action des micro-organismes, de l'oxygène et des enzymes. La transformation (farine, huile, fumage) permet de: conserver plus longtemps; réduire les pertes (jusqu'à 40 pour cent pour certains produits); augmenter la valeur ajoutée. C'est un levier de sécurité alimentaire et de revenus. [ Image IndustriesAgricoles1_L1_01: causes d'altération et avantages de la transformation ]. Transformer, c'est conserver et valoriser. Notions et définitions. Altération: dégradation de l'aliment. Micro-organismes: êtres invisibles qui décomposent. Oxydation: réaction avec l'oxygène. Enzymes: substances qui accélèrent les réactions. Conservation: maintien de la qualité. Transformation: changement de forme du produit. Valeur ajoutée: gain de valeur. Pertes post-récolte: pertes après la récolte. Exemples concrets. Transformation du manioc en farine, chikwangue, cossettes. Fumage du poisson. Extraction de l'huile de palme. Exercice d'application. Liste trois causes d'altération. Cite trois avantages de la transformation. Explique pourquoi la transformation est importante pour une famille d'agriculteurs. Corrigé. 1. Micro-organismes, oxygène, enzymes. 2. Conservation, réduction des pertes, valeur ajoutée. 3. Elle évite les pertes et permet de vendre plus cher. À retenir. Transformer, c'est conserver et valoriser. C'est une réponse aux pertes post-récolte. C'est un levier de revenus. Sources utiles. Fiches de Technologie Agricole, 3e année (principes de conservation). Curriculum Industries Agricoles (BSF, 2010). Limite: l'adaptation en 1re est une simplification."]],"3":[["fr","Leçon 2, Les méthodes de conservation: chaleur, séchage, fermentation. Situation de départ. Deux produits sont conservés: l'un par séchage, l'autre par fermentation. Quels sont les principes derrière ces méthodes? Pourquoi fonctionnent-elles? Objectifs spécifiques. Distinguer les grandes méthodes de conservation. Comprendre leur principe. Associer une méthode à un produit local. Explication. Chaque méthode agit sur un facteur: chaleur (pasteurisation, stérilisation): détruit les micro-organismes; séchage: réduit l'humidité; fermentation: modifie l'acidité et empêche les germes pathogènes de se développer; froid: ralentit la croissance microbienne. Le choix dépend du produit et des moyens disponibles. [ Image IndustriesAgricoles1_L2_01: tableau des méthodes de conservation ]. Chaque méthode agit sur un facteur d'altération. Notions et définitions. Pasteurisation: chauffage modéré. Stérilisation: chauffage fort. Séchage: élimination de l'eau. Fermentation: transformation par micro-organismes. Froid: conservation à basse température. Humidité: teneur en eau. Activité de l'eau: eau disponible pour les microbes. Exemples concrets. Séchage du manioc. Fermentation du manioc pour la chikwangue. Fumage du poisson. Conservation au froid (si disponible). Exercice d'application. Associe cinq produits locaux à une méthode de conservation adaptée. Explique le principe de la fermentation. Indique pourquoi le séchage fonctionne. Corrigé. 1. Manioc égale séchage ou fermentation; poisson égale fumage; haricots égale séchage. 2. La fermentation modifie l'acidité et empêche la croissance des germes. 3. Le séchage prive les microbes de l'eau nécessaire. À retenir. Les méthodes agissent sur les facteurs d'altération. Elles se combinent souvent. Chaque produit a sa méthode adaptée. Sources utiles. Fiches de Technologie Agricole, 3e année (conservation). FAO (conservation des aliments). Limite: l'adaptation en 1re est une simplification."]],"4":[["fr","Leçon 3, La transformation du manioc: farine, chikwangue, cossettes. Situation de départ. Une coopérative veut produire de la farine de manioc de qualité pour le marché. Quelles étapes doit-elle suivre? Quels sont les points critiques? Objectifs spécifiques. Décrire les étapes de la transformation du manioc. Distinguer les produits obtenus. Comprendre l'importance de l'hygiène. Explication. La transformation du manioc suit un diagramme précis: épluchage; lavage; râpage; fermentation (pour éliminer l'acide cyanhydrique); pressage; séchage; mouture. Chaque étape influence la qualité. L'hygiène est essentielle. [ Image IndustriesAgricoles1_L3_01: diagramme de fabrication de la farine de manioc ]. Chaque étape influence la qualité du produit. Notions et définitions. Manioc: plante amylacée. Épluchage: retrait de la peau. Râpage: réduction en pulpe. Fermentation: transformation par micro-organismes. Pressage: extraction de l'eau. Séchage: élimination de l'humidité. Mouture: réduction en farine. Chikwangue: pâte de manioc fermentée. Cossettes: morceaux de manioc séchés. Exemples concrets. Farine de manioc (fufu). Chikwangue. Cossettes. Production artisanale et semi-industrielle. Exercice d'application. Construis un diagramme de fabrication de la farine de manioc. Identifie trois points critiques pour la qualité. Indique deux produits transformés du manioc. Corrigé. 1. Épluchage, donc lavage, donc râpage, donc fermentation, donc pressage, donc séchage, donc mouture. 2. Fermentation suffisante, hygiène, séchage complet. 3. Chikwangue et cossettes. À retenir. La transformation du manioc est maîtrisée localement. La qualité dépend du respect des étapes. L'hygiène est essentielle. Sources utiles. Fiches de Technologie Agricole (diagrammes de fabrication). Sources congolaises (ACP). Limite: l'adaptation en 1re est une simplification."]],"5":[["fr","Leçon 4, L'extraction de l'huile de palme et le fumage du poisson. Situation de départ. Deux ateliers produisent de l'huile de palme: l'un obtient une huile claire, l'autre une huile trouble. Pourquoi cette différence? Quel procédé est le plus maîtrisé? Objectifs spécifiques. Décrire le procédé artisanal d'extraction de l'huile de palme. Comprendre le principe du fumage du poisson. Identifier les facteurs de qualité. Explication. L'huile de palme est extraite des noix après: cuisson; pressage; clarification. Le fumage du poisson combine séchage et action de la fumée, qui conserve et aromatise. La maîtrise des étapes garantit la qualité. [ Image IndustriesAgricoles1_L4_01: extraction de l'huile de palme et fumage du poisson ]. Les procédés artisanaux bien conduits donnent des produits de qualité. Notions et définitions. Huile de palme: huile extraite des noix de palme. Noix de palme: fruit du palmier à huile. Extraction: opération qui sépare l'huile. Pressage: pression pour extraire l'huile. Clarification: séparation des impuretés. Fumage: conservation par la fumée. Séchage: élimination de l'eau. Qualité: conformité aux attentes. Exemples concrets. Huileries de palme du Kwilu. Fumage du poisson sur le fleuve Congo. Production artisanale. Exercice d'application. Décris les étapes de l'extraction de l'huile de palme. Explique le rôle de la fumée dans la conservation du poisson. Indique deux facteurs de qualité. Corrigé. 1. Cuisson, pressage, clarification. 2. La fumée sèche et protège le poisson. 3. Hygiène, maîtrise de la température. À retenir. Les procédés artisanaux bien conduits donnent des produits de qualité. La maîtrise des étapes est essentielle. L'huile et le poisson fumé sont des produits importants. Sources utiles. Fiches de Technologie Agricole (huilerie, fumage). ACP (transformation locale). Limite: l'adaptation en 1re est une simplification."]],"6":[["fr","Leçon 5, Hygiène, qualité et organisation d'un petit atelier. Situation de départ. Un atelier de transformation du manioc est mal organisé: les produits finis côtoient les déchets. Quels risques pour la qualité? Comment améliorer l'organisation? Objectifs spécifiques. Appliquer les règles d'hygiène dans un atelier de transformation. Comprendre l'importance de la qualité. Organiser un petit atelier. Explication. L'hygiène et l'organisation sont essentielles: séparer les zones propres et sales; nettoyer le matériel; former le personnel. La qualité se construit à chaque étape. Un petit atelier bien organisé peut produire des aliments sûrs et compétitifs. [ Image IndustriesAgricoles1_L5_01: plan d'un petit atelier (zones propres ou sales) ]. La qualité et l'hygiène sont les piliers d'une transformation réussie. Notions et définitions. Hygiène: propreté et prévention. Contamination: introduction de microbes. Marche en avant: séparation propre ou sale. Poste de travail: lieu d'une opération. Qualité: conformité aux attentes. Conditionnement: emballage. Étiquetage: information sur le produit. Exemples concrets. Petits ateliers de transformation. Hygiène du fumage. Conditionnement de la farine. Exercice d'application. Conçois le plan d'un petit atelier (zones, postes, flux). Liste cinq règles d'hygiène. Explique pourquoi le conditionnement est important. Corrigé. 1. Séparation propre ou sale, postes dédiés, flux logique. 2. Mains propres, tenue propre, matériel nettoyé, sol propre, déchets séparés. 3. Il protège le produit et informe le consommateur. À retenir. La qualité et l'hygiène sont les piliers de la transformation. Un atelier bien organisé est plus efficace. La marche en avant évite les contaminations. Sources utiles. Fiches de Technologie Agricole (hygiène, atelier). FAO (bonnes pratiques). Limite: l'adaptation en 1re est une simplification."]],"7":[["fr","Évaluation finale, Industries Agricoles. Évaluation finale. 36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

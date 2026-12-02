@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Gestion Entreprises3</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Gestion Entreprises";
+const slides = [
+{
+    title: "Sommaire — Gestion des Entreprises 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Ce cours initie à la gestion commerciale et administrative d'une entreprise : fonctions de l'entreprise, marché et clientèle, organisation des ventes, contrats, documents commerciaux (facture, chèque, journal de caisse), gestion documentaire, avec une introduction au marketing (besoin, offre, prix).</p>
+<p><strong>Note de transparence :</strong> le plan s'appuie sur le curriculum officiel de Commerciale et Gestion (DIPROMAD/MEPST), qui atteste pour la 3e année la fonction « participer à la gestion commerciale » : organisation des ventes, négociation de contrats, établissement de factures, remplissage de chèques, tenue de journal de caisse. Les dimensions « management » et « marketing » sont présentées comme une initiation, car le curriculum ne détaille pas de module séparé pour la 3e année.</p>
+<ul>
+<li>Leçon 1 — L'entreprise et ses fonctions</li>
+<li>Leçon 2 — La fonction commerciale : marché et clientèle</li>
+<li>Leçon 3 — L'organisation des ventes</li>
+<li>Leçon 4 — Le contrat de vente : identification et négociation</li>
+<li>Leçon 5 — Les documents commerciaux (facture, chèque, journal de caisse)</li>
+<li>Leçon 6 — Initiation au marketing : besoin, offre, prix</li>
+<li>Leçon 7 — La gestion documentaire et le classement</li>
+<li>Leçon 8 — Synthèse et évaluation</li>
+</ul>
+<p>Une évaluation finale de 16 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Curriculum des Humanités Techniques Commerciales, option Commerciale et Gestion (DIPROMAD/MEPST) ; références générales en gestion commerciale.</div>
+    `
+},
+{
+    title: "Leçon 1 — L'entreprise et ses fonctions",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Une entreprise qui produit et vend du savon doit-elle tout faire seule, ou se répartir les tâches ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir l'entreprise. Identifier ses principales fonctions. Comprendre leurs interactions.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définition</div>
+<p>Une <strong>entreprise</strong> est une organisation qui combine des moyens (personnes, capital, matières) pour produire des biens ou des services destinés à être vendus. Elle poursuit un but lucratif (réaliser un bénéfice) et remplit une utilité sociale (créer des emplois, fournir des produits utiles).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les grandes fonctions</div>
+<ul>
+<li><strong>Fonction de production :</strong> fabriquer les biens ou fournir les services.</li>
+<li><strong>Fonction commerciale :</strong> vendre les produits, gérer la clientèle et les fournisseurs.</li>
+<li><strong>Fonction financière :</strong> gérer les ressources monétaires (trésorerie, financement).</li>
+<li><strong>Fonction administrative :</strong> organiser, gérer les documents, tenir les registres.</li>
+<li><strong>Fonction ressources humaines :</strong> recruter, gérer et former le personnel.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Interactions</div>
+<p>Les fonctions ne sont pas isolées : une vente déclenche une commande (production), un encaissement (finance) et un enregistrement (administration). Une entreprise fonctionne comme un système où chaque fonction dépend des autres.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois fonctions de l'entreprise et donne un exemple d'activité pour chacune.</p>
+<p><strong>Ex. 2 :</strong> Classe ces activités dans la bonne fonction : recevoir un client, payer les salaires, emballer les produits, enregistrer une facture.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Production (fabriquer), commerciale (vendre), administrative (enregistrer). <strong>2)</strong> Client → commerciale ; salaires → ressources humaines ou finance ; emballage → production ; facture → administrative.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Une entreprise combine plusieurs fonctions complémentaires : production, commerciale, financière, administrative, ressources humaines.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG (DIPROMAD) ; références générales en gestion.</div>
+    `
+},
+{
+    title: "Leçon 2 — La fonction commerciale : marché et clientèle",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi un commerçant doit-il connaître sa clientèle avant d'ouvrir sa boutique ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir le marché et la clientèle. Distinguer les types de clientèle. Comprendre l'utilité de l'information commerciale.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le marché</div>
+<p>Le <strong>marché</strong> est l'ensemble des clients potentiels et réels d'un produit ou d'un service. On distingue :</p>
+<ul>
+<li><strong>Marché réel :</strong> les clients qui achètent déjà.</li>
+<li><strong>Marché potentiel :</strong> les clients qui pourraient acheter.</li>
+<li><strong>Concurrence :</strong> les autres entreprises qui proposent le même produit.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La clientèle</div>
+<p>La <strong>clientèle</strong> regroupe les clients de l'entreprise. On distingue :</p>
+<ul>
+<li><strong>Clients particuliers :</strong> achètent pour leur usage personnel.</li>
+<li><strong>Clients professionnels :</strong> achètent pour leur activité (entreprises, administrations).</li>
+<li><strong>Clients fidèles :</strong> reviennent régulièrement.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Connaître sa clientèle</div>
+<p>Connaître la clientèle permet de :</p>
+<ul>
+<li>choisir les produits à vendre ;</li>
+<li>fixer des prix adaptés ;</li>
+<li>proposer le bon service ;</li>
+<li>fidéliser les clients.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Distingue marché réel et marché potentiel.</p>
+<p><strong>Ex. 2 :</strong> Une boulangerie de quartier : qui sont ses clients ? Quels produits doit-elle proposer ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Marché réel : clients actuels ; marché potentiel : clients possibles. <strong>2)</strong> Clients : habitants du quartier, élèves, travailleurs proches. Produits : pain quotidien, viennoiseries simples, prix accessibles.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le marché et la clientèle sont au cœur de la fonction commerciale : bien les connaître, c'est mieux vendre.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références en gestion commerciale.</div>
+    `
+},
+{
+    title: "Leçon 3 — L'organisation des ventes",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Une commande arrive dans une PME. Que se passe-t-il entre la commande et la livraison ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Décrire le circuit de la vente. Identifier les acteurs et les documents. Comprendre la coordination.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le circuit de la vente</div>
+<ol>
+<li><strong>Commande du client</strong> (orale ou écrite).</li>
+<li><strong>Enregistrement</strong> de la commande (bon de commande).</li>
+<li><strong>Préparation</strong> de la marchandise (magasin).</li>
+<li><strong>Livraison</strong> au client (bon de livraison).</li>
+<li><strong>Facturation</strong> (facture).</li>
+<li><strong>Encaissement</strong> (reçu, chèque, virement).</li>
+</ol>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les acteurs</div>
+<ul>
+<li><strong>Vendeur :</strong> reçoit la commande, informe le client.</li>
+<li><strong>Magasinier :</strong> prépare et vérifie la marchandise.</li>
+<li><strong>Livreur :</strong> achemine la marchandise.</li>
+<li><strong>Comptable / secrétaire :</strong> établit la facture et enregistre.</li>
+<li><strong>Caissier :</strong> encaisse le règlement.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Documents de la vente</div>
+<ul>
+<li><strong>Bon de commande :</strong> confirme ce que le client a demandé.</li>
+<li><strong>Bon de livraison :</strong> prouve que la marchandise a été livrée.</li>
+<li><strong>Facture :</strong> demande de paiement officielle.</li>
+<li><strong>Reçu :</strong> preuve de paiement.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les six grandes étapes du circuit de la vente.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi le bon de livraison est-il important pour l'entreprise et pour le client ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Commande, enregistrement, préparation, livraison, facturation, encaissement. <strong>2)</strong> Il prouve que la livraison a eu lieu, protège les deux parties en cas de litige.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le circuit de la vente mobilise plusieurs acteurs et documents : une bonne organisation évite erreurs et litiges.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références en gestion commerciale.</div>
+    `
+},
+{
+    title: "Leçon 4 — Le contrat de vente : identification et négociation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment un commerçant peut-il vendre sans risquer un impayé ou un litige ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le contrat de vente. Identifier les éléments essentiels. Reconnaître les étapes de la négociation.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le contrat de vente</div>
+<p>Un <strong>contrat de vente</strong> est un accord par lequel le vendeur s'engage à livrer une marchandise et l'acheteur à en payer le prix. Il peut être oral ou écrit ; l'écrit est toujours préférable pour éviter les litiges.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Éléments essentiels</div>
+<ul>
+<li><strong>Parties :</strong> identité du vendeur et de l'acheteur.</li>
+<li><strong>Objet :</strong> la marchandise ou le service.</li>
+<li><strong>Prix :</strong> montant convenu.</li>
+<li><strong>Délai de livraison.</strong></li>
+<li><strong>Conditions de paiement.</strong></li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La négociation</div>
+<p>La négociation commerciale suit généralement quatre temps :</p>
+<ol>
+<li><strong>Préparation :</strong> connaître le produit, le client, ses besoins.</li>
+<li><strong>Écoute :</strong> comprendre les attentes du client.</li>
+<li><strong>Argumentation :</strong> présenter le produit, sa valeur, ses avantages.</li>
+<li><strong>Conclusion :</strong> fixer les conditions et formaliser l'accord.</li>
+</ol>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite quatre éléments essentiels d'un contrat de vente.</p>
+<p><strong>Ex. 2 :</strong> Décris les quatre étapes de la négociation commerciale.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Parties, objet, prix, délai. <strong>2)</strong> Préparation, écoute, argumentation, conclusion.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Un contrat de vente clair et une négociation structurée protègent vendeur et acheteur.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références en gestion commerciale.</div>
+    `
+},
+{
+    title: "Leçon 5 — Les documents commerciaux (facture, chèque, journal de caisse)",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment remplir une facture, un chèque ou tenir un journal de caisse sans se tromper ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Remplir correctement un chèque. Établir une facture simple. Tenir un journal de caisse quotidien.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le chèque</div>
+<p>Le <strong>chèque</strong> est un ordre de paiement écrit par le titulaire d'un compte bancaire. Mentions principales :</p>
+<ul>
+<li>nom et adresse de la banque ;</li>
+<li>date et lieu d'émission ;</li>
+<li>bénéficiaire (nom ou « au porteur ») ;</li>
+<li>montant en chiffres et en lettres ;</li>
+<li>signature du tireur.</li>
+</ul>
+<p>Un chèque mal rempli peut être refusé. En cas d'erreur, mieux vaut l'annuler et en refaire un.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La facture</div>
+<p>La <strong>facture</strong> est le document qui réclame le paiement au client. Éléments :</p>
+<ul>
+<li>identification du vendeur et du client ;</li>
+<li>date et numéro de facture ;</li>
+<li>désignation, quantité, prix unitaire ;</li>
+<li>montant brut, réductions, net commercial ;</li>
+<li>TVA (si applicable) ;</li>
+<li>total TTC.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le journal de caisse</div>
+<p>Le <strong>journal de caisse</strong> enregistre chaque jour les encaissements et les décaissements en espèces. Il comporte au minimum :</p>
+<ul>
+<li>date ;</li>
+<li>libellé de l'opération ;</li>
+<li>montant entrée ou sortie ;</li>
+<li>solde cumulé.</li>
+</ul>
+<p>Il permet de vérifier le solde réel de la caisse en fin de journée.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois mentions obligatoires d'un chèque.</p>
+<p><strong>Ex. 2 :</strong> Une vente de 100 000 FC HT avec TVA à 16 % : établis la facture simplifiée.</p>
+<p><strong>Ex. 3 :</strong> Enregistre dans un journal de caisse : vente au comptant 20 000 FC, achat de fournitures 5 000 FC.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Date, bénéficiaire, montant en chiffres et en lettres, signature. <strong>2)</strong> Brut 100 000 ; TVA 16 000 ; total TTC 116 000 FC. <strong>3)</strong> Entrée 20 000 ; sortie 5 000 ; solde 15 000 FC.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Chèque, facture et journal de caisse sont les trois documents clés de la gestion commerciale quotidienne.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références en gestion commerciale.</div>
+    `
+},
+{
+    title: "Leçon 6 — Initiation au marketing : besoin, offre, prix",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment une petite entreprise peut-elle attirer et garder ses clients ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la notion de marketing. Identifier les 4 P. Proposer une action marketing simple.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Qu'est-ce que le marketing ?</div>
+<p>Le <strong>marketing</strong> est l'ensemble des actions qui visent à comprendre les besoins des clients et à y répondre de manière rentable. Il repose sur deux questions :</p>
+<ul>
+<li>Quel <strong>besoin</strong> le client veut-il satisfaire ?</li>
+<li>Quelle <strong>offre</strong> lui proposer, à quel <strong>prix</strong> et comment la faire connaître ?</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les 4 P</div>
+<ul>
+<li><strong>Produit :</strong> ce que l'on vend (qualité, emballage, garantie).</li>
+<li><strong>Prix :</strong> montant fixé selon les coûts et le marché.</li>
+<li><strong>Place (distribution) :</strong> où et comment le produit est disponible.</li>
+<li><strong>Promotion :</strong> comment on le fait connaître (publicité, promotions, bouche-à-oreille).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exemples locaux</div>
+<p>Une petite entreprise de Kinshasa peut :</p>
+<ul>
+<li>améliorer l'emballage de son produit (produit) ;</li>
+<li>proposer un prix adapté au pouvoir d'achat (prix) ;</li>
+<li>vendre près des marchés et écoles (place) ;</li>
+<li>faire connaître son produit par des affiches ou une page Facebook (promotion).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les 4 P du marketing.</p>
+<p><strong>Ex. 2 :</strong> Propose une action marketing simple pour une coopérative agricole qui vend du manioc.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Produit, prix, place, promotion. <strong>2)</strong> Sacs propres (produit), prix compétitif (prix), vente au marché et près des écoles (place), affiche et bouche-à-oreille (promotion).</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le marketing repose sur un besoin identifié et une offre adaptée, organisée autour des 4 P.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références générales en marketing.</div>
+    `
+},
+{
+    title: "Leçon 7 — La gestion documentaire et le classement",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment retrouver rapidement un contrat signé il y a deux ans ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre l'importance du classement. Identifier des méthodes simples. Adopter les bonnes pratiques de conservation.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Pourquoi classer</div>
+<p>Le classement permet de :</p>
+<ul>
+<li>retrouver rapidement un document ;</li>
+<li>éviter les pertes ;</li>
+<li>respecter les obligations de conservation ;</li>
+<li>faciliter les contrôles et les audits.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Méthodes simples</div>
+<ul>
+<li><strong>Classement chronologique :</strong> par date.</li>
+<li><strong>Classement alphabétique :</strong> par nom.</li>
+<li><strong>Classement par nature :</strong> factures, contrats, courriers.</li>
+<li><strong>Classement par dossier client :</strong> chaque client a son dossier.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Bonnes pratiques</div>
+<ul>
+<li>Chaque document a une place et une seule.</li>
+<li>Ranger immédiatement après usage.</li>
+<li>Étiqueter les dossiers.</li>
+<li>Conserver les originaux pour les documents importants (contrats, actes).</li>
+<li>Protéger les documents sensibles (confidentialité).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois méthodes de classement.</p>
+<p><strong>Ex. 2 :</strong> Propose un système de classement simple pour une PME de dix clients.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Chronologique, alphabétique, par nature. <strong>2)</strong> Un dossier par client, plus un dossier pour les documents administratifs.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Un bon classement fait gagner du temps et protège l'entreprise : chaque document à sa place, immédiatement.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références en gestion documentaire.</div>
+    `
+},
+{
+    title: "Leçon 8 — Synthèse et évaluation",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Réviser les acquis. Préparer l'évaluation finale.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Révision — Notions clés</div>
+<ul>
+<li><strong>Fonctions de l'entreprise :</strong> production, commerciale, financière, administrative, ressources humaines.</li>
+<li><strong>Marché et clientèle :</strong> réel / potentiel, particuliers / professionnels.</li>
+<li><strong>Circuit de la vente :</strong> commande, préparation, livraison, facturation, encaissement.</li>
+<li><strong>Contrat de vente :</strong> éléments essentiels et négociation.</li>
+<li><strong>Documents :</strong> facture, chèque, journal de caisse.</li>
+<li><strong>Marketing :</strong> besoin, offre, 4 P.</li>
+<li><strong>Classement :</strong> chronologique, alphabétique, par nature.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices de synthèse</div>
+<p><strong>Ex. 1 :</strong> Une PME de Kinshasa reçoit une commande de 20 cartons de savon à 25 000 FC le carton. Établis la facture (TVA 16 %) et propose trois actions marketing pour fidéliser ce client.</p>
+<p><strong>Ex. 2 :</strong> Analyse le circuit de vente d'une petite entreprise et repère deux points d'amélioration.</p>
+<details><summary>Corrigé indicatif</summary>
+<p><strong>1)</strong> Montant brut 500 000 ; TVA 80 000 ; total TTC 580 000 FC. Actions : remise fidélité, carte de fidélité, contact régulier. <strong>2)</strong> Par exemple : formaliser le bon de commande, prévoir un journal de caisse systématique.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La gestion commerciale combine organisation, documents fiables et attention au client.</p></div>
+<div class="sources"><strong>Sources :</strong> Curriculum CG ; références générales.</div>
+    `
+},
+{
+    title: "Évaluation finale — Gestion des Entreprises 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 10 points sur 16, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "L'entreprise est une organisation qui :", options: ["Produit des biens ou services pour les vendre", "N'a pas de but", "Est toujours publique", "N'emploie personne"], correct: 0 },
+{ text: "La fonction commerciale concerne :", options: ["La fabrication", "La vente et la clientèle", "Le paiement des salaires", "La sécurité"], correct: 1 },
+{ text: "La fonction financière s'occupe :", options: ["Des clients", "De la trésorerie et du financement", "De la production", "Du classement des documents"], correct: 1 },
+{ text: "Le marché réel est composé :", options: ["Des clients qui pourraient acheter", "Des clients qui achètent déjà", "Des concurrents", "Des fournisseurs"], correct: 1 },
+{ text: "Les clients professionnels sont ceux qui achètent :", options: ["Pour leur usage personnel", "Pour leur activité professionnelle", "Uniquement le dimanche", "Uniquement par internet"], correct: 1 },
+{ text: "Le circuit de la vente commence par :", options: ["L'encaissement", "La livraison", "La commande du client", "La facture"], correct: 2 },
+{ text: "Le bon de livraison sert à :", options: ["Prouver la livraison de la marchandise", "Fixer le prix", "Enregistrer un salaire", "Calculer la TVA"], correct: 0 },
+{ text: "Un contrat de vente doit contenir :", options: ["Uniquement la signature", "Parties, objet, prix et conditions", "Uniquement le prix", "Le logo de l'entreprise"], correct: 1 },
+{ text: "Le chèque est :", options: ["Un ordre de paiement écrit", "Un contrat de travail", "Une facture", "Un bon de livraison"], correct: 0 },
+{ text: "Parmi ces éléments, lequel est obligatoire sur un chèque ?", options: ["La couleur du papier", "Le montant en chiffres et en lettres", "Le numéro de téléphone du client", "La profession du tireur"], correct: 1 },
+{ text: "La facture sert à :", options: ["Remplacer le contrat", "Réclamer le paiement au client", "Indiquer la livraison uniquement", "Remplacer le journal de caisse"], correct: 1 },
+{ text: "Le journal de caisse enregistre :", options: ["Uniquement les ventes", "Les encaissements et décaissements en espèces", "Uniquement les salaires", "Les opinions du dirigeant"], correct: 1 },
+{ text: "Les 4 P du marketing sont :", options: ["Produit, prix, place, promotion", "Personnel, profit, prix, produit", "Publicité, prix, place, personne", "Produit, personne, prix, place"], correct: 0 },
+{ text: "Un classement chronologique est basé sur :", options: ["Le nom du client", "La date", "Le montant", "La couleur"], correct: 1 },
+{ text: "Un bon classement permet :", options: ["De perdre des documents", "De retrouver rapidement un document", "D'ignorer les obligations légales", "D'éviter l'utilisation des dossiers"], correct: 1 },
+{ text: "La négociation commerciale comprend notamment :", options: ["Uniquement la signature", "La préparation, l'écoute, l'argumentation, la conclusion", "La livraison uniquement", "Le paiement uniquement"], correct: 1 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"GestionEntreprises3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10],"count":10,"sizeMo":9,"sizes":{"1":842112,"2":1146432,"3":922944,"4":888576,"5":831360,"6":1243392,"7":963072,"8":777792,"9":860928,"10":124992},"fallback":{"1":[["fr","Sommaire, Gestion des Entreprises 3e année. Sommaire. Ce cours initie à la gestion commerciale et administrative d'une entreprise: fonctions de l'entreprise, marché et clientèle, organisation des ventes, contrats, documents commerciaux (facture, chèque, journal de caisse), gestion documentaire, avec une introduction au marketing (besoin, offre, prix). Note de transparence: le plan s'appuie sur le curriculum officiel de Commerciale et Gestion (DIPROMAD ou MEPST), qui atteste pour la 3e année la fonction « participer à la gestion commerciale »: organisation des ventes, négociation de contrats, établissement de factures, remplissage de chèques, tenue de journal de caisse. Les dimensions « management » et « marketing » sont présentées comme une initiation, car le curriculum ne détaille pas de module séparé pour la 3e année. Leçon 1, L'entreprise et ses fonctions. Leçon 2, La fonction commerciale: marché et clientèle. Leçon 3, L'organisation des ventes. Leçon 4, Le contrat de vente: identification et négociation. Leçon 5, Les documents commerciaux (facture, chèque, journal de caisse). Leçon 6, Initiation au marketing: besoin, offre, prix. Leçon 7, La gestion documentaire et le classement. Leçon 8, Synthèse et évaluation. Une évaluation finale de 16 questions couvre l'ensemble des leçons."]],"2":[["fr","Leçon 1, L'entreprise et ses fonctions. Situation. « Une entreprise qui produit et vend du savon doit-elle tout faire seule, ou se répartir les tâches? ». Objectifs. Définir l'entreprise. Identifier ses principales fonctions. Comprendre leurs interactions. Théorie, Définition. Une entreprise est une organisation qui combine des moyens (personnes, capital, matières) pour produire des biens ou des services destinés à être vendus. Elle poursuit un but lucratif (réaliser un bénéfice) et remplit une utilité sociale (créer des emplois, fournir des produits utiles). Théorie, Les grandes fonctions. Fonction de production: fabriquer les biens ou fournir les services. Fonction commerciale: vendre les produits, gérer la clientèle et les fournisseurs. Fonction financière: gérer les ressources monétaires (trésorerie, financement). Fonction administrative: organiser, gérer les documents, tenir les registres. Fonction ressources humaines: recruter, gérer et former le personnel. Théorie, Interactions. Les fonctions ne sont pas isolées: une vente déclenche une commande (production), un encaissement (finance) et un enregistrement (administration). Une entreprise fonctionne comme un système où chaque fonction dépend des autres. Exercices. Ex. 1: Cite trois fonctions de l'entreprise et donne un exemple d'activité pour chacune. Ex. 2: Classe ces activités dans la bonne fonction: recevoir un client, payer les salaires, emballer les produits, enregistrer une facture. Corrigé. 1) Production (fabriquer), commerciale (vendre), administrative (enregistrer). 2) Client, donc commerciale; salaires, donc ressources humaines ou finance; emballage, donc production; facture, donc administrative. À retenir. Une entreprise combine plusieurs fonctions complémentaires: production, commerciale, financière, administrative, ressources humaines."]],"3":[["fr","Leçon 2, La fonction commerciale: marché et clientèle. Situation. « Pourquoi un commerçant doit-il connaître sa clientèle avant d'ouvrir sa boutique? ». Objectifs. Définir le marché et la clientèle. Distinguer les types de clientèle. Comprendre l'utilité de l'information commerciale. Théorie, Le marché. Le marché est l'ensemble des clients potentiels et réels d'un produit ou d'un service. On distingue: Marché réel: les clients qui achètent déjà. Marché potentiel: les clients qui pourraient acheter. Concurrence: les autres entreprises qui proposent le même produit. Théorie, La clientèle. La clientèle regroupe les clients de l'entreprise. On distingue: Clients particuliers: achètent pour leur usage personnel. Clients professionnels: achètent pour leur activité (entreprises, administrations). Clients fidèles: reviennent régulièrement. Théorie, Connaître sa clientèle. Connaître la clientèle permet de: choisir les produits à vendre; fixer des prix adaptés; proposer le bon service; fidéliser les clients. Exercices. Ex. 1: Distingue marché réel et marché potentiel. Ex. 2: Une boulangerie de quartier: qui sont ses clients? Quels produits doit-elle proposer? Corrigé. 1) Marché réel: clients actuels; marché potentiel: clients possibles. 2) Clients: habitants du quartier, élèves, travailleurs proches. Produits: pain quotidien, viennoiseries simples, prix accessibles. À retenir. Le marché et la clientèle sont au cœur de la fonction commerciale: bien les connaître, c'est mieux vendre."]],"4":[["fr","Leçon 3, L'organisation des ventes. Situation. « Une commande arrive dans une PME. Que se passe-t-il entre la commande et la livraison? ». Objectifs. Décrire le circuit de la vente. Identifier les acteurs et les documents. Comprendre la coordination. Théorie, Le circuit de la vente. Commande du client (orale ou écrite). Enregistrement de la commande (bon de commande). Préparation de la marchandise (magasin). Livraison au client (bon de livraison). Facturation (facture). Encaissement (reçu, chèque, virement). Théorie, Les acteurs. Vendeur: reçoit la commande, informe le client. Magasinier: prépare et vérifie la marchandise. Livreur: achemine la marchandise. Comptable ou secrétaire: établit la facture et enregistre. Caissier: encaisse le règlement. Théorie, Documents de la vente. Bon de commande: confirme ce que le client a demandé. Bon de livraison: prouve que la marchandise a été livrée. Facture: demande de paiement officielle. Reçu: preuve de paiement. Exercices. Ex. 1: Cite les six grandes étapes du circuit de la vente. Ex. 2: Pourquoi le bon de livraison est-il important pour l'entreprise et pour le client? Corrigé. 1) Commande, enregistrement, préparation, livraison, facturation, encaissement. 2) Il prouve que la livraison a eu lieu, protège les deux parties en cas de litige. À retenir. Le circuit de la vente mobilise plusieurs acteurs et documents: une bonne organisation évite erreurs et litiges."]],"5":[["fr","Leçon 4, Le contrat de vente: identification et négociation. Situation. « Comment un commerçant peut-il vendre sans risquer un impayé ou un litige? ». Objectifs. Comprendre le contrat de vente. Identifier les éléments essentiels. Reconnaître les étapes de la négociation. Théorie, Le contrat de vente. Un contrat de vente est un accord par lequel le vendeur s'engage à livrer une marchandise et l'acheteur à en payer le prix. Il peut être oral ou écrit; l'écrit est toujours préférable pour éviter les litiges. Théorie, Éléments essentiels. Parties: identité du vendeur et de l'acheteur. Objet: la marchandise ou le service. Prix: montant convenu. Délai de livraison. Conditions de paiement. Théorie, La négociation. La négociation commerciale suit généralement quatre temps: Préparation: connaître le produit, le client, ses besoins. Écoute: comprendre les attentes du client. Argumentation: présenter le produit, sa valeur, ses avantages. Conclusion: fixer les conditions et formaliser l'accord. Exercices. Ex. 1: Cite quatre éléments essentiels d'un contrat de vente. Ex. 2: Décris les quatre étapes de la négociation commerciale. Corrigé. 1) Parties, objet, prix, délai. 2) Préparation, écoute, argumentation, conclusion. À retenir. Un contrat de vente clair et une négociation structurée protègent vendeur et acheteur."]],"6":[["fr","Leçon 5, Les documents commerciaux (facture, chèque, journal de caisse). Situation. « Comment remplir une facture, un chèque ou tenir un journal de caisse sans se tromper? ». Objectifs. Remplir correctement un chèque. Établir une facture simple. Tenir un journal de caisse quotidien. Théorie, Le chèque. Le chèque est un ordre de paiement écrit par le titulaire d'un compte bancaire. Mentions principales: nom et adresse de la banque; date et lieu d'émission; bénéficiaire (nom ou « au porteur »); montant en chiffres et en lettres; signature du tireur. Un chèque mal rempli peut être refusé. En cas d'erreur, mieux vaut l'annuler et en refaire un. Théorie, La facture. La facture est le document qui réclame le paiement au client. Éléments: identification du vendeur et du client; date et numéro de facture; désignation, quantité, prix unitaire; montant brut, réductions, net commercial; TVA (si applicable); total TTC. Théorie, Le journal de caisse. Le journal de caisse enregistre chaque jour les encaissements et les décaissements en espèces. Il comporte au minimum: date; libellé de l'opération; montant entrée ou sortie; solde cumulé. Il permet de vérifier le solde réel de la caisse en fin de journée. Exercices. Ex. 1: Cite trois mentions obligatoires d'un chèque. Ex. 2: Une vente de 100 000 FC HT avec TVA à 16 pour cent: établis la facture simplifiée. Ex. 3: Enregistre dans un journal de caisse: vente au comptant 20 000 FC, achat de fournitures 5 000 FC. Corrigé. 1) Date, bénéficiaire, montant en chiffres et en lettres, signature. 2) Brut 100 000; TVA 16 000; total TTC 116 000 FC. 3) Entrée 20 000; sortie 5 000; solde 15 000 FC. À retenir. Chèque, facture et journal de caisse sont les trois documents clés de la gestion commerciale quotidienne."]],"7":[["fr","Leçon 6, Initiation au marketing: besoin, offre, prix. Situation. « Comment une petite entreprise peut-elle attirer et garder ses clients? ». Objectifs. Comprendre la notion de marketing. Identifier les 4 P. Proposer une action marketing simple. Théorie, Qu'est-ce que le marketing? Le marketing est l'ensemble des actions qui visent à comprendre les besoins des clients et à y répondre de manière rentable. Il repose sur deux questions: Quel besoin le client veut-il satisfaire? Quelle offre lui proposer, à quel prix et comment la faire connaître? Théorie, Les 4 P. Produit: ce que l'on vend (qualité, emballage, garantie). Prix: montant fixé selon les coûts et le marché. Place (distribution): où et comment le produit est disponible. Promotion: comment on le fait connaître (publicité, promotions, bouche-à-oreille). Théorie, Exemples locaux. Une petite entreprise de Kinshasa peut: améliorer l'emballage de son produit (produit); proposer un prix adapté au pouvoir d'achat (prix); vendre près des marchés et écoles (place); faire connaître son produit par des affiches ou une page Facebook (promotion). Exercices. Ex. 1: Cite les 4 P du marketing. Ex. 2: Propose une action marketing simple pour une coopérative agricole qui vend du manioc. Corrigé. 1) Produit, prix, place, promotion. 2) Sacs propres (produit), prix compétitif (prix), vente au marché et près des écoles (place), affiche et bouche-à-oreille (promotion). À retenir. Le marketing repose sur un besoin identifié et une offre adaptée, organisée autour des 4 P."]],"8":[["fr","Leçon 7, La gestion documentaire et le classement. Situation. « Comment retrouver rapidement un contrat signé il y a deux ans? ». Objectifs. Comprendre l'importance du classement. Identifier des méthodes simples. Adopter les bonnes pratiques de conservation. Théorie, Pourquoi classer. Le classement permet de: retrouver rapidement un document; éviter les pertes; respecter les obligations de conservation; faciliter les contrôles et les audits. Théorie, Méthodes simples. Classement chronologique: par date. Classement alphabétique: par nom. Classement par nature: factures, contrats, courriers. Classement par dossier client: chaque client a son dossier. Théorie, Bonnes pratiques. Chaque document a une place et une seule. Ranger immédiatement après usage. Étiqueter les dossiers. Conserver les originaux pour les documents importants (contrats, actes). Protéger les documents sensibles (confidentialité). Exercices. Ex. 1: Cite trois méthodes de classement. Ex. 2: Propose un système de classement simple pour une PME de dix clients. Corrigé. 1) Chronologique, alphabétique, par nature. 2) Un dossier par client, plus un dossier pour les documents administratifs. À retenir. Un bon classement fait gagner du temps et protège l'entreprise: chaque document à sa place, immédiatement."]],"9":[["fr","Leçon 8, Synthèse et évaluation. Objectifs. Réviser les acquis. Préparer l'évaluation finale. Révision, Notions clés. Fonctions de l'entreprise: production, commerciale, financière, administrative, ressources humaines. Marché et clientèle: réel ou potentiel, particuliers ou professionnels. Circuit de la vente: commande, préparation, livraison, facturation, encaissement. Contrat de vente: éléments essentiels et négociation. Documents: facture, chèque, journal de caisse. Marketing: besoin, offre, 4 P. Classement: chronologique, alphabétique, par nature. Exercices de synthèse. Ex. 1: Une PME de Kinshasa reçoit une commande de 20 cartons de savon à 25 000 FC le carton. Établis la facture (TVA 16 pour cent ) et propose trois actions marketing pour fidéliser ce client. Ex. 2: Analyse le circuit de vente d'une petite entreprise et repère deux points d'amélioration. Corrigé indicatif. 1) Montant brut 500 000; TVA 80 000; total TTC 580 000 FC. Actions: remise fidélité, carte de fidélité, contact régulier. 2) Par exemple: formaliser le bon de commande, prévoir un journal de caisse systématique. À retenir. La gestion commerciale combine organisation, documents fiables et attention au client."]],"10":[["fr","Évaluation finale, Gestion des Entreprises 3e année. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 10 points sur 16, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

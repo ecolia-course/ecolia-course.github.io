@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="teal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Comptines Musique</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Chants et comptines";
+const slides = [
+{
+    title: "Sommaire — Chants et comptines",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Le chant et la comptine sont au cœur de la maternelle. Ils développent le langage, la mémoire, le rythme, la socialisation et la joie. Tu vas apprendre un répertoire de comptines et de chansons, les techniques pour les animer, et comment en créer avec les enfants, avec ta voix et les moyens du bord.</p>
+<ul>
+<li>Leçon 1 — Qu'est-ce qu'un chant, une comptine ?</li>
+<li>Leçon 2 — Le rôle du chant et de la comptine dans le développement</li>
+<li>Leçon 3 — La voix et l'oreille musicale du jeune enfant</li>
+<li>Leçon 4 — Les comptines traditionnelles congolaises</li>
+<li>Leçon 5 — Les chansons à gestes et à danses</li>
+<li>Leçon 6 — Les berceuses et chansons calmes</li>
+<li>Leçon 7 — Les instruments de musique simples</li>
+<li>Leçon 8 — Le rythme et la pulsation</li>
+<li>Leçon 9 — Animer une activité de chant</li>
+<li>Leçon 10 — Créer et adapter des comptines</li>
+<li>Leçon 11 — Intégrer le chant dans les activités quotidiennes</li>
+<li>Leçon 12 — Évaluer et valoriser les progrès musicaux</li>
+</ul>
+<p>Une évaluation finale de 36 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme National de l'Enseignement Maternel (RDC, 2008, révisé 2022) ; fiches Chants et comptines (1re et 2e années maternelles, RDC, 2025) ; UNICEF/UNESCO ; pédagogies musicales actives (Orff, Kodály, Willems) ; répertoire congolais (lingala, kikongo, swahili, tshiluba, français).</div>
+    `
+},
+{
+    title: "Partie 1 — Les fondements",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 1</div>
+<p><strong>Objectif de la partie :</strong> comprendre le rôle du chant et de la comptine, le développement musical de l'enfant, la voix et l'oreille.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 1 — Qu'est-ce qu'un chant, une comptine ?</li>
+<li>Leçon 2 — Le rôle du chant et de la comptine dans le développement</li>
+<li>Leçon 3 — La voix et l'oreille musicale du jeune enfant</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 1 — Qu'est-ce qu'un chant, une comptine ?",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi les enfants chantent-ils à l'école maternelle ? Qu'est-ce qu'une comptine ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir le chant et la comptine. Distinguer leurs caractéristiques. Comprendre leur place à la maternelle. Prérequis : notions de pédagogie du préscolaire (cours n°36) et d'activités manuelles et d'éveil (n°38).</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>chant</strong> est une production vocale mélodique, souvent collective. Il peut être accompagné de gestes, de danses, d'instruments.</p>
+<p>La <strong>comptine</strong> est un court texte rimé et rythmé, souvent accompagné de gestes (comptines à gestes) ou de jeux (comptines de choix, de balancement). Elle est facile à mémoriser.</p>
+<p>Les deux sont inscrits au programme national de la maternelle (activités musicales, activités de langage, éveil artistique). Ils se distinguent par leur forme : le chant est mélodique, la comptine est plus parlée-rythmée. Mais la frontière est parfois floue (chansons-comptines).</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Chant :</strong> production vocale mélodique. <strong>Comptine :</strong> court texte rimé et rythmé, souvent gestuel. <strong>Mélodie :</strong> suite de notes. <strong>Rythme :</strong> organisation des durées. <strong>Rime :</strong> sonorité finale répétée.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Partir de l'oralité : le chant et la comptine se transmettent par la voix, l'écoute, la répétition. Associer le geste : le geste aide la mémorisation et le plaisir. Répéter sans lasser : varier les modalités (chuchoter, chanter fort, frapper le rythme, mimer). Respecter le plaisir : ne pas transformer le chant en exercice de performance.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une comptine à gestes comme « Tête, épaules, genoux et pieds » associe la parole, le geste et la mémoire du corps. L'enfant apprend en jouant. Une chanson comme « Frère Jacques » est un chant simple, répétitif, facile à mémoriser, qui peut être chanté en canon.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis la comptine.</p>
+<p><strong>Ex. 2 :</strong> Quelle est la différence entre chant et comptine ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Un court texte rimé et rythmé, souvent accompagné de gestes.</p>
+<p><strong>2)</strong> Le chant est mélodique ; la comptine est plus parlée-rythmée.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Chant et comptine sont des activités essentielles à la maternelle, à la fois ludiques et formatrices.</p></div>
+
+<div class="sources"><strong>Sources :</strong> PNEM (2008, 2022) ; fiches Chants et comptines (2025).</div>
+    `
+},
+{
+    title: "Leçon 2 — Le rôle du chant et de la comptine dans le développement",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi chante-t-on avec les jeunes enfants ? Qu'est-ce que cela leur apporte ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Identifier les apports du chant et de la comptine. Comprendre leur rôle dans le développement global. Les intégrer aux apprentissages. Prérequis : leçon 1 ; notions de psychologie du développement (cours n°35).</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le chant et la comptine contribuent au développement global de l'enfant :</p>
+<ul>
+<li><strong>Langage :</strong> enrichissement du vocabulaire, articulation, mémoire verbale, conscience phonologique.</li>
+<li><strong>Cognitif :</strong> mémoire, attention, compréhension de séquences, de rimes, de structures répétitives.</li>
+<li><strong>Affectif :</strong> plaisir, sécurité, expression des émotions, confiance en soi.</li>
+<li><strong>Social :</strong> écoute, coopération, participation collective, respect des règles du groupe.</li>
+<li><strong>Moteur :</strong> coordination, gestes associés aux paroles, rythme.</li>
+<li><strong>Culturel :</strong> transmission du patrimoine, identité, ouverture aux langues.</li>
+</ul>
+<p>La recherche montre que les enfants qui chantent régulièrement développent de meilleures compétences langagières et une meilleure conscience phonologique, ce qui prépare à la lecture.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Développement global :</strong> ensemble des dimensions de la personne. <strong>Conscience phonologique :</strong> capacité à percevoir les sons de la langue. <strong>Mémoire verbale :</strong> mémoire des mots. <strong>Coopération :</strong> agir ensemble. <strong>Patrimoine :</strong> héritage culturel.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Intégrer le chant dans les routines : chant d'accueil, chant de transition, chant de fin de journée. Choisir des chants adaptés à l'âge : courts, répétitifs, gestuels. Créer un climat de plaisir : pas de performance, mais de la joie. Valoriser la participation de chaque enfant.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un enfant apprend « Une souris verte ». Il mémorise les paroles, associe des gestes, rit. Il développe le langage, la mémoire, la motricité et le plaisir. Une classe chante ensemble chaque matin : les enfants apprennent à écouter les autres, à suivre le groupe, à coopérer.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois apports du chant.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi intégrer le chant aux routines ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Langage, mémoire, socialisation (3 au choix).</p>
+<p><strong>2)</strong> Pour créer des repères, favoriser la transition et développer des compétences.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le chant et la comptine développent globalement l'enfant : langage, cognition, affect, social, motricité, culture.</p></div>
+
+<div class="sources"><strong>Sources :</strong> PNEM (2022) ; UNICEF ; UNESCO.</div>
+    `
+},
+{
+    title: "Leçon 3 — La voix et l'oreille musicale du jeune enfant",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment un enfant apprend-il à chanter juste ? Comment développer son oreille musicale ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître le développement vocal et auditif de l'enfant. Comprendre l'importance de l'écoute. Adapter la voix de l'adulte. Prérequis : leçons 1 et 2.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Voix :</strong> le nourrisson produit des sons (cris, gazouillis) ; vers 2-3 ans, il chante des fragments mélodiques ; vers 4-5 ans, il chante des chansons simples, parfois faux, ce qui est normal ; vers 6 ans, il commence à chanter plus juste.</p>
+<p><strong>Oreille musicale :</strong> la perception des sons se développe par l'écoute, la discrimination (grave/aigu, fort/doux, rapide/lent), la reproduction.</p>
+<p><strong>Rôle de l'adulte :</strong> chanter avec l'enfant, à sa hauteur, sans forcer ; créer un environnement sonore riche ; faire écouter des sons variés. La justesse vient progressivement : ne pas corriger brutalement, chanter ensemble.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Voix :</strong> production sonore. <strong>Oreille musicale :</strong> capacité à percevoir les sons. <strong>Justesse :</strong> capacité à chanter sur la bonne note. <strong>Discrimination auditive :</strong> capacité à distinguer les sons. <strong>Environnement sonore :</strong> ensemble des sons autour de l'enfant.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Chanter avec l'enfant : à l'unisson, à sa hauteur. Ne pas forcer la justesse : elle vient avec le temps. Faire écouter : sons de la nature, instruments, voix. Jouer avec la voix : chuchoter, parler fort, imiter les animaux. Encourager : valoriser la participation, pas la performance.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une éducatrice chante doucement avec un enfant de 3 ans. Elle adapte sa voix à la sienne. L'enfant chante approximativement, mais avec plaisir. Elle ne corrige pas. Peu à peu, il chantera plus juste. Elle fait aussi écouter des sons : un tambour, une cloche, un oiseau. Les enfants ferment les yeux et devinent.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Pourquoi un enfant de 4 ans chante-t-il souvent faux ?</p>
+<p><strong>Ex. 2 :</strong> Cite deux jeux pour développer l'écoute.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Parce que son oreille et sa voix se développent progressivement.</p>
+<p><strong>2)</strong> Deviner des sons, imiter des voix (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La voix et l'oreille se développent avec le temps, par l'écoute, le jeu et le plaisir.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Pédagogies musicales actives ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Partie 2 — Le répertoire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 2</div>
+<p><strong>Objectif de la partie :</strong> découvrir les comptines traditionnelles, les chansons à gestes, les berceuses.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 4 — Les comptines traditionnelles congolaises</li>
+<li>Leçon 5 — Les chansons à gestes et à danses</li>
+<li>Leçon 6 — Les berceuses et chansons calmes</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 4 — Les comptines traditionnelles congolaises",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Quelles comptines connaissaient nos grands-parents ? Pourquoi les transmettre ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître le répertoire traditionnel congolais. Comprendre sa valeur culturelle. L'utiliser en classe. Prérequis : leçons 1 à 3.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les comptines traditionnelles congolaises existent dans toutes les langues du pays : lingala, kikongo, swahili, tshiluba, et dans les langues locales. Elles sont liées à la vie quotidienne, aux jeux, aux fêtes, aux bercements.</p>
+<p><strong>Types :</strong> comptines de jeu (pour choisir un joueur, pour sauter à la corde), comptines de balancement, comptines d'animaux, comptines de moisson, comptines de pluie.</p>
+<p><strong>Valeur culturelle :</strong> transmission du patrimoine, identité, lien intergénérationnel, valorisation des langues locales.</p>
+<p><strong>Valeur pédagogique :</strong> rythme, mémoire, langage, socialisation, plaisir.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Comptine traditionnelle :</strong> comptine transmise par la tradition. <strong>Patrimoine :</strong> héritage culturel. <strong>Langue locale :</strong> langue du milieu. <strong>Transmission :</strong> passage d'une génération à l'autre. <strong>Identité :</strong> sentiment d'appartenance.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Collecter les comptines auprès des familles, des anciens, de la communauté. Utiliser les langues locales, en lien avec le français. Respecter les variantes et les versions locales. Associer le geste, le rythme, le jeu. Valoriser la diversité culturelle de la classe.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une comptine en lingala pour choisir un joueur rythme le jeu et décide qui commence. C'est une comptine traditionnelle. Une berceuse en kikongo transmet la douceur, la sécurité, l'amour. Elle se chante pour endormir les bébés.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux types de comptines traditionnelles.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi transmettre les comptines traditionnelles ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Comptines de jeu, berceuses (2 au choix).</p>
+<p><strong>2)</strong> Pour valoriser le patrimoine, l'identité et les langues locales.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les comptines traditionnelles congolaises sont un trésor culturel et pédagogique à transmettre.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Répertoire congolais ; fiches Chants et comptines (2025) ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Leçon 5 — Les chansons à gestes et à danses",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi les enfants aiment-ils les chansons à gestes ? Qu'est-ce que cela leur apporte ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre l'intérêt des chansons à gestes. En connaître quelques-unes. Les animer. Prérequis : leçons 1 à 4.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les <strong>chansons à gestes</strong> associent la parole, la mélodie et le mouvement : mimer, frapper des mains, sauter, tourner. Elles développent la coordination, la motricité globale, la mémoire, la socialisation, le plaisir.</p>
+<p><strong>Exemples :</strong> « Savez-vous planter les choux ? », « Sur le pont d'Avignon », « Jean Petit qui danse », « La danse des canards », et de nombreuses chansons traditionnelles congolaises.</p>
+<p>Les danses collectives (rondes, farandoles) renforcent le sentiment d'appartenance et la coopération.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Chanson à gestes :</strong> chanson avec mouvements associés. <strong>Ronde :</strong> danse en cercle. <strong>Mime :</strong> imitation par gestes. <strong>Coordination :</strong> harmonie des mouvements. <strong>Motricité globale :</strong> mouvements du corps.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Apprendre d'abord la chanson sans gestes. Ajouter les gestes progressivement, un par un. Répéter en variant le rythme (lent, rapide). Laisser les enfants proposer des gestes. Créer un climat de plaisir et de jeu.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>« Jean Petit qui danse » : les enfants chantent et dansent en touchant les parties du corps. Ils développent la coordination et la connaissance du corps. Une ronde congolaise : les enfants se tiennent par la main, tournent, chantent. Ils apprennent à coopérer et à suivre le groupe.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux chansons à gestes.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi les chansons à gestes sont-elles utiles ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> « Jean Petit qui danse », « Sur le pont d'Avignon » (2 au choix).</p>
+<p><strong>2)</strong> Elles développent la coordination, la mémoire et la socialisation.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les chansons à gestes et à danses associent plaisir, mouvement et apprentissage.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Leçon 6 — Les berceuses et chansons calmes",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi chante-t-on des berceuses aux bébés ? Quel effet ont-elles sur les enfants ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rôle des berceuses. En connaître quelques-unes. Créer un moment de calme. Prérequis : leçons 1 à 5.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les <strong>berceuses</strong> sont des chansons douces, souvent chantées pour endormir, calmer, rassurer. Elles existent dans toutes les cultures. Elles ont un effet apaisant : elles ralentissent le rythme cardiaque, favorisent le sommeil, créent un sentiment de sécurité.</p>
+<p><strong>Moments d'utilisation :</strong> sieste, retour au calme, moment difficile (pleurs, conflits), transition.</p>
+<p><strong>Exemples :</strong> « Dodo, l'enfant do », « Fais dodo », berceuses congolaises en lingala, kikongo, swahili.</p>
+<p><strong>Rôle de l'adulte :</strong> voix douce, lente, rassurante ; gestes tendres ; présence.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Berceuse :</strong> chanson douce pour endormir. <strong>Apaisement :</strong> retour au calme. <strong>Sécurité affective :</strong> sentiment d'être protégé. <strong>Transition :</strong> passage d'un moment à un autre. <strong>Voix douce :</strong> voix calme.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Choisir des berceuses courtes, simples. Chanter doucement, lentement. Créer un rituel : la berceuse du coucher, du retour au calme. Instaurer un climat de sécurité : lumière douce, calme, voix basse. Respecter le sommeil de chaque enfant.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>À la sieste, l'éducatrice chante une berceuse douce. Les enfants se calment, ferment les yeux. La berceuse crée un rituel rassurant. Après une dispute, elle chante une chanson calme pour apaiser le groupe. Les enfants respirent, se détendent.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce qu'une berceuse ?</p>
+<p><strong>Ex. 2 :</strong> Quand utiliser les berceuses ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Une chanson douce pour endormir et rassurer.</p>
+<p><strong>2)</strong> Sieste, retour au calme, transition, moment difficile.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les berceuses sont des chansons du calme et de la sécurité affective ; elles sont un rituel précieux à la maternelle.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; répertoire congolais ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Partie 3 — Techniques et instruments",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 3</div>
+<p><strong>Objectif de la partie :</strong> utiliser des instruments simples et travailler le rythme.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 7 — Les instruments de musique simples</li>
+<li>Leçon 8 — Le rythme et la pulsation</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 7 — Les instruments de musique simples",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment accompagner les chants quand on n'a pas d'instruments coûteux ? Comment en fabriquer ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les instruments simples. En fabriquer. Les utiliser en classe. Prérequis : leçons 1 à 6.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Les <strong>instruments simples</strong> sont accessibles et adaptés aux jeunes enfants : maracas, tambourins, bâtons de rythme, claves, grelots, hochets, sifflets, flûtes simples.</p>
+<p><strong>Fabrication artisanale :</strong> maracas avec des boîtes et des graines, tambourin avec une boîte et du papier, bâtons avec des branches, hochets avec des bouteilles.</p>
+<p><strong>Usage :</strong> accompagner les chants, marquer le rythme, créer des ambiances, favoriser l'écoute.</p>
+<p><strong>Précautions :</strong> instruments adaptés à l'âge, non dangereux, non bruyants à l'excès.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Instrument de musique :</strong> objet qui produit des sons. <strong>Maracas :</strong> instrument à secouer. <strong>Tambourin :</strong> instrument à frapper. <strong>Rythme :</strong> organisation des durées. <strong>Instrument artisanal :</strong> fabriqué maison.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Fabriquer avec les enfants (activité manuelle). Explorer les sons : fort/doux, rapide/lent, sec/long. Accompagner les chants : l'instrument soutient la voix. Alterner : moments avec instruments, moments sans. Ranger après usage.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>L'éducatrice fabrique des maracas avec des boîtes et des graines. Les enfants les décorent, puis les secouent en rythme pendant un chant. Ils développent le rythme et le plaisir. Elle utilise un tambourin pour marquer la pulsation : les enfants frappent en même temps, le groupe est synchronisé.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois instruments simples.</p>
+<p><strong>Ex. 2 :</strong> Comment fabriquer une maracas ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Maracas, tambourin, bâtons (3 au choix).</p>
+<p><strong>2)</strong> Avec une boîte et des graines.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les instruments simples, souvent fabriqués, enrichissent les activités musicales sans coût élevé.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Pédagogies musicales actives ; fiches Chants et comptines (2025).</div>
+    `
+},
+{
+    title: "Leçon 8 — Le rythme et la pulsation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certains enfants tapent-ils du pied en chantant ? Qu'est-ce que la pulsation ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre le rythme et la pulsation. Les travailler avec les enfants. Les intégrer aux chants. Prérequis : leçons 1 à 7.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>La <strong>pulsation</strong> est le battement régulier de la musique, comme un cœur qui bat. On la ressent en tapant du pied, des mains, en marchant.</p>
+<p>Le <strong>rythme</strong> est l'organisation des durées : rapide/lent, long/court, régulier/irrégulier.</p>
+<p>La pulsation est la base du rythme. Les enfants la ressentent d'abord dans leur corps, avant de la comprendre.</p>
+<p><strong>Activités :</strong> marcher en rythme, taper des mains, frapper des instruments, dire des comptines rythmées.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Pulsation :</strong> battement régulier. <strong>Rythme :</strong> organisation des durées. <strong>Tempo :</strong> vitesse de la pulsation. <strong>Syncope :</strong> accent déplacé. <strong>Mesure :</strong> groupement de pulsations.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Ressentir la pulsation dans le corps : marcher, taper des pieds, balancer les bras. Utiliser des comptines rythmées : « Un, deux, trois, nous irons au bois ». Varier le tempo : lent, rapide, très rapide. Jouer avec des instruments : frapper en même temps. Observer : l'enfant qui bat la mesure avec son corps.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>L'éducatrice tape la pulsation sur un tambourin. Les enfants marchent en rythme, puis frappent dans leurs mains. Ils ressentent la pulsation dans leur corps. Elle propose un jeu : « Frappez trois fois vite, trois fois lent ». Les enfants expérimentent le tempo.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Qu'est-ce que la pulsation ?</p>
+<p><strong>Ex. 2 :</strong> Comment travailler le rythme avec les enfants ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Le battement régulier de la musique.</p>
+<p><strong>2)</strong> En marchant, tapant, frappant des instruments, disant des comptines.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La pulsation et le rythme se vivent dans le corps ; ils sont la base de toute activité musicale.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Pédagogies musicales actives (Orff, Kodály, Willems) ; fiches Chants et comptines (2025).</div>
+    `
+},
+{
+    title: "Partie 4 — Animer et créer",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 4</div>
+<p><strong>Objectif de la partie :</strong> animer une activité de chant et créer des comptines.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 9 — Animer une activité de chant</li>
+<li>Leçon 10 — Créer et adapter des comptines</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 9 — Animer une activité de chant",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment animer un chant avec 20 enfants ? Comment capter leur attention ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les étapes d'une activité de chant. Adopter une posture adaptée. Gérer le groupe. Prérequis : leçons 1 à 8.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Étapes d'une activité de chant :</strong></p>
+<ol>
+<li>Mise en condition : rituel, silence, écoute.</li>
+<li>Découverte : faire écouter la chanson, la fredonner.</li>
+<li>Apprentissage : paroles, mélodie, gestes, progressivement.</li>
+<li>Pratique : chanter ensemble, varier (fort/doux, lent/rapide).</li>
+<li>Création : ajouter des gestes, des instruments, des variations.</li>
+<li>Clôture : un dernier chant, un retour au calme.</li>
+</ol>
+<p><strong>Posture de l'enseignant :</strong> voix claire, regard, gestes, enthousiasme, bienveillance.</p>
+<p><strong>Gestion du groupe :</strong> position en cercle, participation de tous, encouragement.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Rituel :</strong> activité répétée. <strong>Fredonner :</strong> chanter à bouche fermée. <strong>Variation :</strong> modification. <strong>Clôture :</strong> fin. <strong>Posture :</strong> attitude.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Préparer la séance (chanson, gestes, instruments). Capter l'attention par un rituel. Avancer progressivement : une phrase à la fois. Valoriser chaque enfant. Terminer calmement.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>L'éducatrice commence par un rituel (« On fait le silence, on écoute »). Elle fredonne une comptine. Les enfants répètent. Elle ajoute des gestes. Elle propose de chanter fort, puis doucement. La séance dure 15 minutes. Elle encourage chaque enfant, sourit, regarde. Les enfants participent avec plaisir.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois étapes d'une activité de chant.</p>
+<p><strong>Ex. 2 :</strong> Quelle posture adopter ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Mise en condition, apprentissage, pratique (3 au choix).</p>
+<p><strong>2)</strong> Voix claire, bienveillance, enthousiasme.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Animer un chant exige préparation, structure et bienveillance.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; pédagogies musicales actives.</div>
+    `
+},
+{
+    title: "Leçon 10 — Créer et adapter des comptines",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment inventer une comptine ? Comment adapter une comptine à la classe, à la saison, à un thème ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la création de comptines. Adapter des comptines existantes. Créer avec les enfants. Prérequis : leçons 1 à 9.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Créer une comptine :</strong> partir d'une structure rythmique simple, d'une rime, d'un thème (animaux, couleurs, parties du corps, saisons, événements).</p>
+<p><strong>Adapter une comptine :</strong> changer les mots (prénoms des enfants, lieux, aliments), changer le rythme, ajouter des gestes.</p>
+<p><strong>Créer avec les enfants :</strong> recueillir leurs idées, leurs mots, leurs gestes ; construire ensemble.</p>
+<p>Créer permet de personnaliser l'apprentissage, valoriser la créativité, renforcer l'appartenance au groupe.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Création :</strong> production nouvelle. <strong>Adaptation :</strong> modification. <strong>Structure rythmique :</strong> organisation du rythme. <strong>Rime :</strong> sonorité finale. <strong>Improvisation :</strong> création spontanée.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Partir d'une comptine connue. Changer un mot, un prénom, un lieu. Ajouter des gestes, des instruments. Improviser avec les enfants : « Et si on mettait ton prénom ? ». Valoriser les trouvailles.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>L'éducatrice adapte « Une souris verte » en remplaçant « souris » par le prénom d'un enfant. Les enfants rient, participent, se sentent concernés. Elle crée une comptine sur les couleurs : « Rouge, rouge, rouge comme… » et les enfants complètent.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Comment adapter une comptine ?</p>
+<p><strong>Ex. 2 :</strong> Pourquoi créer avec les enfants ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> En changeant un mot, un prénom, un lieu, en ajoutant des gestes.</p>
+<p><strong>2)</strong> Pour valoriser leur créativité, personnaliser l'apprentissage, renforcer l'appartenance.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Créer et adapter des comptines, c'est donner vie à la musique et à la langue avec les enfants.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Partie 5 — Intégrer et évaluer",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Partie 5</div>
+<p><strong>Objectif de la partie :</strong> intégrer le chant au quotidien et évaluer les progrès.</p>
+<h3>Leçons de cette partie</h3>
+<ul>
+<li>Leçon 11 — Intégrer le chant dans les activités quotidiennes</li>
+<li>Leçon 12 — Évaluer et valoriser les progrès musicaux</li>
+</ul>
+</div>
+    `
+},
+{
+    title: "Leçon 11 — Intégrer le chant dans les activités quotidiennes",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Le chant, c'est seulement à la séance de musique ? Comment l'intégrer à toute la journée ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre l'intérêt d'intégrer le chant au quotidien. Connaître les moments propices. Créer des routines chantées. Prérequis : leçons 1 à 10.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le chant peut rythmer toute la journée de la maternelle :</p>
+<ul>
+<li><strong>Accueil :</strong> chant de bienvenue.</li>
+<li><strong>Transition :</strong> chant de rangement, de lavage des mains.</li>
+<li><strong>Repas :</strong> chant de gratitude, comptine de table.</li>
+<li><strong>Sieste :</strong> berceuse.</li>
+<li><strong>Retour au calme :</strong> chanson douce.</li>
+<li><strong>Fin de journée :</strong> chant d'au revoir.</li>
+</ul>
+<p>Les routines chantées structurent le temps, rassurent, créent des repères. Bénéfices : langage, mémoire, rythme, plaisir, cohésion, gestion du groupe.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Routine :</strong> habitude. <strong>Transition :</strong> passage. <strong>Repère :</strong> point stable. <strong>Cohésion :</strong> unité du groupe. <strong>Gestion du groupe :</strong> organisation des enfants.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Associer chaque moment à un chant. Répéter les chants pour qu'ils deviennent des rituels. Varier les chants selon les moments (calmes/actifs). Impliquer les enfants : ils choisissent, proposent. Créer un répertoire de la classe.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une éducatrice a instauré un chant pour le rangement, un pour le lavage des mains, une berceuse pour la sieste. Les enfants savent ce qui va se passer. Le groupe est calme, structuré. Chaque vendredi, elle demande aux enfants de choisir un chant pour la semaine suivante : ils participent.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois moments pour intégrer un chant.</p>
+<p><strong>Ex. 2 :</strong> Pourquoi les routines chantées sont-elles utiles ?</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Accueil, transition, sieste (3 au choix).</p>
+<p><strong>2)</strong> Elles structurent le temps, rassurent, créent des repères.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Intégrer le chant au quotidien, c'est transformer chaque moment en occasion d'apprendre et de vivre ensemble.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Leçon 12 — Évaluer et valoriser les progrès musicaux",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment savoir si un enfant progresse en musique ? Faut-il noter la justesse ? »</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre l'évaluation musicale au préscolaire. Observer les progrès. Valoriser sans juger. Prérequis : leçons 1 à 11.</p></div>
+
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'évaluation musicale au préscolaire est formative et bienveillante : elle ne juge pas la performance, mais observe la participation, le plaisir, l'engagement, les progrès.</p>
+<p><strong>Ce qu'on observe :</strong> participation, mémorisation, rythme, justesse (progressive), plaisir, coopération.</p>
+<p><strong>Ce qu'on évite :</strong> classer les enfants, exiger la perfection, corriger brutalement.</p>
+<p><strong>Ce qu'on fait :</strong> observer, encourager, nommer les progrès, valoriser les productions, partager avec les familles.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Définitions</div>
+<p><strong>Évaluation formative :</strong> évaluation qui aide à progresser. <strong>Observation :</strong> regard attentif. <strong>Participation :</strong> implication. <strong>Justesse :</strong> capacité à chanter sur la bonne note. <strong>Valorisation :</strong> reconnaissance.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Méthodes et règles</div>
+<p>Observer chaque enfant : participe-t-il ? mémorise-t-il ? prend-il plaisir ? Encourager : « Tu chantes bien ! », « Tu as bien suivi le rythme ! ». Ne pas comparer : chaque enfant progresse à son rythme. Partager avec les familles : un petit spectacle, un enregistrement, une vidéo. Créer un climat de confiance.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Une éducatrice observe Amara : au début, elle ne chantait pas. Trois mois plus tard, elle chante avec le groupe, sourit, bouge. L'éducatrice note ses progrès, l'encourage, en parle aux parents. À la fin du trimestre, elle organise un petit spectacle de chant pour les familles. Chaque enfant participe selon ses moyens. Tous sont valorisés.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Pourquoi l'évaluation musicale doit-elle être formative ?</p>
+<p><strong>Ex. 2 :</strong> Cite trois façons de valoriser les progrès.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Parce qu'elle vise à encourager et à faire progresser, non à classer.</p>
+<p><strong>2)</strong> Encourager, partager avec les familles, organiser un spectacle (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'évaluation musicale est bienveillante et formative ; elle valorise les progrès et le plaisir.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Fiches Chants et comptines (2025) ; PNEM (2022).</div>
+    `
+},
+{
+    title: "Évaluation finale — Chants et comptines",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "Le chant est :", options: ["Une production vocale mélodique", "Un instrument", "Un jeu"], correct: 0 },
+{ text: "La comptine est :", options: ["Un roman", "Un court texte rimé et rythmé", "Une peinture"], correct: 1 },
+{ text: "Les comptines sont souvent accompagnées :", options: ["De calculs", "De silence", "De gestes"], correct: 2 },
+{ text: "Le chant développe :", options: ["Le langage, la mémoire, la socialisation", "Uniquement la mémoire", "La discipline"], correct: 0 },
+{ text: "La conscience phonologique est :", options: ["Un instrument", "La perception des sons de la langue", "Une danse"], correct: 1 },
+{ text: "Intégrer le chant aux routines permet :", options: ["De punir", "D'endormir", "De créer des repères"], correct: 2 },
+{ text: "Un enfant de 4 ans chante souvent faux parce que :", options: ["Son oreille et sa voix se développent", "Il est paresseux", "Il ne veut pas"], correct: 0 },
+{ text: "Il faut chanter avec l'enfant :", options: ["En criant", "À sa hauteur", "En silence"], correct: 1 },
+{ text: "Pour développer l'oreille musicale, on peut :", options: ["Interdire la musique", "Crier", "Faire écouter des sons variés"], correct: 2 },
+{ text: "Une comptine traditionnelle est :", options: ["Transmise par la tradition", "Inventée à l'école", "Écrite dans un livre"], correct: 0 },
+{ text: "Les comptines traditionnelles congolaises existent dans :", options: ["Une seule langue", "Toutes les langues du pays", "Aucune langue"], correct: 1 },
+{ text: "Transmettre les comptines traditionnelles permet de :", options: ["Oublier la culture", "Punir", "Valoriser le patrimoine"], correct: 2 },
+{ text: "Une chanson à gestes associe :", options: ["Parole, mélodie et mouvement", "Uniquement la parole", "Uniquement le mouvement"], correct: 0 },
+{ text: "Une ronde est :", options: ["Un instrument", "Une danse en cercle", "Un chant triste"], correct: 1 },
+{ text: "Les chansons à gestes développent :", options: ["Le silence", "L'isolement", "La coordination et la socialisation"], correct: 2 },
+{ text: "Une berceuse est :", options: ["Une chanson douce pour endormir", "Un chant de guerre", "Un instrument"], correct: 0 },
+{ text: "Les berceuses ont un effet :", options: ["Excitation", "Apaisant", "Punition"], correct: 1 },
+{ text: "Quand utiliser les berceuses ? :", options: ["En courant", "En criant", "À la sieste et au retour au calme"], correct: 2 },
+{ text: "Un instrument simple est :", options: ["Les maracas", "Le piano", "La guitare électrique"], correct: 0 },
+{ text: "Une maracas peut être fabriquée avec :", options: ["Du métal", "Une boîte et des graines", "De l'eau"], correct: 1 },
+{ text: "Les instruments simples servent à :", options: ["Punir", "Écrire", "Accompagner les chants"], correct: 2 },
+{ text: "La pulsation est :", options: ["Le battement régulier de la musique", "Un instrument", "Une danse"], correct: 0 },
+{ text: "Le rythme est :", options: ["Un son", "L'organisation des durées", "Une couleur"], correct: 1 },
+{ text: "Pour travailler le rythme, on peut :", options: ["Dormir", "Lire", "Marcher, taper, frapper"], correct: 2 },
+{ text: "Une activité de chant commence par :", options: ["Un rituel de mise en condition", "Un test", "Une punition"], correct: 0 },
+{ text: "La posture de l'enseignant doit être :", options: ["Autoritaire", "Bienveillante et enthousiaste", "Indifférente"], correct: 1 },
+{ text: "Les consignes doivent être :", options: ["Longues", "Compliquées", "Claires et simples"], correct: 2 },
+{ text: "Créer une comptine commence par :", options: ["Une structure rythmique simple", "Un calcul", "Un dessin"], correct: 0 },
+{ text: "Adapter une comptine, c'est :", options: ["La copier", "Changer un mot, un prénom, un lieu", "La supprimer"], correct: 1 },
+{ text: "Créer avec les enfants permet de :", options: ["Les punir", "Les ignorer", "Valoriser leur créativité"], correct: 2 },
+{ text: "Intégrer le chant au quotidien permet de :", options: ["Structurer le temps", "Punir", "Endormir"], correct: 0 },
+{ text: "Un moment propice au chant est :", options: ["La punition", "L'accueil", "Le silence"], correct: 1 },
+{ text: "Les routines chantées créent :", options: ["Du désordre", "Du bruit", "Des repères"], correct: 2 },
+{ text: "L'évaluation musicale doit être :", options: ["Formative et bienveillante", "Sanction", "Comparative"], correct: 0 },
+{ text: "Il faut éviter de :", options: ["Encourager", "Comparer les enfants", "Valoriser"], correct: 1 },
+{ text: "Une façon de valoriser est :", options: ["La punition", "L'ignorance", "Le spectacle"], correct: 2 }
+];
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"ComptinesMusique1","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"count":19,"sizeMo":16,"sizes":{"1":579264,"2":201984,"3":1320960,"4":1462080,"5":1336320,"6":187200,"7":1187136,"8":1098240,"9":1189824,"10":135552,"11":1104192,"12":1104768,"13":138048,"14":1157376,"15":1108608,"16":155136,"17":1103040,"18":1273728,"19":113664},"fallback":{"1":[["fr","Sommaire, Chants et comptines. Sommaire. Le chant et la comptine sont au cœur de la maternelle. Ils développent le langage, la mémoire, le rythme, la socialisation et la joie. Tu vas apprendre un répertoire de comptines et de chansons, les techniques pour les animer, et comment en créer avec les enfants, avec ta voix et les moyens du bord. Leçon 1, Qu'est-ce qu'un chant, une comptine? Leçon 2, Le rôle du chant et de la comptine dans le développement. Leçon 3, La voix et l'oreille musicale du jeune enfant. Leçon 4, Les comptines traditionnelles congolaises. Leçon 5, Les chansons à gestes et à danses. Leçon 6, Les berceuses et chansons calmes. Leçon 7, Les instruments de musique simples. Leçon 8, Le rythme et la pulsation. Leçon 9, Animer une activité de chant. Leçon 10, Créer et adapter des comptines. Leçon 11, Intégrer le chant dans les activités quotidiennes. Leçon 12, Évaluer et valoriser les progrès musicaux. Une évaluation finale de 36 questions couvre l'ensemble des leçons."]],"2":[["fr","Partie 1, Les fondements. Partie 1. Objectif de la partie: comprendre le rôle du chant et de la comptine, le développement musical de l'enfant, la voix et l'oreille. Leçons de cette partie. Leçon 1, Qu'est-ce qu'un chant, une comptine? Leçon 2, Le rôle du chant et de la comptine dans le développement. Leçon 3, La voix et l'oreille musicale du jeune enfant."]],"3":[["fr","Leçon 1, Qu'est-ce qu'un chant, une comptine? Situation. « Pourquoi les enfants chantent-ils à l'école maternelle? Qu'est-ce qu'une comptine? ». Objectifs. Définir le chant et la comptine. Distinguer leurs caractéristiques. Comprendre leur place à la maternelle. Prérequis: notions de pédagogie du préscolaire (cours n°36) et d'activités manuelles et d'éveil (n°38). Théorie. Le chant est une production vocale mélodique, souvent collective. Il peut être accompagné de gestes, de danses, d'instruments. La comptine est un court texte rimé et rythmé, souvent accompagné de gestes (comptines à gestes) ou de jeux (comptines de choix, de balancement). Elle est facile à mémoriser. Les deux sont inscrits au programme national de la maternelle (activités musicales, activités de langage, éveil artistique). Ils se distinguent par leur forme: le chant est mélodique, la comptine est plus parlée-rythmée. Mais la frontière est parfois floue (chansons-comptines). Définitions. Chant: production vocale mélodique. Comptine: court texte rimé et rythmé, souvent gestuel. Mélodie: suite de notes. Rythme: organisation des durées. Rime: sonorité finale répétée. Méthodes et règles. Partir de l'oralité: le chant et la comptine se transmettent par la voix, l'écoute, la répétition. Associer le geste: le geste aide la mémorisation et le plaisir. Répéter sans lasser: varier les modalités (chuchoter, chanter fort, frapper le rythme, mimer). Respecter le plaisir: ne pas transformer le chant en exercice de performance. Exemple. Une comptine à gestes comme « Tête, épaules, genoux et pieds » associe la parole, le geste et la mémoire du corps. L'enfant apprend en jouant. Une chanson comme « Frère Jacques » est un chant simple, répétitif, facile à mémoriser, qui peut être chanté en canon. Exercices. Ex. 1: Définis la comptine. Ex. 2: Quelle est la différence entre chant et comptine? Corrigé. 1) Un court texte rimé et rythmé, souvent accompagné de gestes. 2) Le chant est mélodique; la comptine est plus parlée-rythmée. À retenir. Chant et comptine sont des activités essentielles à la maternelle, à la fois ludiques et formatrices."]],"4":[["fr","Leçon 2, Le rôle du chant et de la comptine dans le développement. Situation. « Pourquoi chante-t-on avec les jeunes enfants? Qu'est-ce que cela leur apporte? ». Objectifs. Identifier les apports du chant et de la comptine. Comprendre leur rôle dans le développement global. Les intégrer aux apprentissages. Prérequis: leçon 1; notions de psychologie du développement (cours n°35). Théorie. Le chant et la comptine contribuent au développement global de l'enfant: Langage: enrichissement du vocabulaire, articulation, mémoire verbale, conscience phonologique. Cognitif: mémoire, attention, compréhension de séquences, de rimes, de structures répétitives. Affectif: plaisir, sécurité, expression des émotions, confiance en soi. Social: écoute, coopération, participation collective, respect des règles du groupe. Moteur: coordination, gestes associés aux paroles, rythme. Culturel: transmission du patrimoine, identité, ouverture aux langues. La recherche montre que les enfants qui chantent régulièrement développent de meilleures compétences langagières et une meilleure conscience phonologique, ce qui prépare à la lecture. Définitions. Développement global: ensemble des dimensions de la personne. Conscience phonologique: capacité à percevoir les sons de la langue. Mémoire verbale: mémoire des mots. Coopération: agir ensemble. Patrimoine: héritage culturel. Méthodes et règles. Intégrer le chant dans les routines: chant d'accueil, chant de transition, chant de fin de journée. Choisir des chants adaptés à l'âge: courts, répétitifs, gestuels. Créer un climat de plaisir: pas de performance, mais de la joie. Valoriser la participation de chaque enfant. Exemple. Un enfant apprend « Une souris verte ». Il mémorise les paroles, associe des gestes, rit. Il développe le langage, la mémoire, la motricité et le plaisir. Une classe chante ensemble chaque matin: les enfants apprennent à écouter les autres, à suivre le groupe, à coopérer. Exercices. Ex. 1: Cite trois apports du chant. Ex. 2: Pourquoi intégrer le chant aux routines? Corrigé. 1) Langage, mémoire, socialisation (3 au choix). 2) Pour créer des repères, favoriser la transition et développer des compétences. À retenir. Le chant et la comptine développent globalement l'enfant: langage, cognition, affect, social, motricité, culture."]],"5":[["fr","Leçon 3, La voix et l'oreille musicale du jeune enfant. Situation. « Comment un enfant apprend-il à chanter juste? Comment développer son oreille musicale? ». Objectifs. Connaître le développement vocal et auditif de l'enfant. Comprendre l'importance de l'écoute. Adapter la voix de l'adulte. Prérequis: leçons 1 et 2. Théorie. Voix: le nourrisson produit des sons (cris, gazouillis); vers 2-3 ans, il chante des fragments mélodiques; vers 4-5 ans, il chante des chansons simples, parfois faux, ce qui est normal; vers 6 ans, il commence à chanter plus juste. Oreille musicale: la perception des sons se développe par l'écoute, la discrimination (grave ou aigu, fort ou doux, rapide ou lent), la reproduction. Rôle de l'adulte: chanter avec l'enfant, à sa hauteur, sans forcer; créer un environnement sonore riche; faire écouter des sons variés. La justesse vient progressivement: ne pas corriger brutalement, chanter ensemble. Définitions. Voix: production sonore. Oreille musicale: capacité à percevoir les sons. Justesse: capacité à chanter sur la bonne note. Discrimination auditive: capacité à distinguer les sons. Environnement sonore: ensemble des sons autour de l'enfant. Méthodes et règles. Chanter avec l'enfant: à l'unisson, à sa hauteur. Ne pas forcer la justesse: elle vient avec le temps. Faire écouter: sons de la nature, instruments, voix. Jouer avec la voix: chuchoter, parler fort, imiter les animaux. Encourager: valoriser la participation, pas la performance. Exemple. Une éducatrice chante doucement avec un enfant de 3 ans. Elle adapte sa voix à la sienne. L'enfant chante approximativement, mais avec plaisir. Elle ne corrige pas. Peu à peu, il chantera plus juste. Elle fait aussi écouter des sons: un tambour, une cloche, un oiseau. Les enfants ferment les yeux et devinent. Exercices. Ex. 1: Pourquoi un enfant de 4 ans chante-t-il souvent faux? Ex. 2: Cite deux jeux pour développer l'écoute. Corrigé. 1) Parce que son oreille et sa voix se développent progressivement. 2) Deviner des sons, imiter des voix (2 au choix). À retenir. La voix et l'oreille se développent avec le temps, par l'écoute, le jeu et le plaisir."]],"6":[["fr","Partie 2, Le répertoire. Partie 2. Objectif de la partie: découvrir les comptines traditionnelles, les chansons à gestes, les berceuses. Leçons de cette partie. Leçon 4, Les comptines traditionnelles congolaises. Leçon 5, Les chansons à gestes et à danses. Leçon 6, Les berceuses et chansons calmes."]],"7":[["fr","Leçon 4, Les comptines traditionnelles congolaises. Situation. « Quelles comptines connaissaient nos grands-parents? Pourquoi les transmettre? ». Objectifs. Connaître le répertoire traditionnel congolais. Comprendre sa valeur culturelle. L'utiliser en classe. Prérequis: leçons 1 à 3. Théorie. Les comptines traditionnelles congolaises existent dans toutes les langues du pays: lingala, kikongo, swahili, tshiluba, et dans les langues locales. Elles sont liées à la vie quotidienne, aux jeux, aux fêtes, aux bercements. Types: comptines de jeu (pour choisir un joueur, pour sauter à la corde), comptines de balancement, comptines d'animaux, comptines de moisson, comptines de pluie. Valeur culturelle: transmission du patrimoine, identité, lien intergénérationnel, valorisation des langues locales. Valeur pédagogique: rythme, mémoire, langage, socialisation, plaisir. Définitions. Comptine traditionnelle: comptine transmise par la tradition. Patrimoine: héritage culturel. Langue locale: langue du milieu. Transmission: passage d'une génération à l'autre. Identité: sentiment d'appartenance. Méthodes et règles. Collecter les comptines auprès des familles, des anciens, de la communauté. Utiliser les langues locales, en lien avec le français. Respecter les variantes et les versions locales. Associer le geste, le rythme, le jeu. Valoriser la diversité culturelle de la classe. Exemple. Une comptine en lingala pour choisir un joueur rythme le jeu et décide qui commence. C'est une comptine traditionnelle. Une berceuse en kikongo transmet la douceur, la sécurité, l'amour. Elle se chante pour endormir les bébés. Exercices. Ex. 1: Cite deux types de comptines traditionnelles. Ex. 2: Pourquoi transmettre les comptines traditionnelles? Corrigé. 1) Comptines de jeu, berceuses (2 au choix). 2) Pour valoriser le patrimoine, l'identité et les langues locales. À retenir. Les comptines traditionnelles congolaises sont un trésor culturel et pédagogique à transmettre."]],"8":[["fr","Leçon 5, Les chansons à gestes et à danses. Situation. « Pourquoi les enfants aiment-ils les chansons à gestes? Qu'est-ce que cela leur apporte? ». Objectifs. Comprendre l'intérêt des chansons à gestes. En connaître quelques-unes. Les animer. Prérequis: leçons 1 à 4. Théorie. Les chansons à gestes associent la parole, la mélodie et le mouvement: mimer, frapper des mains, sauter, tourner. Elles développent la coordination, la motricité globale, la mémoire, la socialisation, le plaisir. Exemples: « Savez-vous planter les choux? », « Sur le pont d'Avignon », « Jean Petit qui danse », « La danse des canards », et de nombreuses chansons traditionnelles congolaises. Les danses collectives (rondes, farandoles) renforcent le sentiment d'appartenance et la coopération. Définitions. Chanson à gestes: chanson avec mouvements associés. Ronde: danse en cercle. Mime: imitation par gestes. Coordination: harmonie des mouvements. Motricité globale: mouvements du corps. Méthodes et règles. Apprendre d'abord la chanson sans gestes. Ajouter les gestes progressivement, un par un. Répéter en variant le rythme (lent, rapide). Laisser les enfants proposer des gestes. Créer un climat de plaisir et de jeu. Exemple. « Jean Petit qui danse »: les enfants chantent et dansent en touchant les parties du corps. Ils développent la coordination et la connaissance du corps. Une ronde congolaise: les enfants se tiennent par la main, tournent, chantent. Ils apprennent à coopérer et à suivre le groupe. Exercices. Ex. 1: Cite deux chansons à gestes. Ex. 2: Pourquoi les chansons à gestes sont-elles utiles? Corrigé. 1) « Jean Petit qui danse », « Sur le pont d'Avignon » (2 au choix). 2) Elles développent la coordination, la mémoire et la socialisation. À retenir. Les chansons à gestes et à danses associent plaisir, mouvement et apprentissage."]],"9":[["fr","Leçon 6, Les berceuses et chansons calmes. Situation. « Pourquoi chante-t-on des berceuses aux bébés? Quel effet ont-elles sur les enfants? ». Objectifs. Comprendre le rôle des berceuses. En connaître quelques-unes. Créer un moment de calme. Prérequis: leçons 1 à 5. Théorie. Les berceuses sont des chansons douces, souvent chantées pour endormir, calmer, rassurer. Elles existent dans toutes les cultures. Elles ont un effet apaisant: elles ralentissent le rythme cardiaque, favorisent le sommeil, créent un sentiment de sécurité. Moments d'utilisation: sieste, retour au calme, moment difficile (pleurs, conflits), transition. Exemples: « Dodo, l'enfant do », « Fais dodo », berceuses congolaises en lingala, kikongo, swahili. Rôle de l'adulte: voix douce, lente, rassurante; gestes tendres; présence. Définitions. Berceuse: chanson douce pour endormir. Apaisement: retour au calme. Sécurité affective: sentiment d'être protégé. Transition: passage d'un moment à un autre. Voix douce: voix calme. Méthodes et règles. Choisir des berceuses courtes, simples. Chanter doucement, lentement. Créer un rituel: la berceuse du coucher, du retour au calme. Instaurer un climat de sécurité: lumière douce, calme, voix basse. Respecter le sommeil de chaque enfant. Exemple. À la sieste, l'éducatrice chante une berceuse douce. Les enfants se calment, ferment les yeux. La berceuse crée un rituel rassurant. Après une dispute, elle chante une chanson calme pour apaiser le groupe. Les enfants respirent, se détendent. Exercices. Ex. 1: Qu'est-ce qu'une berceuse? Ex. 2: Quand utiliser les berceuses? Corrigé. 1) Une chanson douce pour endormir et rassurer. 2) Sieste, retour au calme, transition, moment difficile. À retenir. Les berceuses sont des chansons du calme et de la sécurité affective; elles sont un rituel précieux à la maternelle."]],"10":[["fr","Partie 3, Techniques et instruments. Partie 3. Objectif de la partie: utiliser des instruments simples et travailler le rythme. Leçons de cette partie. Leçon 7, Les instruments de musique simples. Leçon 8, Le rythme et la pulsation."]],"11":[["fr","Leçon 7, Les instruments de musique simples. Situation. « Comment accompagner les chants quand on n'a pas d'instruments coûteux? Comment en fabriquer? ». Objectifs. Connaître les instruments simples. En fabriquer. Les utiliser en classe. Prérequis: leçons 1 à 6. Théorie. Les instruments simples sont accessibles et adaptés aux jeunes enfants: maracas, tambourins, bâtons de rythme, claves, grelots, hochets, sifflets, flûtes simples. Fabrication artisanale: maracas avec des boîtes et des graines, tambourin avec une boîte et du papier, bâtons avec des branches, hochets avec des bouteilles. Usage: accompagner les chants, marquer le rythme, créer des ambiances, favoriser l'écoute. Précautions: instruments adaptés à l'âge, non dangereux, non bruyants à l'excès. Définitions. Instrument de musique: objet qui produit des sons. Maracas: instrument à secouer. Tambourin: instrument à frapper. Rythme: organisation des durées. Instrument artisanal: fabriqué maison. Méthodes et règles. Fabriquer avec les enfants (activité manuelle). Explorer les sons: fort ou doux, rapide ou lent, sec ou long. Accompagner les chants: l'instrument soutient la voix. Alterner: moments avec instruments, moments sans. Ranger après usage. Exemple. L'éducatrice fabrique des maracas avec des boîtes et des graines. Les enfants les décorent, puis les secouent en rythme pendant un chant. Ils développent le rythme et le plaisir. Elle utilise un tambourin pour marquer la pulsation: les enfants frappent en même temps, le groupe est synchronisé. Exercices. Ex. 1: Cite trois instruments simples. Ex. 2: Comment fabriquer une maracas? Corrigé. 1) Maracas, tambourin, bâtons (3 au choix). 2) Avec une boîte et des graines. À retenir. Les instruments simples, souvent fabriqués, enrichissent les activités musicales sans coût élevé."]],"12":[["fr","Leçon 8, Le rythme et la pulsation. Situation. « Pourquoi certains enfants tapent-ils du pied en chantant? Qu'est-ce que la pulsation? ». Objectifs. Comprendre le rythme et la pulsation. Les travailler avec les enfants. Les intégrer aux chants. Prérequis: leçons 1 à 7. Théorie. La pulsation est le battement régulier de la musique, comme un cœur qui bat. On la ressent en tapant du pied, des mains, en marchant. Le rythme est l'organisation des durées: rapide ou lent, long ou court, régulier ou irrégulier. La pulsation est la base du rythme. Les enfants la ressentent d'abord dans leur corps, avant de la comprendre. Activités: marcher en rythme, taper des mains, frapper des instruments, dire des comptines rythmées. Définitions. Pulsation: battement régulier. Rythme: organisation des durées. Tempo: vitesse de la pulsation. Syncope: accent déplacé. Mesure: groupement de pulsations. Méthodes et règles. Ressentir la pulsation dans le corps: marcher, taper des pieds, balancer les bras. Utiliser des comptines rythmées: « Un, deux, trois, nous irons au bois ». Varier le tempo: lent, rapide, très rapide. Jouer avec des instruments: frapper en même temps. Observer: l'enfant qui bat la mesure avec son corps. Exemple. L'éducatrice tape la pulsation sur un tambourin. Les enfants marchent en rythme, puis frappent dans leurs mains. Ils ressentent la pulsation dans leur corps. Elle propose un jeu: « Frappez trois fois vite, trois fois lent ». Les enfants expérimentent le tempo. Exercices. Ex. 1: Qu'est-ce que la pulsation? Ex. 2: Comment travailler le rythme avec les enfants? Corrigé. 1) Le battement régulier de la musique. 2) En marchant, tapant, frappant des instruments, disant des comptines. À retenir. La pulsation et le rythme se vivent dans le corps; ils sont la base de toute activité musicale."]],"13":[["fr","Partie 4, Animer et créer. Partie 4. Objectif de la partie: animer une activité de chant et créer des comptines. Leçons de cette partie. Leçon 9, Animer une activité de chant. Leçon 10, Créer et adapter des comptines."]],"14":[["fr","Leçon 9, Animer une activité de chant. Situation. « Comment animer un chant avec 20 enfants? Comment capter leur attention? ». Objectifs. Connaître les étapes d'une activité de chant. Adopter une posture adaptée. Gérer le groupe. Prérequis: leçons 1 à 8. Théorie. Étapes d'une activité de chant: Mise en condition: rituel, silence, écoute. Découverte: faire écouter la chanson, la fredonner. Apprentissage: paroles, mélodie, gestes, progressivement. Pratique: chanter ensemble, varier (fort ou doux, lent ou rapide). Création: ajouter des gestes, des instruments, des variations. Clôture: un dernier chant, un retour au calme. Posture de l'enseignant: voix claire, regard, gestes, enthousiasme, bienveillance. Gestion du groupe: position en cercle, participation de tous, encouragement. Définitions. Rituel: activité répétée. Fredonner: chanter à bouche fermée. Variation: modification. Clôture: fin. Posture: attitude. Méthodes et règles. Préparer la séance (chanson, gestes, instruments). Capter l'attention par un rituel. Avancer progressivement: une phrase à la fois. Valoriser chaque enfant. Terminer calmement. Exemple. L'éducatrice commence par un rituel (« On fait le silence, on écoute »). Elle fredonne une comptine. Les enfants répètent. Elle ajoute des gestes. Elle propose de chanter fort, puis doucement. La séance dure 15 minutes. Elle encourage chaque enfant, sourit, regarde. Les enfants participent avec plaisir. Exercices. Ex. 1: Cite trois étapes d'une activité de chant. Ex. 2: Quelle posture adopter? Corrigé. 1) Mise en condition, apprentissage, pratique (3 au choix). 2) Voix claire, bienveillance, enthousiasme. À retenir. Animer un chant exige préparation, structure et bienveillance."]],"15":[["fr","Leçon 10, Créer et adapter des comptines. Situation. « Comment inventer une comptine? Comment adapter une comptine à la classe, à la saison, à un thème? ». Objectifs. Comprendre la création de comptines. Adapter des comptines existantes. Créer avec les enfants. Prérequis: leçons 1 à 9. Théorie. Créer une comptine: partir d'une structure rythmique simple, d'une rime, d'un thème (animaux, couleurs, parties du corps, saisons, événements). Adapter une comptine: changer les mots (prénoms des enfants, lieux, aliments), changer le rythme, ajouter des gestes. Créer avec les enfants: recueillir leurs idées, leurs mots, leurs gestes; construire ensemble. Créer permet de personnaliser l'apprentissage, valoriser la créativité, renforcer l'appartenance au groupe. Définitions. Création: production nouvelle. Adaptation: modification. Structure rythmique: organisation du rythme. Rime: sonorité finale. Improvisation: création spontanée. Méthodes et règles. Partir d'une comptine connue. Changer un mot, un prénom, un lieu. Ajouter des gestes, des instruments. Improviser avec les enfants: « Et si on mettait ton prénom? ». Valoriser les trouvailles. Exemple. L'éducatrice adapte « Une souris verte » en remplaçant « souris » par le prénom d'un enfant. Les enfants rient, participent, se sentent concernés. Elle crée une comptine sur les couleurs: « Rouge, rouge, rouge comme… » et les enfants complètent. Exercices. Ex. 1: Comment adapter une comptine? Ex. 2: Pourquoi créer avec les enfants? Corrigé. 1) En changeant un mot, un prénom, un lieu, en ajoutant des gestes. 2) Pour valoriser leur créativité, personnaliser l'apprentissage, renforcer l'appartenance. À retenir. Créer et adapter des comptines, c'est donner vie à la musique et à la langue avec les enfants."]],"16":[["fr","Partie 5, Intégrer et évaluer. Partie 5. Objectif de la partie: intégrer le chant au quotidien et évaluer les progrès. Leçons de cette partie. Leçon 11, Intégrer le chant dans les activités quotidiennes. Leçon 12, Évaluer et valoriser les progrès musicaux."]],"17":[["fr","Leçon 11, Intégrer le chant dans les activités quotidiennes. Situation. « Le chant, c'est seulement à la séance de musique? Comment l'intégrer à toute la journée? ». Objectifs. Comprendre l'intérêt d'intégrer le chant au quotidien. Connaître les moments propices. Créer des routines chantées. Prérequis: leçons 1 à 10. Théorie. Le chant peut rythmer toute la journée de la maternelle: Accueil: chant de bienvenue. Transition: chant de rangement, de lavage des mains. Repas: chant de gratitude, comptine de table. Sieste: berceuse. Retour au calme: chanson douce. Fin de journée: chant d'au revoir. Les routines chantées structurent le temps, rassurent, créent des repères. Bénéfices: langage, mémoire, rythme, plaisir, cohésion, gestion du groupe. Définitions. Routine: habitude. Transition: passage. Repère: point stable. Cohésion: unité du groupe. Gestion du groupe: organisation des enfants. Méthodes et règles. Associer chaque moment à un chant. Répéter les chants pour qu'ils deviennent des rituels. Varier les chants selon les moments (calmes ou actifs). Impliquer les enfants: ils choisissent, proposent. Créer un répertoire de la classe. Exemple. Une éducatrice a instauré un chant pour le rangement, un pour le lavage des mains, une berceuse pour la sieste. Les enfants savent ce qui va se passer. Le groupe est calme, structuré. Chaque vendredi, elle demande aux enfants de choisir un chant pour la semaine suivante: ils participent. Exercices. Ex. 1: Cite trois moments pour intégrer un chant. Ex. 2: Pourquoi les routines chantées sont-elles utiles? Corrigé. 1) Accueil, transition, sieste (3 au choix). 2) Elles structurent le temps, rassurent, créent des repères. À retenir. Intégrer le chant au quotidien, c'est transformer chaque moment en occasion d'apprendre et de vivre ensemble."]],"18":[["fr","Leçon 12, Évaluer et valoriser les progrès musicaux. Situation. « Comment savoir si un enfant progresse en musique? Faut-il noter la justesse? ». Objectifs. Comprendre l'évaluation musicale au préscolaire. Observer les progrès. Valoriser sans juger. Prérequis: leçons 1 à 11. Théorie. L'évaluation musicale au préscolaire est formative et bienveillante: elle ne juge pas la performance, mais observe la participation, le plaisir, l'engagement, les progrès. Ce qu'on observe: participation, mémorisation, rythme, justesse (progressive), plaisir, coopération. Ce qu'on évite: classer les enfants, exiger la perfection, corriger brutalement. Ce qu'on fait: observer, encourager, nommer les progrès, valoriser les productions, partager avec les familles. Définitions. Évaluation formative: évaluation qui aide à progresser. Observation: regard attentif. Participation: implication. Justesse: capacité à chanter sur la bonne note. Valorisation: reconnaissance. Méthodes et règles. Observer chaque enfant: participe-t-il? mémorise-t-il? prend-il plaisir? Encourager: « Tu chantes bien! », « Tu as bien suivi le rythme! ». Ne pas comparer: chaque enfant progresse à son rythme. Partager avec les familles: un petit spectacle, un enregistrement, une vidéo. Créer un climat de confiance. Exemple. Une éducatrice observe Amara: au début, elle ne chantait pas. Trois mois plus tard, elle chante avec le groupe, sourit, bouge. L'éducatrice note ses progrès, l'encourage, en parle aux parents. À la fin du trimestre, elle organise un petit spectacle de chant pour les familles. Chaque enfant participe selon ses moyens. Tous sont valorisés. Exercices. Ex. 1: Pourquoi l'évaluation musicale doit-elle être formative? Ex. 2: Cite trois façons de valoriser les progrès. Corrigé. 1) Parce qu'elle vise à encourager et à faire progresser, non à classer. 2) Encourager, partager avec les familles, organiser un spectacle (3 au choix). À retenir. L'évaluation musicale est bienveillante et formative; elle valorise les progrès et le plaisir."]],"19":[["fr","Évaluation finale, Chants et comptines. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

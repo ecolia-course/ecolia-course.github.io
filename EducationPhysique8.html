@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+
+<html data-theme="vert" lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>ECOLIA — Éducation physique</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Éducation physique";
+const slides = [
+{
+    title: "Sommaire général — Éducation physique 8e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Programme</div>
+<p>Ce fichier couvre les 16 leçons d'Éducation physique de la 8e année de l'éducation de base en RDC, organisées en un parcours continu.</p>
+<ul>
+<li><strong>Objectifs, échauffement, coordination et endurance</strong> : leçons 1 à 4</li>
+<li><strong>Vitesse, sauts, lancers, renforcement et souplesse</strong> : leçons 5 à 9</li>
+<li><strong>Jeux collectifs et sports avec ballon</strong> : leçons 10 à 12</li>
+<li><strong>Athlétisme et gymnastique</strong> : leçons 13 et 14</li>
+<li><strong>Hygiène, sécurité et organisation sportive</strong> : leçons 15 et 16</li>
+</ul>
+<p>L'évaluation finale de 32 questions couvre l'ensemble du programme.</p>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'éducation physique développe la santé, la motricité, la coopération et la discipline. Les activités sont adaptées aux capacités des élèves et aux conditions de pratique.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif d'éducation physique 8e année (MEPST/DIPROMAD). Wikimedia Commons pour les illustrations.</div>
+    `
+},
+{
+    title: "Leçon 1 : L'éducation physique et ses objectifs",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans une école de Kinshasa, les élèves participent à une séance d'éducation physique. Le professeur explique que cette matière développe le corps, la santé et l'esprit d'équipe. Les élèves découvrent les bénéfices de l'activité physique régulière.</p></div>
+<img alt="Anneaux olympiques, symbole du sport et de l'effort physique" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Olympic_rings_without_rims.svg?width=700" data-image-id="EP8_1">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Symbole du sport — Wikimedia Commons : Olympic_rings_without_rims.svg.</p>
+<h3>1. Les objectifs de l'éducation physique</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'éducation physique vise à développer la santé, les capacités motrices (courir, sauter, lancer), la coopération, la discipline et le respect des règles. Elle contribue à l'équilibre physique et mental.</p></div>
+<h3>2. Les bénéfices de l'activité physique</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Une activité physique régulière renforce le cœur, les muscles et les os, améliore la respiration, réduit le stress et favorise la concentration. Elle aide aussi à prévenir certaines maladies.</p></div>
+<h3>3. La sécurité et le respect</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Toute activité physique doit se dérouler dans un espace sécurisé, avec une tenue adaptée et le respect des consignes. Chacun participe selon ses capacités, sans se moquer des autres.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Un élève qui pratique une activité physique régulière améliore son endurance en quelques semaines. Il dort mieux, se concentre davantage en classe et se sent plus énergique. Ces bénéfices se cumulent avec la pratique régulière.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'éducation physique développe la santé, la motricité et la coopération. L'activité physique régulière a des bénéfices physiques et mentaux. La sécurité et le respect sont essentiels.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Organisation mondiale de la santé (OMS). Wikimedia Commons : Olympic_rings_without_rims.svg.</div>
+    `
+},
+{
+    title: "Leçon 2 : L'échauffement et le retour au calme",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Avant une séance de sport à Lubumbashi, le professeur demande aux élèves de marcher, puis de mobiliser leurs articulations. En fin de séance, il les guide dans un retour au calme. Les élèves apprennent à préparer et à récupérer.</p></div>
+<img alt="Ballon de basketball, support d'activités d'échauffement" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Basketball.png?width=700" data-image-id="EP8_2">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Ballon de basketball — Wikimedia Commons : Basketball.png.</p>
+<h3>1. L'échauffement</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'échauffement prépare le corps à l'effort. Il comprend une mise en train (marche rapide, jogging léger) et des mobilisations articulaires (épaules, hanches, chevilles, genoux). Il augmente la température corporelle et réduit le risque de blessure.</p></div>
+<h3>2. La mobilisation articulaire</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On fait tourner doucement les articulations : épaules, poignets, hanches, genoux, chevilles. Les mouvements sont lents et contrôlés, sans forcer. On termine par quelques accélérations progressives.</p></div>
+<h3>3. Le retour au calme</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>En fin de séance, le retour au calme permet au corps de récupérer. On ralentit progressivement, on marche, on respire profondément et on étire doucement les muscles sollicités.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Routine d'échauffement : 2 minutes de marche rapide, 10 rotations d'épaules, 10 rotations de hanches, 10 flexions de genoux, 5 accélérations sur 10 mètres. Routine de retour au calme : 2 minutes de marche lente, respiration profonde, étirements des jambes et des bras.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'échauffement prépare le corps et réduit le risque de blessure. La mobilisation articulaire se fait en douceur. Le retour au calme favorise la récupération.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Basketball.png.</div>
+    `
+},
+{
+    title: "Leçon 3 : La posture, l'équilibre et la coordination",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans la cour d'une école de Bukavu, les élèves suivent un parcours moteur : marcher sur une ligne, tenir en équilibre sur un pied, lancer et rattraper un ballon. Ils apprennent à coordonner leurs mouvements.</p></div>
+<img alt="Corps humain avec ses parties principales" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Human_body_features-en.svg?width=700" data-image-id="EP8_3">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Corps humain — Wikimedia Commons : Human_body_features-en.svg.</p>
+<h3>1. La posture</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Une bonne posture aligne la tête, les épaules, le bassin et les pieds. Elle protège le dos et facilite les mouvements. On la travaille par des exercices simples : se tenir droit, regarder devant soi, relâcher les épaules.</p></div>
+<h3>2. L'équilibre</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'équilibre est la capacité à maintenir une position stable. On le travaille en tenant sur un pied, en marchant sur une ligne ou en restant immobile les yeux fermés. Ces exercices renforcent les chevilles et la concentration.</p></div>
+<h3>3. La coordination</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La coordination est la capacité à réaliser des mouvements harmonieux avec plusieurs parties du corps. Les exercices de coordination combinent les bras et les jambes, la marche et le lancer, ou la course et le saut.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Parcours moteur : marcher sur une ligne droite (équilibre), faire trois sauts sur un pied (coordination), lancer une balle dans un panier (précision), revenir en courant (endurance). Chaque étape sollicite une capacité différente.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La posture aligne le corps et protège le dos. L'équilibre se travaille par des exercices de stabilité. La coordination combine plusieurs mouvements.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Human_body_features-en.svg.</div>
+    `
+},
+{
+    title: "Leçon 4 : L'endurance et l'effort physique",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Un professeur de Kisangani organise une course autour du terrain. Les élèves alternent marche et course à allure modérée. Ils apprennent à gérer leur souffle et à récupérer après l'effort.</p></div>
+<img alt="Ballon de football utilisé lors d'activités d'endurance" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Soccerball.svg?width=700" data-image-id="EP8_4">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Activité d'endurance — Wikimedia Commons : Soccerball.svg.</p>
+<h3>1. L'endurance</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'endurance est la capacité à maintenir un effort physique sur une longue durée. Elle dépend du cœur, des poumons et des muscles. On la développe par des efforts continus et modérés.</p></div>
+<h3>2. La respiration et l'allure</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Pendant l'effort, on respire régulièrement, par le nez et la bouche. On choisit une allure qui permet de parler sans être essoufflé. On ajuste l'allure à ses capacités, sans forcer.</p></div>
+<h3>3. La récupération</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Après un effort, on ralentit progressivement. On marche, on respire profondément, on s'étire doucement. La récupération permet au corps de retrouver son état normal et prépare la séance suivante.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Course autour du terrain : 1 minute de marche rapide, puis 1 minute de course légère. On répète cette alternance 5 fois. À la fin, on marche 2 minutes pour récupérer. Cette méthode développe l'endurance sans épuiser l'élève.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'endurance se développe par des efforts continus et modérés. La respiration et l'allure sont adaptées à l'effort. La récupération est indispensable après l'exercice.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Soccerball.svg.</div>
+    `
+},
+{
+    title: "Leçon 5 : La vitesse et le temps de réaction",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Sur un terrain de Kinshasa, les élèves s'alignent pour une course courte. Au signal du professeur, ils démarrent le plus vite possible. Ils apprennent à réagir rapidement et à maîtriser leur course.</p></div>
+<img alt="Pictogramme d'athlétisme illustrant la course rapide" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Athletics_pictogram.svg?width=700" data-image-id="EP8_5">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Course rapide — Wikimedia Commons : Athletics_pictogram.svg.</p>
+<h3>1. Le temps de réaction</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Le temps de réaction est le délai entre un signal (coup de sifflet, claquement) et le début du mouvement. On l'améliore par des exercices de départ au signal, dans différentes positions.</p></div>
+<h3>2. La course rapide</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La course rapide se fait sur une courte distance (20 à 40 m). On démarre vite, on court en ligne droite, on regarde devant soi. On ralentit progressivement après l'arrivée.</p></div>
+<h3>3. La maîtrise et la sécurité</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On court sur une surface dégagée et plane. On évite les obstacles. On ne pousse pas les autres. On s'arrête progressivement pour éviter les chutes.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Exercice : les élèves sont alignés derrière une ligne. Au signal, ils courent sur 30 mètres. On compare les temps avec un chronomètre. On répète l'exercice en variant les positions de départ (debout, assis, allongé).</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le temps de réaction se travaille par des départs au signal. La course rapide se fait sur une courte distance. La sécurité et la maîtrise sont essentielles.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Athletics_pictogram.svg.</div>
+    `
+},
+{
+    title: "Leçon 6 : Les sauts et la détente",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans une zone de réception aménagée à Lubumbashi, les élèves s'entraînent au saut en longueur. Ils apprennent à prendre leur impulsion, à s'envoler et à retomber en équilibre.</p></div>
+<img alt="Croix verte, symbole de sécurité et de santé" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Green_cross.svg?width=700" data-image-id="EP8_6">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Sécurité et santé — Wikimedia Commons : Green_cross.svg.</p>
+<h3>1. L'impulsion</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'impulsion est le moment où l'on pousse sur ses jambes pour s'envoler. On fléchit les genoux, on balance les bras et on pousse fort sur les deux pieds (saut en longueur) ou sur un pied (saut en hauteur).</p></div>
+<h3>2. L'envol et la réception</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Pendant l'envol, on garde l'équilibre. À la réception, on fléchit les genoux pour amortir le choc, on garde les pieds écartés à largeur de bassin et on regarde devant soi.</p></div>
+<h3>3. La sécurité</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On saute sur une surface adaptée (sable, tapis, herbe). On vérifie l'absence d'obstacles. On saute un élève à la fois. On ne saute pas sur du béton ou du sol dur.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Saut en longueur : l'élève court sur 10 mètres, prend son impulsion sur un pied, s'envole, retombe sur les deux pieds dans la zone de réception. On mesure la distance entre la ligne d'impulsion et le point de réception.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'impulsion propulse le corps vers l'avant ou le haut. La réception se fait en fléchissant les genoux. La sécurité impose une surface adaptée et l'absence d'obstacles.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Green_cross.svg.</div>
+    `
+},
+{
+    title: "Leçon 7 : Les lancers et la précision",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans un atelier de précision à Kinshasa, les élèves lancent une balle souple vers une cible. Ils apprennent à doser leur force et à viser avec précision.</p></div>
+<img alt="Ballon utilisé pour les exercices de lancer" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Volleyball_(ball).svg?width=700" data-image-id="EP8_7">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Balle de lancer — Wikimedia Commons : Volleyball_(ball).svg.</p>
+<h3>1. Le geste de lancer</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Le lancer se fait avec tout le corps : on place un pied en avant, on recule le bras, on pivote le buste, puis on projette le bras vers l'avant en visant la cible.</p></div>
+<h3>2. Le dosage de la force</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La force du lancer doit être adaptée à la distance de la cible. Trop fort, le projectile dépasse la cible ; trop faible, il n'atteint pas. L'entraînement permet d'ajuster ce dosage.</p></div>
+<h3>3. La sécurité</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On lance dans une direction dégagée. On ne lance jamais vers une personne. On utilise un matériel souple et léger. On attend le signal avant de récupérer le projectile.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Atelier de précision : une cible est placée à 5 mètres. L'élève lance une balle souple en visant le centre. Après 5 essais, on compte le nombre de tirs réussis. On augmente progressivement la distance.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le lancer mobilise tout le corps. La force est adaptée à la distance. La sécurité impose une direction dégagée et un matériel souple.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Volleyball_(ball).svg.</div>
+    `
+},
+{
+    title: "Leçon 8 : Les exercices de renforcement musculaire adaptés",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans un circuit moteur à Kinshasa, les élèves réalisent des squats, des gainages et des mouvements des bras. Ils apprennent à renforcer leurs muscles avec leur propre poids.</p></div>
+<img alt="Pictogramme de gymnastique illustrant le renforcement musculaire" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Gymnastics_pictogram.svg?width=700" data-image-id="EP8_8">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Renforcement musculaire — Wikimedia Commons : Gymnastics_pictogram.svg.</p>
+<h3>1. La force fonctionnelle</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La force fonctionnelle est la capacité à produire un effort utile dans les gestes de la vie quotidienne. Elle se travaille par des exercices comme les squats, les fentes, les pompes adaptées et le gainage.</p></div>
+<h3>2. Le contrôle du mouvement</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Chaque exercice doit être exécuté lentement et avec une technique correcte. On contrôle la descente et la montée, on garde le dos droit, on respire régulièrement.</p></div>
+<h3>3. La progression</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On commence par peu de répétitions, puis on augmente progressivement. On respecte les limites de son corps. On fait des pauses entre les séries.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Circuit : 10 squats, 10 secondes de gainage, 10 mouvements de bras. On répète le circuit 3 fois, avec 1 minute de repos entre les séries. On augmente progressivement le nombre de répétitions.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le renforcement musculaire utilise le poids du corps. La technique et le contrôle priment sur la quantité. La progression est lente et respecte les limites de chacun.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Gymnastics_pictogram.svg.</div>
+    `
+},
+{
+    title: "Leçon 9 : La souplesse et la mobilité",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>En fin de séance à Bukavu, les élèves effectuent des étirements doux. Ils apprennent à améliorer leur souplesse et leur mobilité articulaire.</p></div>
+<img alt="Pictogramme de handball illustrant la mobilité des bras" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Handball_pictogram.svg?width=700" data-image-id="EP8_9">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Mobilité — Wikimedia Commons : Handball_pictogram.svg.</p>
+<h3>1. La souplesse</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La souplesse est l'amplitude des mouvements articulaires. Elle dépend des muscles et des articulations. On l'entretient par des étirements réguliers, doux et sans douleur.</p></div>
+<h3>2. La mobilité articulaire</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La mobilité est la capacité d'une articulation à bouger dans toute son amplitude. On la travaille par des rotations lentes, des cercles avec les bras, des flexions et extensions contrôlées.</p></div>
+<h3>3. Les étirements sans douleur</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On étire un muscle jusqu'à ressentir une légère tension, jamais de douleur. On maintient la position 15 à 30 secondes, on respire et on relâche. On étire les principaux groupes musculaires : jambes, dos, épaules.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Routine de mobilité : 10 rotations d'épaules, 10 cercles de bras, 10 flexions latérales du buste, 10 rotations de chevilles. Routine d'étirements : 20 secondes d'étirement des ischio-jambiers, 20 secondes des mollets, 20 secondes du dos.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La souplesse et la mobilité s'entretiennent par des exercices réguliers. Les étirements sont doux et sans douleur. Ils améliorent la posture et réduisent les tensions.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Handball_pictogram.svg.</div>
+    `
+},
+{
+    title: "Leçon 10 : Les jeux collectifs et la coopération",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans la cour d'une école de Kinshasa, deux équipes s'affrontent dans un jeu collectif. Les élèves apprennent à se faire des passes, à se démarquer et à coopérer pour marquer.</p></div>
+<img alt="Terrain de basketball avec ses lignes de jeu" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Basketball_court_with_measurements.svg?width=700" data-image-id="EP8_10">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Terrain de jeu collectif — Wikimedia Commons : Basketball_court_with_measurements.svg.</p>
+<h3>1. Les règles communes</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Un jeu collectif repose sur des règles connues et acceptées : nombre de joueurs, terrain, durée, façons de marquer. Les règles garantissent l'équité et la sécurité.</p></div>
+<h3>2. La coopération</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La coopération consiste à jouer ensemble pour atteindre un objectif commun. Elle implique la communication, le démarquage, les passes et le soutien entre coéquipiers.</p></div>
+<h3>3. L'esprit d'équipe</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>L'esprit d'équipe, c'est respecter ses partenaires et ses adversaires, accepter la défaite et féliciter les autres. On ne se moque pas des erreurs, on encourage.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Jeu de passes : deux équipes de 5 joueurs. Le but est de se faire 10 passes consécutives sans que l'adversaire intercepte le ballon. On tourne les rôles après chaque partie. Le jeu développe la coopération et la communication.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les jeux collectifs reposent sur des règles communes. La coopération et la communication sont essentielles. L'esprit d'équipe repose sur le respect et l'encouragement.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Wikimedia Commons : Basketball_court_with_measurements.svg.</div>
+    `
+},
+{
+    title: "Leçon 11 : Le football : règles et gestes fondamentaux",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Sur un terrain adapté de Lubumbashi, les élèves jouent un match de football. Ils apprennent à contrôler le ballon, à faire des passes et à respecter les règles.</p></div>
+<img alt="Terrain de football avec ses lignes et zones" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Football_pitch_(soccer)_template.svg?width=700" data-image-id="EP8_11">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Terrain de football — Wikimedia Commons : Football_pitch_(soccer)_template.svg.</p>
+<h3>1. Les gestes fondamentaux</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Les gestes de base au football sont : le contrôle du ballon (pied, cuisse, poitrine), la passe (intérieur ou extérieur du pied), la conduite de balle et le tir. On apprend à maîtriser ces gestes avant de jouer.</p></div>
+<h3>2. Les règles de base</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Chaque équipe compte 11 joueurs (ou moins en version réduite). On marque un but en faisant passer le ballon entre les poteaux. Le gardien peut utiliser les mains dans sa surface. Les autres joueurs utilisent les pieds, la tête et le corps.</p></div>
+<h3>3. Le fair-play</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Le fair-play, c'est respecter les règles, l'arbitre et les adversaires. On ne bouscule pas, on ne triche pas, on accepte les décisions. On félicite l'adversaire à la fin du match.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Atelier de passes : deux élèves à 5 mètres l'un de l'autre. L'un passe avec l'intérieur du pied, l'autre contrôle et repasse. On répète 20 fois, puis on change de partenaire. On augmente la distance progressivement.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le football repose sur des gestes techniques (contrôle, passe, tir) et des règles précises. Le fair-play est essentiel. On apprend les gestes avant de jouer un match.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Fédération internationale de football association (FIFA). Wikimedia Commons : Football_pitch_(soccer)_template.svg.</div>
+    `
+},
+{
+    title: "Leçon 12 : Le basketball ou le handball : gestes fondamentaux",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans un terrain scolaire de Kinshasa, les élèves s'entraînent au basketball : passes, tirs et déplacements. Ils apprennent les gestes de base de ce sport collectif.</p></div>
+<img alt="Terrain de basketball avec ses zones" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Basketball_court_with_measurements.svg?width=700" data-image-id="EP8_12">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Terrain de basketball — Wikimedia Commons : Basketball_court_with_measurements.svg.</p>
+<h3>1. La passe</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La passe se fait à deux mains (passe poitrine) ou à une main. On regarde son partenaire, on pousse le ballon vers lui, on accompagne le geste. La passe doit être précise et rapide.</p></div>
+<h3>2. La réception et le déplacement</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>À la réception, on tend les mains, on amortit le ballon et on le protège. On se déplace en dribblant (basketball) ou en marchant (handball). On garde la tête levée pour voir le jeu.</p></div>
+<h3>3. Le tir</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Au basketball, le tir se fait en poussant le ballon vers le panier, les bras tendus vers le haut. Au handball, le tir se fait en armant le bras et en lançant le ballon vers le but. On vise et on ajuste la force.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Atelier de passes et de tirs : deux élèves se font des passes en courant, puis l'un tire au panier. On répète 10 fois, puis on change de rôle. On corrige la posture et la trajectoire du ballon.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le basketball et le handball reposent sur la passe, la réception, le déplacement et le tir. La précision et la communication sont essentielles. On adapte le sport aux installations disponibles.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Fédération internationale de basketball (FIBA). Fédération internationale de handball (IHF). Wikimedia Commons : Basketball_court_with_measurements.svg.</div>
+    `
+},
+{
+    title: "Leçon 13 : L'athlétisme : course, saut et lancer",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Lors d'une journée sportive à Kisangani, les élèves participent à un mini-concours d'athlétisme : course, saut en longueur et lancer. Ils découvrent les trois familles de disciplines.</p></div>
+<img alt="Pictogramme d'athlétisme illustrant course, saut et lancer" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Athletics_pictogram.svg?width=700" data-image-id="EP8_13">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Athlétisme — Wikimedia Commons : Athletics_pictogram.svg.</p>
+<h3>1. La course</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La course comprend le sprint (courte distance), la course de fond (longue distance) et le relais. On court dans un couloir, on respecte le signal de départ et on ne gêne pas les autres.</p></div>
+<h3>2. Le saut</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Le saut comprend le saut en longueur et le saut en hauteur. On prend son impulsion, on s'envole et on retombe dans une zone adaptée. La mesure se fait entre la ligne d'impulsion et le point de réception.</p></div>
+<h3>3. Le lancer</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Le lancer comprend le lancer du poids, du disque, du javelot et du marteau. On lance dans un secteur délimité, sans danger pour les autres. La mesure se fait depuis le point de chute.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Mini-concours : un atelier de course (30 m), un atelier de saut en longueur (zone de sable) et un atelier de lancer (balle souple). Chaque élève participe aux trois ateliers. On note les performances pour établir un classement.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'athlétisme regroupe la course, le saut et le lancer. Chaque discipline a ses règles et ses mesures. La sécurité est prioritaire lors des lancers.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). World Athletics. Wikimedia Commons : Athletics_pictogram.svg.</div>
+    `
+},
+{
+    title: "Leçon 14 : La gymnastique et les déplacements au sol",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Dans un espace sécurisé de Kinshasa, les élèves apprennent des déplacements simples au sol : appuis, roulades adaptées, alignements. Ils développent leur maîtrise corporelle.</p></div>
+<img alt="Pictogramme de gymnastique illustrant les appuis au sol" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Gymnastics_pictogram.svg?width=700" data-image-id="EP8_14">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Gymnastique — Wikimedia Commons : Gymnastics_pictogram.svg.</p>
+<h3>1. Les appuis</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Les appuis sont les points de contact du corps avec le sol ou un engin. On distingue les appuis sur les mains, les pieds, les genoux. On apprend à passer d'un appui à l'autre avec contrôle.</p></div>
+<h3>2. Les roulades adaptées</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La roulade avant se fait sur un tapis : on part accroupi, on pose les mains devant soi, on bascule la tête en rentrant le menton, on roule sur le dos et on revient debout. On apprend à la faire en sécurité.</p></div>
+<h3>3. L'alignement et la maîtrise</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Les figures de gymnastique demandent de l'alignement : le corps reste droit, les articulations sont verrouillées, la respiration est régulière. On contrôle chaque mouvement pour éviter les chutes.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Parcours au sol : marcher sur une ligne, sauter à pieds joints, faire une roulade avant sur un tapis, se relever, finir debout les bras levés. Chaque figure est exécutée en sécurité, avec l'aide de l'enseignant.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La gymnastique développe la maîtrise corporelle. Les appuis et les roulades se travaillent avec contrôle. L'alignement et la sécurité sont essentiels.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Fédération internationale de gymnastique (FIG). Wikimedia Commons : Gymnastics_pictogram.svg.</div>
+    `
+},
+{
+    title: "Leçon 15 : L'hygiène, l'hydratation et la prévention des blessures",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Avant une séance à Kinshasa, le professeur vérifie l'eau, la tenue et l'espace de jeu. Il explique l'importance de l'hydratation et de la prévention des blessures.</p></div>
+<img alt="Croix verte, symbole de la prévention et de la santé" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Green_cross.svg?width=700" data-image-id="EP8_15">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Prévention et santé — Wikimedia Commons : Green_cross.svg.</p>
+<h3>1. L'hydratation</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>Pendant l'effort, le corps perd de l'eau par la sueur. Il faut boire régulièrement avant, pendant et après la séance. L'eau est la meilleure boisson. La déshydratation provoque fatigue, vertiges et baisse de performance.</p></div>
+<h3>2. La tenue et l'hygiène</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On porte une tenue adaptée : vêtements amples, chaussures de sport, pas de bijoux. On se lave après la séance, on change de vêtements. On protège les plaies avec un pansement propre.</p></div>
+<h3>3. La prévention des blessures</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On vérifie l'espace (pas d'obstacles, sol adapté), on s'échauffe, on respecte les consignes, on adapte l'intensité à la chaleur. En cas de blessure, on arrête l'activité et on prévient un adulte.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Avant une séance par temps chaud : vérifier la présence d'eau potable, choisir un espace ombragé, réduire l'intensité. Pendant la séance : boire toutes les 15 minutes. Après la séance : se laver, changer de vêtements, boire de l'eau.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>L'hydratation est essentielle pendant l'effort. La tenue et l'hygiène protègent la santé. La prévention des blessures repose sur la vérification de l'espace, l'échauffement et le respect des consignes.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Organisation mondiale de la santé (OMS). Wikimedia Commons : Green_cross.svg.</div>
+    `
+},
+{
+    title: "Leçon 16 : Projet final : organiser une rencontre sportive scolaire",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>Une classe de Kinshasa organise une rencontre sportive interclasses. Les élèves planifient les épreuves, répartissent les rôles, arbitrent et dressent le bilan de la journée.</p></div>
+<img alt="Anneaux olympiques, symbole de la rencontre sportive" style="max-width:100%; border-radius:10px; margin:14px 0;" onerror="this.style.display='none'" src="https://commons.wikimedia.org/wiki/Special:FilePath/Olympic_rings_without_rims.svg?width=700" data-image-id="EP8_16">
+<p style="font-size:0.75rem;color:#666;margin-top:-8px;">Rencontre sportive — Wikimedia Commons : Olympic_rings_without_rims.svg.</p>
+<h3>1. La planification</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On choisit les épreuves (course, saut, lancer, jeu collectif), on fixe la date et le lieu, on prépare le matériel et on constitue les équipes. On prévoit un programme et un horaire.</p></div>
+<h3>2. Les rôles et l'arbitrage</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>On répartit les rôles : organisateurs, arbitres, chronométreurs, responsables du matériel, secouristes. Les arbitres font respecter les règles et garantissent l'équité.</p></div>
+<h3>3. Le fair-play et le bilan</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div><p>La rencontre se déroule dans un esprit de fair-play : respect des règles, des adversaires et des arbitres. À la fin, on fait le bilan : ce qui a réussi, ce qui peut être amélioré.</p></div>
+<div class="bloc exemple"><div class="bloc-label">Exemple</div><p>Rencontre sportive : 4 équipes, 3 épreuves (course de relais, saut en longueur, match de football réduit). Chaque équipe a un capitaine. Des élèves arbitrent et chronomètrent. À la fin, les résultats sont affichés et un temps de bilan est organisé.</p></div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Organiser une rencontre sportive demande de la planification et une répartition des rôles. L'arbitrage garantit l'équité. Le fair-play et le bilan sont essentiels.</p></div>
+<div class="sources"><strong>Sources :</strong> Programme éducatif 8e année (MEPST/DIPROMAD). Comité international olympique (CIO). Wikimedia Commons : Olympic_rings_without_rims.svg.</div>
+    `
+},
+{
+    title: "Évaluation finale — Éducation physique 8e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Cette évaluation comprend 32 questions à choix multiples couvrant les 16 leçons : Objectifs, échauffement, coordination et endurance (8 questions), Vitesse, sauts, lancers, renforcement et souplesse (10 questions), Jeux collectifs et sports avec ballon (6 questions), Athlétisme et gymnastique (4 questions), Hygiène, sécurité et organisation sportive (4 questions).</p>
+<p>Pour chaque question, une seule réponse est correcte. Lis attentivement chaque énoncé avant de choisir.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{q: "Quel est un objectif de l'éducation physique ?", opts: ["Développer la santé et la coopération", "Remplacer les autres matières", "Éviter les efforts physiques"], correct: 0},
+{q: "Quel bénéfice apporte une activité physique régulière ?", opts: ["L'affaiblissement du cœur", "Le renforcement du cœur et des muscles", "La suppression du sommeil"], correct: 1},
+{q: "Que doit-on faire avant une séance de sport ?", opts: ["Sauter l'échauffement", "S'échauffer progressivement", "Boire beaucoup d'eau sucrée"], correct: 1},
+{q: "Quel est le rôle de l'échauffement ?", opts: ["Préparer le corps et réduire les blessures", "Fatiguer immédiatement", "Remplacer le retour au calme"], correct: 0},
+{q: "Que fait-on pendant le retour au calme ?", opts: ["On accélère fortement", "On ralentit progressivement et on respire", "On s'arrête brutalement"], correct: 1},
+{q: "Qu'est-ce que l'équilibre ?", opts: ["La capacité à maintenir une position stable", "La vitesse de course", "La force des bras"], correct: 0},
+{q: "Quelle activité développe la coordination ?", opts: ["Regarder la télévision", "Faire un parcours avec plusieurs mouvements", "Rester assis"], correct: 1},
+{q: "Qu'est-ce que l'endurance ?", opts: ["La capacité à maintenir un effort sur la durée", "La capacité à soulever lourd", "La capacité à sauter loin"], correct: 0},
+{q: "Comment développe-t-on l'endurance ?", opts: ["Par des efforts brefs et intenses", "Par des efforts continus et modérés", "Par le repos total"], correct: 1},
+{q: "Qu'est-ce que le temps de réaction ?", opts: ["Le temps de récupération", "Le délai entre un signal et le début du mouvement", "Le temps de sommeil"], correct: 1},
+{q: "Comment améliore-t-on le temps de réaction ?", opts: ["Par des départs au signal", "Par l'immobilité prolongée", "Par la lecture"], correct: 0},
+{q: "Sur quelle surface doit-on sauter en sécurité ?", opts: ["Sur du béton", "Sur une surface adaptée (sable, tapis)", "Sur des pierres"], correct: 1},
+{q: "Que fait-on à la réception d'un saut ?", opts: ["On garde les jambes tendues", "On fléchit les genoux pour amortir", "On saute immédiatement"], correct: 1},
+{q: "Comment lancer en sécurité ?", opts: ["Vers une personne", "Dans une direction dégagée", "Sans regarder"], correct: 1},
+{q: "Que faut-il adapter lors d'un lancer ?", opts: ["La couleur du ballon", "La force du lancer à la distance", "Le bruit ambiant"], correct: 1},
+{q: "Comment renforcer les muscles avec son propre poids ?", opts: ["Par des squats et du gainage", "Par le repos complet", "Par la course uniquement"], correct: 0},
+{q: "Quelle est la clé du renforcement musculaire ?", opts: ["La vitesse", "La technique et le contrôle", "La quantité uniquement"], correct: 1},
+{q: "Qu'est-ce que la souplesse ?", opts: ["L'amplitude des mouvements articulaires", "La vitesse de course", "La force des jambes"], correct: 0},
+{q: "Comment faire des étirements ?", opts: ["Jusqu'à la douleur", "Doucement, sans douleur", "En forçant fortement"], correct: 1},
+{q: "Quelle est la règle d'un jeu collectif ?", opts: ["Chacun joue seul", "Les règles sont connues et acceptées", "Il n'y a pas de règle"], correct: 1},
+{q: "Qu'est-ce que la coopération dans un jeu ?", opts: ["Jouer ensemble pour un objectif commun", "Ignorer ses partenaires", "Jouer contre son équipe"], correct: 0},
+{q: "Qu'est-ce que le fair-play ?", opts: ["Respecter les règles, l'arbitre et les adversaires", "Tricher pour gagner", "Se moquer des autres"], correct: 0},
+{q: "Combien de joueurs compte une équipe de football complète ?", opts: ["5", "11", "15"], correct: 1},
+{q: "Quel geste est fondamental au football ?", opts: ["La passe", "Le lancer de javelot", "Le service au tennis"], correct: 0},
+{q: "Que faut-il faire à la réception d'une passe au basketball ?", opts: ["Fermer les yeux", "Tendre les mains et amortir le ballon", "Laisser tomber le ballon"], correct: 1},
+{q: "Quels sont les trois types d'épreuves en athlétisme ?", opts: ["Course, saut, lancer", "Course, natation, vélo", "Saut, boxe, lutte"], correct: 0},
+{q: "Que mesure-t-on au saut en longueur ?", opts: ["La distance entre la ligne d'impulsion et le point de réception", "Le temps de vol", "La hauteur du sauteur"], correct: 0},
+{q: "Comment se fait la réception d'une roulade avant ?", opts: ["Sur la tête", "Sur le dos, en rentrant le menton", "Sur les mains tendues"], correct: 1},
+{q: "Pourquoi boire de l'eau pendant l'effort ?", opts: ["Pour remplacer la sueur perdue", "Pour augmenter la fatigue", "Pour éviter de transpirer"], correct: 0},
+{q: "Quelle tenue est adaptée au sport ?", opts: ["Des vêtements serrés et des bijoux", "Des vêtements amples et des chaussures de sport", "Des vêtements de ville"], correct: 1},
+{q: "Comment prévenir les blessures ?", opts: ["Sauter l'échauffement", "Vérifier l'espace, s'échauffer, respecter les consignes", "Ignorer la chaleur"], correct: 1},
+{q: "Quel est un rôle dans l'organisation d'une rencontre sportive ?", opts: ["Arbitre", "Spectateur passif", "Absent"], correct: 0}
+];
+
+questions.forEach(function(q) {
+    if (!q.text) {
+        q.text = q.question || q.q || q.enonce || q.titre || "";
+    }
+    if (typeof q.correct === 'undefined') {
+        if (typeof q.answer !== 'undefined') q.correct = q.answer;
+        else if (typeof q.reponse !== 'undefined') q.correct = q.reponse;
+    }
+});
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface", page servie par https://app.local
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+
+  var table = null, queue = [], queued = {}, running = false;
+
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {                                       // téléchargement discret, une image à la fois
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+
+  function show(img) {                                    // affiche UNE image (appelé à chaque slide affichée)
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {                                     // déjà sur l'appareil : lecture locale, sans internet
+      img.onerror = function () {                         // fichier incomplet : on le supprime et on utilise le site
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {                                // APK : prépare TOUTES les images du cours pour le hors-ligne
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {                // les slides sont écrites à la volée : on traite chaque nouvelle image
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);                              // hors ligne dans l'APK : JSON gardé la dernière fois
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"EP8","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],"count":18,"sizeMo":14,"sizes":{"1":482880,"2":850752,"3":874176,"4":832320,"5":762048,"6":746304,"7":733632,"8":690240,"9":706560,"10":759744,"11":711936,"12":808704,"13":786624,"14":775872,"15":752640,"16":833280,"17":810816,"18":340992},"fallback":{"1":[["fr","Sommaire général, Éducation physique 8e année. Programme. Ce fichier couvre les 16 leçons d'Éducation physique de la 8e année de l'éducation de base en R D C, organisées en un parcours continu. Objectifs, échauffement, coordination et endurance: leçons 1 à 4. Vitesse, sauts, lancers, renforcement et souplesse: leçons 5 à 9. Jeux collectifs et sports avec ballon: leçons 10 à 12. Athlétisme et gymnastique: leçons 13 et 14. Hygiène, sécurité et organisation sportive: leçons 15 et 16. L'évaluation finale de 32 questions couvre l'ensemble du programme. À retenir. L'éducation physique développe la santé, la motricité, la coopération et la discipline. Les activités sont adaptées aux capacités des élèves et aux conditions de pratique."]],"2":[["fr","Leçon 1: L'éducation physique et ses objectifs. Situation. Dans une école de Kinshasa, les élèves participent à une séance d'éducation physique. Le professeur explique que cette matière développe le corps, la santé et l'esprit d'équipe. Les élèves découvrent les bénéfices de l'activité physique régulière. 1. Les objectifs de l'éducation physique. Théorie. L'éducation physique vise à développer la santé, les capacités motrices (courir, sauter, lancer), la coopération, la discipline et le respect des règles. Elle contribue à l'équilibre physique et mental. 2. Les bénéfices de l'activité physique. Théorie. Une activité physique régulière renforce le cœur, les muscles et les os, améliore la respiration, réduit le stress et favorise la concentration. Elle aide aussi à prévenir certaines maladies. 3. La sécurité et le respect. Théorie. Toute activité physique doit se dérouler dans un espace sécurisé, avec une tenue adaptée et le respect des consignes. Chacun participe selon ses capacités, sans se moquer des autres. Exemple. Un élève qui pratique une activité physique régulière améliore son endurance en quelques semaines. Il dort mieux, se concentre davantage en classe et se sent plus énergique. Ces bénéfices se cumulent avec la pratique régulière. À retenir. L'éducation physique développe la santé, la motricité et la coopération. L'activité physique régulière a des bénéfices physiques et mentaux. La sécurité et le respect sont essentiels."]],"3":[["fr","Leçon 2: L'échauffement et le retour au calme. Situation. Avant une séance de sport à Lubumbashi, le professeur demande aux élèves de marcher, puis de mobiliser leurs articulations. En fin de séance, il les guide dans un retour au calme. Les élèves apprennent à préparer et à récupérer. 1. L'échauffement. Théorie. L'échauffement prépare le corps à l'effort. Il comprend une mise en train (marche rapide, jogging léger) et des mobilisations articulaires (épaules, hanches, chevilles, genoux). Il augmente la température corporelle et réduit le risque de blessure. 2. La mobilisation articulaire. Théorie. On fait tourner doucement les articulations: épaules, poignets, hanches, genoux, chevilles. Les mouvements sont lents et contrôlés, sans forcer. On termine par quelques accélérations progressives. 3. Le retour au calme. Théorie. En fin de séance, le retour au calme permet au corps de récupérer. On ralentit progressivement, on marche, on respire profondément et on étire doucement les muscles sollicités. Exemple. Routine d'échauffement: 2 minutes de marche rapide, 10 rotations d'épaules, 10 rotations de hanches, 10 flexions de genoux, 5 accélérations sur 10 mètres. Routine de retour au calme: 2 minutes de marche lente, respiration profonde, étirements des jambes et des bras. À retenir. L'échauffement prépare le corps et réduit le risque de blessure. La mobilisation articulaire se fait en douceur. Le retour au calme favorise la récupération."]],"4":[["fr","Leçon 3: La posture, l'équilibre et la coordination. Situation. Dans la cour d'une école de Bukavu, les élèves suivent un parcours moteur: marcher sur une ligne, tenir en équilibre sur un pied, lancer et rattraper un ballon. Ils apprennent à coordonner leurs mouvements. 1. La posture. Théorie. Une bonne posture aligne la tête, les épaules, le bassin et les pieds. Elle protège le dos et facilite les mouvements. On la travaille par des exercices simples: se tenir droit, regarder devant soi, relâcher les épaules. 2. L'équilibre. Théorie. L'équilibre est la capacité à maintenir une position stable. On le travaille en tenant sur un pied, en marchant sur une ligne ou en restant immobile les yeux fermés. Ces exercices renforcent les chevilles et la concentration. 3. La coordination. Théorie. La coordination est la capacité à réaliser des mouvements harmonieux avec plusieurs parties du corps. Les exercices de coordination combinent les bras et les jambes, la marche et le lancer, ou la course et le saut. Exemple. Parcours moteur: marcher sur une ligne droite (équilibre), faire trois sauts sur un pied (coordination), lancer une balle dans un panier (précision), revenir en courant (endurance). Chaque étape sollicite une capacité différente. À retenir. La posture aligne le corps et protège le dos. L'équilibre se travaille par des exercices de stabilité. La coordination combine plusieurs mouvements."]],"5":[["fr","Leçon 4: L'endurance et l'effort physique. Situation. Un professeur de Kisangani organise une course autour du terrain. Les élèves alternent marche et course à allure modérée. Ils apprennent à gérer leur souffle et à récupérer après l'effort. 1. L'endurance. Théorie. L'endurance est la capacité à maintenir un effort physique sur une longue durée. Elle dépend du cœur, des poumons et des muscles. On la développe par des efforts continus et modérés. 2. La respiration et l'allure. Théorie. Pendant l'effort, on respire régulièrement, par le nez et la bouche. On choisit une allure qui permet de parler sans être essoufflé. On ajuste l'allure à ses capacités, sans forcer. 3. La récupération. Théorie. Après un effort, on ralentit progressivement. On marche, on respire profondément, on s'étire doucement. La récupération permet au corps de retrouver son état normal et prépare la séance suivante. Exemple. Course autour du terrain: 1 minute de marche rapide, puis 1 minute de course légère. On répète cette alternance 5 fois. À la fin, on marche 2 minutes pour récupérer. Cette méthode développe l'endurance sans épuiser l'élève. À retenir. L'endurance se développe par des efforts continus et modérés. La respiration et l'allure sont adaptées à l'effort. La récupération est indispensable après l'exercice."]],"6":[["fr","Leçon 5: La vitesse et le temps de réaction. Situation. Sur un terrain de Kinshasa, les élèves s'alignent pour une course courte. Au signal du professeur, ils démarrent le plus vite possible. Ils apprennent à réagir rapidement et à maîtriser leur course. 1. Le temps de réaction. Théorie. Le temps de réaction est le délai entre un signal (coup de sifflet, claquement) et le début du mouvement. On l'améliore par des exercices de départ au signal, dans différentes positions. 2. La course rapide. Théorie. La course rapide se fait sur une courte distance (20 à 40 mètres). On démarre vite, on court en ligne droite, on regarde devant soi. On ralentit progressivement après l'arrivée. 3. La maîtrise et la sécurité. Théorie. On court sur une surface dégagée et plane. On évite les obstacles. On ne pousse pas les autres. On s'arrête progressivement pour éviter les chutes. Exemple. Exercice: les élèves sont alignés derrière une ligne. Au signal, ils courent sur 30 mètres. On compare les temps avec un chronomètre. On répète l'exercice en variant les positions de départ (debout, assis, allongé). À retenir. Le temps de réaction se travaille par des départs au signal. La course rapide se fait sur une courte distance. La sécurité et la maîtrise sont essentielles."]],"7":[["fr","Leçon 6: Les sauts et la détente. Situation. Dans une zone de réception aménagée à Lubumbashi, les élèves s'entraînent au saut en longueur. Ils apprennent à prendre leur impulsion, à s'envoler et à retomber en équilibre. 1. L'impulsion. Théorie. L'impulsion est le moment où l'on pousse sur ses jambes pour s'envoler. On fléchit les genoux, on balance les bras et on pousse fort sur les deux pieds (saut en longueur) ou sur un pied (saut en hauteur). 2. L'envol et la réception. Théorie. Pendant l'envol, on garde l'équilibre. À la réception, on fléchit les genoux pour amortir le choc, on garde les pieds écartés à largeur de bassin et on regarde devant soi. 3. La sécurité. Théorie. On saute sur une surface adaptée (sable, tapis, herbe). On vérifie l'absence d'obstacles. On saute un élève à la fois. On ne saute pas sur du béton ou du sol dur. Exemple. Saut en longueur: l'élève court sur 10 mètres, prend son impulsion sur un pied, s'envole, retombe sur les deux pieds dans la zone de réception. On mesure la distance entre la ligne d'impulsion et le point de réception. À retenir. L'impulsion propulse le corps vers l'avant ou le haut. La réception se fait en fléchissant les genoux. La sécurité impose une surface adaptée et l'absence d'obstacles."]],"8":[["fr","Leçon 7: Les lancers et la précision. Situation. Dans un atelier de précision à Kinshasa, les élèves lancent une balle souple vers une cible. Ils apprennent à doser leur force et à viser avec précision. 1. Le geste de lancer. Théorie. Le lancer se fait avec tout le corps: on place un pied en avant, on recule le bras, on pivote le buste, puis on projette le bras vers l'avant en visant la cible. 2. Le dosage de la force. Théorie. La force du lancer doit être adaptée à la distance de la cible. Trop fort, le projectile dépasse la cible; trop faible, il n'atteint pas. L'entraînement permet d'ajuster ce dosage. 3. La sécurité. Théorie. On lance dans une direction dégagée. On ne lance jamais vers une personne. On utilise un matériel souple et léger. On attend le signal avant de récupérer le projectile. Exemple. Atelier de précision: une cible est placée à 5 mètres. L'élève lance une balle souple en visant le centre. Après 5 essais, on compte le nombre de tirs réussis. On augmente progressivement la distance. À retenir. Le lancer mobilise tout le corps. La force est adaptée à la distance. La sécurité impose une direction dégagée et un matériel souple."]],"9":[["fr","Leçon 8: Les exercices de renforcement musculaire adaptés. Situation. Dans un circuit moteur à Kinshasa, les élèves réalisent des squats, des gainages et des mouvements des bras. Ils apprennent à renforcer leurs muscles avec leur propre poids. 1. La force fonctionnelle. Théorie. La force fonctionnelle est la capacité à produire un effort utile dans les gestes de la vie quotidienne. Elle se travaille par des exercices comme les squats, les fentes, les pompes adaptées et le gainage. 2. Le contrôle du mouvement. Théorie. Chaque exercice doit être exécuté lentement et avec une technique correcte. On contrôle la descente et la montée, on garde le dos droit, on respire régulièrement. 3. La progression. Théorie. On commence par peu de répétitions, puis on augmente progressivement. On respecte les limites de son corps. On fait des pauses entre les séries. Exemple. Circuit: 10 squats, 10 secondes de gainage, 10 mouvements de bras. On répète le circuit 3 fois, avec 1 minute de repos entre les séries. On augmente progressivement le nombre de répétitions. À retenir. Le renforcement musculaire utilise le poids du corps. La technique et le contrôle priment sur la quantité. La progression est lente et respecte les limites de chacun."]],"10":[["fr","Leçon 9: La souplesse et la mobilité. Situation. En fin de séance à Bukavu, les élèves effectuent des étirements doux. Ils apprennent à améliorer leur souplesse et leur mobilité articulaire. 1. La souplesse. Théorie. La souplesse est l'amplitude des mouvements articulaires. Elle dépend des muscles et des articulations. On l'entretient par des étirements réguliers, doux et sans douleur. 2. La mobilité articulaire. Théorie. La mobilité est la capacité d'une articulation à bouger dans toute son amplitude. On la travaille par des rotations lentes, des cercles avec les bras, des flexions et extensions contrôlées. 3. Les étirements sans douleur. Théorie. On étire un muscle jusqu'à ressentir une légère tension, jamais de douleur. On maintient la position 15 à 30 secondes, on respire et on relâche. On étire les principaux groupes musculaires: jambes, dos, épaules. Exemple. Routine de mobilité: 10 rotations d'épaules, 10 cercles de bras, 10 flexions latérales du buste, 10 rotations de chevilles. Routine d'étirements: 20 secondes d'étirement des ischio-jambiers, 20 secondes des mollets, 20 secondes du dos. À retenir. La souplesse et la mobilité s'entretiennent par des exercices réguliers. Les étirements sont doux et sans douleur. Ils améliorent la posture et réduisent les tensions."]],"11":[["fr","Leçon 10: Les jeux collectifs et la coopération. Situation. Dans la cour d'une école de Kinshasa, deux équipes s'affrontent dans un jeu collectif. Les élèves apprennent à se faire des passes, à se démarquer et à coopérer pour marquer. 1. Les règles communes. Théorie. Un jeu collectif repose sur des règles connues et acceptées: nombre de joueurs, terrain, durée, façons de marquer. Les règles garantissent l'équité et la sécurité. 2. La coopération. Théorie. La coopération consiste à jouer ensemble pour atteindre un objectif commun. Elle implique la communication, le démarquage, les passes et le soutien entre coéquipiers. 3. L'esprit d'équipe. Théorie. L'esprit d'équipe, c'est respecter ses partenaires et ses adversaires, accepter la défaite et féliciter les autres. On ne se moque pas des erreurs, on encourage. Exemple. Jeu de passes: deux équipes de 5 joueurs. Le but est de se faire 10 passes consécutives sans que l'adversaire intercepte le ballon. On tourne les rôles après chaque partie. Le jeu développe la coopération et la communication. À retenir. Les jeux collectifs reposent sur des règles communes. La coopération et la communication sont essentielles. L'esprit d'équipe repose sur le respect et l'encouragement."]],"12":[["fr","Leçon 11: Le football: règles et gestes fondamentaux. Situation. Sur un terrain adapté de Lubumbashi, les élèves jouent un match de football. Ils apprennent à contrôler le ballon, à faire des passes et à respecter les règles. 1. Les gestes fondamentaux. Théorie. Les gestes de base au football sont: le contrôle du ballon (pied, cuisse, poitrine), la passe (intérieur ou extérieur du pied), la conduite de balle et le tir. On apprend à maîtriser ces gestes avant de jouer. 2. Les règles de base. Théorie. Chaque équipe compte 11 joueurs (ou moins en version réduite). On marque un but en faisant passer le ballon entre les poteaux. Le gardien peut utiliser les mains dans sa surface. Les autres joueurs utilisent les pieds, la tête et le corps. 3. Le fair-play. Théorie. Le fair-play, c'est respecter les règles, l'arbitre et les adversaires. On ne bouscule pas, on ne triche pas, on accepte les décisions. On félicite l'adversaire à la fin du match. Exemple. Atelier de passes: deux élèves à 5 mètres l'un de l'autre. L'un passe avec l'intérieur du pied, l'autre contrôle et repasse. On répète 20 fois, puis on change de partenaire. On augmente la distance progressivement. À retenir. Le football repose sur des gestes techniques (contrôle, passe, tir) et des règles précises. Le fair-play est essentiel. On apprend les gestes avant de jouer un match."]],"13":[["fr","Leçon 12: Le basketball ou le handball: gestes fondamentaux. Situation. Dans un terrain scolaire de Kinshasa, les élèves s'entraînent au basketball: passes, tirs et déplacements. Ils apprennent les gestes de base de ce sport collectif. 1. La passe. Théorie. La passe se fait à deux mains (passe poitrine) ou à une main. On regarde son partenaire, on pousse le ballon vers lui, on accompagne le geste. La passe doit être précise et rapide. 2. La réception et le déplacement. Théorie. À la réception, on tend les mains, on amortit le ballon et on le protège. On se déplace en dribblant (basketball) ou en marchant (handball). On garde la tête levée pour voir le jeu. 3. Le tir. Théorie. Au basketball, le tir se fait en poussant le ballon vers le panier, les bras tendus vers le haut. Au handball, le tir se fait en armant le bras et en lançant le ballon vers le but. On vise et on ajuste la force. Exemple. Atelier de passes et de tirs: deux élèves se font des passes en courant, puis l'un tire au panier. On répète 10 fois, puis on change de rôle. On corrige la posture et la trajectoire du ballon. À retenir. Le basketball et le handball reposent sur la passe, la réception, le déplacement et le tir. La précision et la communication sont essentielles. On adapte le sport aux installations disponibles."]],"14":[["fr","Leçon 13: L'athlétisme: course, saut et lancer. Situation. Lors d'une journée sportive à Kisangani, les élèves participent à un mini-concours d'athlétisme: course, saut en longueur et lancer. Ils découvrent les trois familles de disciplines. 1. La course. Théorie. La course comprend le sprint (courte distance), la course de fond (longue distance) et le relais. On court dans un couloir, on respecte le signal de départ et on ne gêne pas les autres. 2. Le saut. Théorie. Le saut comprend le saut en longueur et le saut en hauteur. On prend son impulsion, on s'envole et on retombe dans une zone adaptée. La mesure se fait entre la ligne d'impulsion et le point de réception. 3. Le lancer. Théorie. Le lancer comprend le lancer du poids, du disque, du javelot et du marteau. On lance dans un secteur délimité, sans danger pour les autres. La mesure se fait depuis le point de chute. Exemple. Mini-concours: un atelier de course (30 mètres), un atelier de saut en longueur (zone de sable) et un atelier de lancer (balle souple). Chaque élève participe aux trois ateliers. On note les performances pour établir un classement. À retenir. L'athlétisme regroupe la course, le saut et le lancer. Chaque discipline a ses règles et ses mesures. La sécurité est prioritaire lors des lancers."]],"15":[["fr","Leçon 14: La gymnastique et les déplacements au sol. Situation. Dans un espace sécurisé de Kinshasa, les élèves apprennent des déplacements simples au sol: appuis, roulades adaptées, alignements. Ils développent leur maîtrise corporelle. 1. Les appuis. Théorie. Les appuis sont les points de contact du corps avec le sol ou un engin. On distingue les appuis sur les mains, les pieds, les genoux. On apprend à passer d'un appui à l'autre avec contrôle. 2. Les roulades adaptées. Théorie. La roulade avant se fait sur un tapis: on part accroupi, on pose les mains devant soi, on bascule la tête en rentrant le menton, on roule sur le dos et on revient debout. On apprend à la faire en sécurité. 3. L'alignement et la maîtrise. Théorie. Les figures de gymnastique demandent de l'alignement: le corps reste droit, les articulations sont verrouillées, la respiration est régulière. On contrôle chaque mouvement pour éviter les chutes. Exemple. Parcours au sol: marcher sur une ligne, sauter à pieds joints, faire une roulade avant sur un tapis, se relever, finir debout les bras levés. Chaque figure est exécutée en sécurité, avec l'aide de l'enseignant. À retenir. La gymnastique développe la maîtrise corporelle. Les appuis et les roulades se travaillent avec contrôle. L'alignement et la sécurité sont essentiels."]],"16":[["fr","Leçon 15: L'hygiène, l'hydratation et la prévention des blessures. Situation. Avant une séance à Kinshasa, le professeur vérifie l'eau, la tenue et l'espace de jeu. Il explique l'importance de l'hydratation et de la prévention des blessures. 1. L'hydratation. Théorie. Pendant l'effort, le corps perd de l'eau par la sueur. Il faut boire régulièrement avant, pendant et après la séance. L'eau est la meilleure boisson. La déshydratation provoque fatigue, vertiges et baisse de performance. 2. La tenue et l'hygiène. Théorie. On porte une tenue adaptée: vêtements amples, chaussures de sport, pas de bijoux. On se lave après la séance, on change de vêtements. On protège les plaies avec un pansement propre. 3. La prévention des blessures. Théorie. On vérifie l'espace (pas d'obstacles, sol adapté), on s'échauffe, on respecte les consignes, on adapte l'intensité à la chaleur. En cas de blessure, on arrête l'activité et on prévient un adulte. Exemple. Avant une séance par temps chaud: vérifier la présence d'eau potable, choisir un espace ombragé, réduire l'intensité. Pendant la séance: boire toutes les 15 minutes. Après la séance: se laver, changer de vêtements, boire de l'eau. À retenir. L'hydratation est essentielle pendant l'effort. La tenue et l'hygiène protègent la santé. La prévention des blessures repose sur la vérification de l'espace, l'échauffement et le respect des consignes."]],"17":[["fr","Leçon 16: Projet final: organiser une rencontre sportive scolaire. Situation. Une classe de Kinshasa organise une rencontre sportive interclasses. Les élèves planifient les épreuves, répartissent les rôles, arbitrent et dressent le bilan de la journée. 1. La planification. Théorie. On choisit les épreuves (course, saut, lancer, jeu collectif), on fixe la date et le lieu, on prépare le matériel et on constitue les équipes. On prévoit un programme et un horaire. 2. Les rôles et l'arbitrage. Théorie. On répartit les rôles: organisateurs, arbitres, chronométreurs, responsables du matériel, secouristes. Les arbitres font respecter les règles et garantissent l'équité. 3. Le fair-play et le bilan. Théorie. La rencontre se déroule dans un esprit de fair-play: respect des règles, des adversaires et des arbitres. À la fin, on fait le bilan: ce qui a réussi, ce qui peut être amélioré. Exemple. Rencontre sportive: 4 équipes, 3 épreuves (course de relais, saut en longueur, match de football réduit). Chaque équipe a un capitaine. Des élèves arbitrent et chronomètrent. À la fin, les résultats sont affichés et un temps de bilan est organisé. À retenir. Organiser une rencontre sportive demande de la planification et une répartition des rôles. L'arbitrage garantit l'équité. Le fair-play et le bilan sont essentiels."]],"18":[["fr","Évaluation finale, Éducation physique 8e année. Évaluation. Cette évaluation comprend 32 questions à choix multiples couvrant les 16 leçons: Objectifs, échauffement, coordination et endurance (8 questions), Vitesse, sauts, lancers, renforcement et souplesse (10 questions), Jeux collectifs et sports avec ballon (6 questions), Athlétisme et gymnastique (4 questions), Hygiène, sécurité et organisation sportive (4 questions). Pour chaque question, une seule réponse est correcte. Lis attentivement chaque énoncé avant de choisir."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

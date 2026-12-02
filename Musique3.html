@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="teal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Musique3</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Musique";
+const slides = [
+{
+    title: "Sommaire — Musique 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Ce cours initie au solfège et à l'harmonie tonale simple : le son et ses paramètres, la portée et les notes, le rythme, les intervalles, les tonalités et gammes, les accords de base (parfaits majeurs et mineurs), la lecture chantée et l'ear training, la pratique vocale ou instrumentale.</p>
+<p><strong>Note de transparence :</strong> le Solfège / Musique est une matière dominante de la section Arts à l'EXETAT (programme E.32). Les maquettes universitaires attestent l'enseignement du Solfège III et de l'Harmonie pratique III au niveau supérieur. Le manuel officiel d'Éducation Musicale et Théâtrale pour la 3e année de Pédagogie Générale couvre le langage musical et la direction de chœur d'enfants. Aucun programme détaillé spécifique à la 3e année des humanités artistiques n'a été localisé dans les sources consultées. Ce cours propose une <strong>progression alignée</strong> sur les fondamentaux du solfège et de l'harmonie, à valider par l'enseignant.</p>
+<ul>
+<li>Leçon 1 — Le son et ses paramètres</li>
+<li>Leçon 2 — La portée, les clés, les notes</li>
+<li>Leçon 3 — Le rythme : figures et mesures</li>
+<li>Leçon 4 — Les intervalles</li>
+<li>Leçon 5 — Les tonalités et les gammes</li>
+<li>Leçon 6 — Les accords de base</li>
+<li>Leçon 7 — Lecture chantée et ear training</li>
+<li>Leçon 8 — Pratique vocale ou instrumentale</li>
+<li>Leçon 9 — Synthèse et évaluation</li>
+</ul>
+<p>Une évaluation finale de 14 questions porte sur les connaissances théoriques et pratiques de base.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> Programme EXETAT E.32 (Solfège / Musique) ; maquettes universitaires (Solfège III, Harmonie pratique III) ; manuel officiel d'Éducation Musicale et Théâtrale 3e PG (Édition 2025).</div>
+    `
+},
+{
+    title: "Leçon 1 — Le son et ses paramètres",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi un son peut-il être grave ou aigu, fort ou faible ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir le son. Identifier ses quatre paramètres. Les distinguer à l'écoute.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Le son</div>
+<p>Le <strong>son</strong> est une vibration qui se propage dans l'air et que l'oreille perçoit. En musique, on organise ces vibrations pour créer des mélodies, des rythmes et des harmonies.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Quatre paramètres</div>
+<ul>
+<li><strong>Hauteur :</strong> grave ou aigu (liée à la fréquence).</li>
+<li><strong>Intensité :</strong> fort ou faible (liée à l'amplitude).</li>
+<li><strong>Timbre :</strong> couleur propre à chaque instrument ou voix.</li>
+<li><strong>Durée :</strong> longue ou courte.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exemples</div>
+<ul>
+<li>Un tambour produit un son plutôt grave et percussif.</li>
+<li>Une flûte produit un son plutôt aigu et clair.</li>
+<li>Un même la peut être joué fort au piano et doucement à la guitare : la hauteur est identique, mais l'intensité et le timbre diffèrent.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les quatre paramètres du son.</p>
+<p><strong>Ex. 2 :</strong> Distingue hauteur et intensité.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Hauteur, intensité, timbre, durée. <strong>2)</strong> Hauteur : grave/aigu ; intensité : fort/faible.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le son se décrit par quatre paramètres : hauteur, intensité, timbre, durée.</p></div>
+<div class="sources"><strong>Sources :</strong> Manuel officiel 3e PG ; références en éducation musicale.</div>
+    `
+},
+{
+    title: "Leçon 2 — La portée, les clés, les notes",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment lit-on une partition musicale ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître la portée et les clés. Nommer les notes. Lire une mélodie simple.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La portée</div>
+<p>La <strong>portée</strong> est un ensemble de cinq lignes horizontales sur lesquelles on écrit les notes. Les notes se placent sur les lignes ou dans les interlignes.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les clés</div>
+<p>Au début de la portée, une <strong>clé</strong> indique la position des notes :</p>
+<ul>
+<li><strong>Clé de sol :</strong> placée sur la deuxième ligne, elle sert pour les voix aiguës et la plupart des instruments mélodiques (flûte, violon, piano main droite).</li>
+<li><strong>Clé de fa :</strong> placée sur la quatrième ligne, elle sert pour les voix graves et les instruments graves (violoncelle, piano main gauche).</li>
+<li>Il existe aussi la clé d'ut (alto, ténor), plus rare.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Les notes</div>
+<p>En musique occidentale, on nomme les notes : <em>do, ré, mi, fa, sol, la, si</em>. En notation internationale : <em>C, D, E, F, G, A, B</em>. Une octave sépare deux notes du même nom.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Combien la portée a-t-elle de lignes ?</p>
+<p><strong>Ex. 2 :</strong> Nomme les notes de la gamme en notation française et en notation internationale.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Cinq lignes. <strong>2)</strong> do (C), ré (D), mi (E), fa (F), sol (G), la (A), si (B).</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La portée, les clés et les noms de notes permettent de lire une partition.</p></div>
+<div class="sources"><strong>Sources :</strong> Manuel officiel 3e PG ; références en solfège.</div>
+    `
+},
+{
+    title: "Leçon 3 — Le rythme : figures et mesures",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi une chanson peut-elle avoir le même air mais un rythme différent ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Connaître les figures de note et de silence. Comprendre les mesures simples. Frapper un rythme.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Figures de note</div>
+<ul>
+<li><strong>Ronde</strong> (4 temps).</li>
+<li><strong>Blanche</strong> (2 temps).</li>
+<li><strong>Noire</strong> (1 temps).</li>
+<li><strong>Croche</strong> (1/2 temps).</li>
+</ul>
+<p>Chaque figure a son silence équivalent : pause, demi-pause, soupir, demi-soupir.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Mesures simples</div>
+<ul>
+<li><strong>2/4 :</strong> deux temps par mesure, la noire vaut un temps.</li>
+<li><strong>3/4 :</strong> trois temps par mesure (valse).</li>
+<li><strong>4/4 :</strong> quatre temps par mesure.</li>
+</ul>
+<p>La <strong>barre de mesure</strong> sépare les mesures ; la mesure est délimitée par un nombre fixe de temps.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Frapper un rythme</div>
+<ul>
+<li>Compter les temps à voix haute (1, 2, 3, 4).</li>
+<li>Frapper dans les mains sur les temps indiqués.</li>
+<li>Marquer les silences en gardant le rythme intérieur.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Combien de temps vaut une blanche ? une noire ?</p>
+<p><strong>Ex. 2 :</strong> Frappe un rythme de 4 mesures en 4/4.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Blanche : 2 temps ; noire : 1 temps. <strong>2)</strong> Le rythme doit être régulier.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les figures de note et les mesures organisent le rythme ; le rythme se travaille par la frappe et le comptage.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège.</div>
+    `
+},
+{
+    title: "Leçon 4 — Les intervalles",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certaines combinaisons de deux notes « sonnent-elles » bien et d'autres pas ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Définir un intervalle. Mesurer un intervalle. Reconnaître les intervalles de base.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Définition</div>
+<p>Un <strong>intervalle</strong> est la distance entre deux notes. On le mesure en degrés (nombre de notes) et en tons/demi-tons (distance réelle).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Intervalles de base</div>
+<ul>
+<li><strong>Seconde :</strong> 1 degré (do-ré).</li>
+<li><strong>Tierce :</strong> 3 degrés (do-mi).</li>
+<li><strong>Quarte :</strong> 4 degrés (do-fa).</li>
+<li><strong>Quinte :</strong> 5 degrés (do-sol).</li>
+<li><strong>Sixte :</strong> 6 degrés (do-la).</li>
+<li><strong>Septième :</strong> 7 degrés (do-si).</li>
+<li><strong>Octave :</strong> 8 degrés (do-do).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Qualité</div>
+<p>Un intervalle peut être :</p>
+<ul>
+<li><strong>majeur ou mineur</strong> (tierces, sixtes, septièmes) ;</li>
+<li><strong>juste</strong> (quartes et quintes) ;</li>
+<li><strong>augmenté ou diminué</strong> (selon la distance réelle).</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Définis un intervalle.</p>
+<p><strong>Ex. 2 :</strong> Identifie l'intervalle do-mi.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Distance entre deux notes. <strong>2)</strong> Do-mi est une tierce (majeure dans la gamme de do).</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les intervalles mesurent la distance entre deux notes ; ils se comptent en degrés et en tons.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège.</div>
+    `
+},
+{
+    title: "Leçon 5 — Les tonalités et les gammes",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certaines mélodies semblent-elles « heureuses » et d'autres « tristes » ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre la notion de tonalité. Construire une gamme majeure et mineure. Reconnaître les altérations.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La gamme</div>
+<p>Une <strong>gamme</strong> est une suite de notes organisée selon un schéma de tons et de demi-tons.</p>
+<ul>
+<li><strong>Gamme majeure :</strong> schéma T-T-demi-T-T-T-demi (T = ton).</li>
+<li><strong>Gamme mineure naturelle :</strong> schéma T-demi-T-T-demi-T-T.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — La tonalité</div>
+<p>La <strong>tonalité</strong> est le cadre dans lequel la musique se construit : elle organise les notes autour d'une note principale (la tonique). Exemple : do majeur, la mineur.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Altérations</div>
+<ul>
+<li><strong>Dièse (#) :</strong> hausse la note d'un demi-ton.</li>
+<li><strong>Bémol (b) :</strong> baisse la note d'un demi-ton.</li>
+<li><strong>Bécarre :</strong> annule l'altération.</li>
+</ul>
+<p>Les altérations apparaissent à la clé (armure) ou devant une note (altération accidentelle).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite les altérations de base.</p>
+<p><strong>Ex. 2 :</strong> Construis une gamme de do majeur.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Dièse, bémol, bécarre. <strong>2)</strong> Do, ré, mi, fa, sol, la, si, do (T-T-demi-T-T-T-demi).</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La tonalité organise les notes autour d'une tonique ; la gamme majeure et la gamme mineure ont des schémas distincts.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège.</div>
+    `
+},
+{
+    title: "Leçon 6 — Les accords de base",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi trois notes jouées ensemble peuvent-elles sonner « pleines » ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Comprendre ce qu'est un accord. Construire un accord parfait majeur et mineur. Lire un accord sur la portée.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — L'accord</div>
+<p>Un <strong>accord</strong> est un ensemble d'au moins trois notes jouées ensemble. L'accord le plus courant est l'<strong>accord parfait</strong>, composé de trois notes :</p>
+<ul>
+<li><strong>Tonique :</strong> note de base.</li>
+<li><strong>Tierce :</strong> à deux degrés de la tonique.</li>
+<li><strong>Quinte :</strong> à quatre degrés de la tonique.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Accord parfait majeur</div>
+<p>Un <strong>accord parfait majeur</strong> se construit avec une tierce majeure (2 tons) et une quinte juste (3 tons et demi). Exemple : do-mi-sol (do majeur).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Accord parfait mineur</div>
+<p>Un <strong>accord parfait mineur</strong> se construit avec une tierce mineure (1 ton et demi) et une quinte juste. Exemple : la-do-mi (la mineur).</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Sur la portée</div>
+<p>Un accord se note en empilant les notes les unes au-dessus des autres. Les trois notes se lisent sur la portée dans la clé choisie.</p>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Quelles sont les trois notes d'un accord parfait ?</p>
+<p><strong>Ex. 2 :</strong> Construis un accord parfait majeur de do et un accord parfait mineur de la.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Tonique, tierce, quinte. <strong>2)</strong> Do majeur : do-mi-sol ; la mineur : la-do-mi.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les accords parfaits majeurs et mineurs se construisent à partir de la tonique, de la tierce et de la quinte.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège et harmonie.</div>
+    `
+},
+{
+    title: "Leçon 7 — Lecture chantée et ear training",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi certains entendent-ils une note fausse immédiatement ? »</p></div>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Lire une mélodie simple. Développer l'oreille. Reconnaître les intervalles à l'écoute.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Lecture chantée</div>
+<p>Lire une partition en chantant permet d'intérioriser les notes, les rythmes et les intervalles. On chante :</p>
+<ul>
+<li>en nommant les notes (do, ré, mi…) ;</li>
+<li>en respectant le rythme ;</li>
+<li>en gardant la justesse.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Ear training</div>
+<p>L'<strong>ear training</strong> (éducation auditive) développe l'oreille :</p>
+<ul>
+<li>reconnaître une note grave ou aiguë ;</li>
+<li>distinguer des intervalles (tierce, quinte, octave) ;</li>
+<li>identifier une tonalité majeure ou mineure ;</li>
+<li>repérer une note fausse dans une mélodie.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Théorie — Exercices</div>
+<ul>
+<li><strong>Dictée mélodique :</strong> écrire les notes entendues.</li>
+<li><strong>Dictée rythmique :</strong> écrire le rythme entendu.</li>
+<li><strong>Reconnaissance d'intervalles :</strong> nommer ce que l'on entend.</li>
+<li><strong>Chant par imitation :</strong> répéter une phrase musicale.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux compétences travaillées par l'ear training.</p>
+<p><strong>Ex. 2 :</strong> Chante une gamme de do majeur en nommant les notes.</p>
+<details><summary>Corrigé</summary>
+<p><strong>1)</strong> Reconnaissance des intervalles, justesse. <strong>2)</strong> La gamme doit être juste et rythmée.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La lecture chantée et l'ear training développent l'oreille musicale : c'est un travail régulier.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège.</div>
+    `
+},
+{
+    title: "Leçon 8 — Pratique vocale ou instrumentale",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Appliquer les acquis dans une pratique vocale ou instrumentale. Chanter juste. Jouer ensemble.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Pratique vocale</div>
+<ul>
+<li><strong>Échauffement :</strong> respiration, résonance, vocalises.</li>
+<li><strong>Justesse :</strong> chanter en s'écoutant, s'accorder au groupe.</li>
+<li><strong>Rythme :</strong> respecter les temps, les entrées.</li>
+<li><strong>Expression :</strong> adapter l'intensité et l'intention au morceau.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Pratique instrumentale</div>
+<ul>
+<li><strong>Instrument disponible :</strong> clavier, guitare, flûte, percussions.</li>
+<li><strong>Technique de base :</strong> position, geste, régularité.</li>
+<li><strong>Lecture :</strong> jouer une mélodie simple à partir d'une partition.</li>
+<li><strong>Accompagnement :</strong> jouer un accord de base en rythme.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Jeu collectif</div>
+<ul>
+<li>Écouter les autres musiciens.</li>
+<li>Tenir un tempo commun.</li>
+<li>Réagir aux nuances (fort, doux).</li>
+<li>Respecter les silences.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Chante ou joue une mélodie simple en respectant le rythme.</p>
+<p><strong>Ex. 2 :</strong> Joue un accord de base en rythme avec un groupe.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La réussite tient à la justesse, au rythme et à l'écoute du groupe.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La musique se pratique : chanter ou jouer en écoutant les autres développe la musicalité.</p></div>
+<div class="sources"><strong>Sources :</strong> Manuel officiel 3e PG ; références en éducation musicale.</div>
+    `
+},
+{
+    title: "Leçon 9 — Synthèse et évaluation",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div><p>Réviser les acquis. Préparer l'évaluation finale.</p></div>
+<div class="bloc theorie"><div class="bloc-label">Révision — Notions clés</div>
+<ul>
+<li><strong>Son :</strong> hauteur, intensité, timbre, durée.</li>
+<li><strong>Portée, clés, notes.</strong></li>
+<li><strong>Rythme :</strong> figures et mesures.</li>
+<li><strong>Intervalles :</strong> degrés, qualité.</li>
+<li><strong>Tonalités et gammes :</strong> majeur et mineur.</li>
+<li><strong>Accords :</strong> parfaits majeurs et mineurs.</li>
+<li><strong>Ear training :</strong> lecture chantée et dictées.</li>
+</ul>
+</div>
+<div class="bloc theorie"><div class="bloc-label">Exercices de synthèse</div>
+<p><strong>Ex. 1 :</strong> Analyse une courte partition : tonalité, rythme, intervalles.</p>
+<p><strong>Ex. 2 :</strong> Chante la mélodie en respectant les notes et le rythme.</p>
+<details><summary>Corrigé indicatif</summary>
+<p>La réussite tient à la lecture correcte et à la justesse du chant.</p>
+</details>
+</div>
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le solfège et l'harmonie de base outillent la lecture, l'écoute et la pratique musicale.</p></div>
+<div class="sources"><strong>Sources :</strong> Références en solfège et harmonie.</div>
+    `
+},
+{
+    title: "Évaluation finale — Musique 3e année",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 8 points sur 14, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "Les quatre paramètres du son sont :", options: ["Hauteur, intensité, timbre, durée", "Couleur, taille, poids, forme", "Vitesse, couleur, volume, poids", "Note, rythme, voix, silence"], correct: 0 },
+{ text: "La hauteur d'un son désigne :", options: ["Son volume", "Le fait qu'il soit grave ou aigu", "Sa durée", "Sa provenance"], correct: 1 },
+{ text: "La portée musicale comporte :", options: ["Trois lignes", "Quatre lignes", "Cinq lignes", "Dix lignes"], correct: 2 },
+{ text: "La clé de sol sert principalement pour :", options: ["Les voix graves", "Les voix aiguës et la plupart des instruments mélodiques", "Les percussions", "Les silences"], correct: 1 },
+{ text: "Dans la notation internationale, do correspond à :", options: ["A", "B", "C", "D"], correct: 2 },
+{ text: "Une blanche vaut :", options: ["1 temps", "2 temps", "3 temps", "4 temps"], correct: 1 },
+{ text: "Une mesure à 4/4 contient :", options: ["1 temps", "2 temps", "3 temps", "4 temps"], correct: 3 },
+{ text: "Un intervalle est :", options: ["La distance entre deux notes", "Un accord", "Une gamme", "Un rythme"], correct: 0 },
+{ text: "La gamme majeure suit le schéma :", options: ["T-T-demi-T-T-T-demi", "T-demi-T-T-demi-T-T", "T-T-T-T-T-T-T", "demi-demi-demi-demi-demi-demi-demi"], correct: 0 },
+{ text: "Un dièse :", options: ["Baisse la note d'un demi-ton", "Hausse la note d'un demi-ton", "Annule l'altération", "Change le rythme"], correct: 1 },
+{ text: "Un accord parfait est composé de :", options: ["Deux notes", "Trois notes (tonique, tierce, quinte)", "Quatre notes", "Une seule note"], correct: 1 },
+{ text: "Un accord parfait majeur de do est :", options: ["do-mi-sol", "la-do-mi", "ré-fa-la", "sol-si-ré"], correct: 0 },
+{ text: "Un accord parfait mineur de la est :", options: ["do-mi-sol", "la-do-mi", "la-do#-mi", "ré-fa-la"], correct: 1 },
+{ text: "L'ear training développe :", options: ["La mémoire visuelle", "L'oreille musicale (reconnaissance des notes et intervalles)", "La force physique", "L'écriture rapide"], correct: 1 }
+];
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Musique3","base":"https://ecolia-course.github.io/ecolia-media/audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11],"count":11,"sizeMo":8,"sizes":{"1":844416,"2":733824,"3":900480,"4":768000,"5":729408,"6":789312,"7":848064,"8":772032,"9":686016,"10":488448,"11":119232},"fallback":{"1":[["fr","Sommaire, Musique 3e année. Sommaire. Ce cours initie au solfège et à l'harmonie tonale simple: le son et ses paramètres, la portée et les notes, le rythme, les intervalles, les tonalités et gammes, les accords de base (parfaits majeurs et mineurs), la lecture chantée et l'ear training, la pratique vocale ou instrumentale. Note de transparence: le Solfège ou Musique est une matière dominante de la section Arts à l'EXETAT (programme E.32). Les maquettes universitaires attestent l'enseignement du Solfège III et de l'Harmonie pratique III au niveau supérieur. Le manuel officiel d'Éducation Musicale et Théâtrale pour la 3e année de Pédagogie Générale couvre le langage musical et la direction de chœur d'enfants. Aucun programme détaillé spécifique à la 3e année des humanités artistiques n'a été localisé dans les sources consultées. Ce cours propose une progression alignée sur les fondamentaux du solfège et de l'harmonie, à valider par l'enseignant. Leçon 1, Le son et ses paramètres. Leçon 2, La portée, les clés, les notes. Leçon 3, Le rythme: figures et mesures. Leçon 4, Les intervalles. Leçon 5, Les tonalités et les gammes. Leçon 6, Les accords de base. Leçon 7, Lecture chantée et ear training. Leçon 8, Pratique vocale ou instrumentale. Leçon 9, Synthèse et évaluation. Une évaluation finale de 14 questions porte sur les connaissances théoriques et pratiques de base."]],"2":[["fr","Leçon 1, Le son et ses paramètres. Situation. « Pourquoi un son peut-il être grave ou aigu, fort ou faible? ». Objectifs. Définir le son. Identifier ses quatre paramètres. Les distinguer à l'écoute. Théorie, Le son. Le son est une vibration qui se propage dans l'air et que l'oreille perçoit. En musique, on organise ces vibrations pour créer des mélodies, des rythmes et des harmonies. Théorie, Quatre paramètres. Hauteur: grave ou aigu (liée à la fréquence). Intensité: fort ou faible (liée à l'amplitude). Timbre: couleur propre à chaque instrument ou voix. Durée: longue ou courte. Théorie, Exemples. Un tambour produit un son plutôt grave et percussif. Une flûte produit un son plutôt aigu et clair. Un même la peut être joué fort au piano et doucement à la guitare: la hauteur est identique, mais l'intensité et le timbre diffèrent. Exercices. Ex. 1: Cite les quatre paramètres du son. Ex. 2: Distingue hauteur et intensité. Corrigé. 1) Hauteur, intensité, timbre, durée. 2) Hauteur: grave ou aigu; intensité: fort ou faible. À retenir. Le son se décrit par quatre paramètres: hauteur, intensité, timbre, durée."]],"3":[["fr","Leçon 2, La portée, les clés, les notes. Situation. « Comment lit-on une partition musicale? ». Objectifs. Connaître la portée et les clés. Nommer les notes. Lire une mélodie simple. Théorie, La portée. La portée est un ensemble de cinq lignes horizontales sur lesquelles on écrit les notes. Les notes se placent sur les lignes ou dans les interlignes. Théorie, Les clés. Au début de la portée, une clé indique la position des notes: Clé de sol: placée sur la deuxième ligne, elle sert pour les voix aiguës et la plupart des instruments mélodiques (flûte, violon, piano main droite). Clé de fa: placée sur la quatrième ligne, elle sert pour les voix graves et les instruments graves (violoncelle, piano main gauche). Il existe aussi la clé d'ut (alto, ténor), plus rare. Théorie, Les notes. En musique occidentale, on nomme les notes: do, ré, mi, fa, sol, la, si. En notation internationale: C, D, E, F, G, A, B. Une octave sépare deux notes du même nom. Exercices. Ex. 1: Combien la portée a-t-elle de lignes? Ex. 2: Nomme les notes de la gamme en notation française et en notation internationale. Corrigé. 1) Cinq lignes. 2) do (C), ré (D), mi (E), fa (F), sol (G), la (A), si (B). À retenir. La portée, les clés et les noms de notes permettent de lire une partition."]],"4":[["fr","Leçon 3, Le rythme: figures et mesures. Situation. « Pourquoi une chanson peut-elle avoir le même air mais un rythme différent? ». Objectifs. Connaître les figures de note et de silence. Comprendre les mesures simples. Frapper un rythme. Théorie, Figures de note. Ronde (4 temps). Blanche (2 temps). Noire (1 temps). Croche (1 sur 2 temps). Chaque figure a son silence équivalent: pause, demi-pause, soupir, demi-soupir. Théorie, Mesures simples. 2 sur 4: deux temps par mesure, la noire vaut un temps. 3 sur 4: trois temps par mesure (valse). 4 sur 4: quatre temps par mesure. La barre de mesure sépare les mesures; la mesure est délimitée par un nombre fixe de temps. Théorie, Frapper un rythme. Compter les temps à voix haute (1, 2, 3, 4). Frapper dans les mains sur les temps indiqués. Marquer les silences en gardant le rythme intérieur. Exercices. Ex. 1: Combien de temps vaut une blanche? une noire? Ex. 2: Frappe un rythme de 4 mesures en 4 sur 4. Corrigé. 1) Blanche: 2 temps; noire: 1 temps. 2) Le rythme doit être régulier. À retenir. Les figures de note et les mesures organisent le rythme; le rythme se travaille par la frappe et le comptage."]],"5":[["fr","Leçon 4, Les intervalles. Situation. « Pourquoi certaines combinaisons de deux notes « sonnent-elles » bien et d'autres pas? ». Objectifs. Définir un intervalle. Mesurer un intervalle. Reconnaître les intervalles de base. Théorie, Définition. Un intervalle est la distance entre deux notes. On le mesure en degrés (nombre de notes) et en tons ou demi-tons (distance réelle). Théorie, Intervalles de base. Seconde: 1 degré (do-ré). Tierce: 3 degrés (do-mi). Quarte: 4 degrés (do-fa). Quinte: 5 degrés (do-sol). Sixte: 6 degrés (do-la). Septième: 7 degrés (do-si). Octave: 8 degrés (do-do). Théorie, Qualité. Un intervalle peut être: majeur ou mineur (tierces, sixtes, septièmes); juste (quartes et quintes); augmenté ou diminué (selon la distance réelle). Exercices. Ex. 1: Définis un intervalle. Ex. 2: Identifie l'intervalle do-mi. Corrigé. 1) Distance entre deux notes. 2) Do-mi est une tierce (majeure dans la gamme de do). À retenir. Les intervalles mesurent la distance entre deux notes; ils se comptent en degrés et en tons."]],"6":[["fr","Leçon 5, Les tonalités et les gammes. Situation. « Pourquoi certaines mélodies semblent-elles « heureuses » et d'autres « tristes »? ». Objectifs. Comprendre la notion de tonalité. Construire une gamme majeure et mineure. Reconnaître les altérations. Théorie, La gamme. Une gamme est une suite de notes organisée selon un schéma de tons et de demi-tons. Gamme majeure: schéma T-T-demi-T-T-T-demi (T égale ton). Gamme mineure naturelle: schéma T-demi-T-T-demi-T-T. Théorie, La tonalité. La tonalité est le cadre dans lequel la musique se construit: elle organise les notes autour d'une note principale (la tonique). Exemple: do majeur, la mineur. Théorie, Altérations. Dièse (#): hausse la note d'un demi-ton. Bémol (b): baisse la note d'un demi-ton. Bécarre: annule l'altération. Les altérations apparaissent à la clé (armure) ou devant une note (altération accidentelle). Exercices. Ex. 1: Cite les altérations de base. Ex. 2: Construis une gamme de do majeur. Corrigé. 1) Dièse, bémol, bécarre. 2) Do, ré, mi, fa, sol, la, si, do (T-T-demi-T-T-T-demi). À retenir. La tonalité organise les notes autour d'une tonique; la gamme majeure et la gamme mineure ont des schémas distincts."]],"7":[["fr","Leçon 6, Les accords de base. Situation. « Pourquoi trois notes jouées ensemble peuvent-elles sonner « pleines »? ». Objectifs. Comprendre ce qu'est un accord. Construire un accord parfait majeur et mineur. Lire un accord sur la portée. Théorie, L'accord. Un accord est un ensemble d'au moins trois notes jouées ensemble. L'accord le plus courant est l'accord parfait, composé de trois notes: Tonique: note de base. Tierce: à deux degrés de la tonique. Quinte: à quatre degrés de la tonique. Théorie, Accord parfait majeur. Un accord parfait majeur se construit avec une tierce majeure (2 tons) et une quinte juste (3 tons et demi). Exemple: do-mi-sol (do majeur). Théorie, Accord parfait mineur. Un accord parfait mineur se construit avec une tierce mineure (1 ton et demi) et une quinte juste. Exemple: la-do-mi (la mineur). Théorie, Sur la portée. Un accord se note en empilant les notes les unes au-dessus des autres. Les trois notes se lisent sur la portée dans la clé choisie. Exercices. Ex. 1: Quelles sont les trois notes d'un accord parfait? Ex. 2: Construis un accord parfait majeur de do et un accord parfait mineur de la. Corrigé. 1) Tonique, tierce, quinte. 2) Do majeur: do-mi-sol; la mineur: la-do-mi. À retenir. Les accords parfaits majeurs et mineurs se construisent à partir de la tonique, de la tierce et de la quinte."]],"8":[["fr","Leçon 7, Lecture chantée et ear training. Situation. « Pourquoi certains entendent-ils une note fausse immédiatement? ». Objectifs. Lire une mélodie simple. Développer l'oreille. Reconnaître les intervalles à l'écoute. Théorie, Lecture chantée. Lire une partition en chantant permet d'intérioriser les notes, les rythmes et les intervalles. On chante: en nommant les notes (do, ré, mi…); en respectant le rythme; en gardant la justesse. Théorie, Ear training. L'ear training (éducation auditive) développe l'oreille: reconnaître une note grave ou aiguë; distinguer des intervalles (tierce, quinte, octave); identifier une tonalité majeure ou mineure; repérer une note fausse dans une mélodie. Théorie, Exercices. Dictée mélodique: écrire les notes entendues. Dictée rythmique: écrire le rythme entendu. Reconnaissance d'intervalles: nommer ce que l'on entend. Chant par imitation: répéter une phrase musicale. Exercices. Ex. 1: Cite deux compétences travaillées par l'ear training. Ex. 2: Chante une gamme de do majeur en nommant les notes. Corrigé. 1) Reconnaissance des intervalles, justesse. 2) La gamme doit être juste et rythmée. À retenir. La lecture chantée et l'ear training développent l'oreille musicale: c'est un travail régulier."]],"9":[["fr","Leçon 8, Pratique vocale ou instrumentale. Objectifs. Appliquer les acquis dans une pratique vocale ou instrumentale. Chanter juste. Jouer ensemble. Pratique vocale. Échauffement: respiration, résonance, vocalises. Justesse: chanter en s'écoutant, s'accorder au groupe. Rythme: respecter les temps, les entrées. Expression: adapter l'intensité et l'intention au morceau. Pratique instrumentale. Instrument disponible: clavier, guitare, flûte, percussions. Technique de base: position, geste, régularité. Lecture: jouer une mélodie simple à partir d'une partition. Accompagnement: jouer un accord de base en rythme. Jeu collectif. Écouter les autres musiciens. Tenir un tempo commun. Réagir aux nuances (fort, doux). Respecter les silences. Exercices. Ex. 1: Chante ou joue une mélodie simple en respectant le rythme. Ex. 2: Joue un accord de base en rythme avec un groupe. Corrigé indicatif. La réussite tient à la justesse, au rythme et à l'écoute du groupe. À retenir. La musique se pratique: chanter ou jouer en écoutant les autres développe la musicalité."]],"10":[["fr","Leçon 9, Synthèse et évaluation. Objectifs. Réviser les acquis. Préparer l'évaluation finale. Révision, Notions clés. Son: hauteur, intensité, timbre, durée. Portée, clés, notes. Rythme: figures et mesures. Intervalles: degrés, qualité. Tonalités et gammes: majeur et mineur. Accords: parfaits majeurs et mineurs. Ear training: lecture chantée et dictées. Exercices de synthèse. Ex. 1: Analyse une courte partition: tonalité, rythme, intervalles. Ex. 2: Chante la mélodie en respectant les notes et le rythme. Corrigé indicatif. La réussite tient à la lecture correcte et à la justesse du chant. À retenir. Le solfège et l'harmonie de base outillent la lecture, l'écoute et la pratique musicale."]],"11":[["fr","Évaluation finale, Musique 3e année. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 8 points sur 14, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

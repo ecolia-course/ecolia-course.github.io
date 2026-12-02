@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="rouge">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Langue Vivante</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Seconde langue vivante (Portugais)";
+const slides = [
+{
+    title: "Sommaire — Seconde langue vivante (Portugais) 1re secondaire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Sommaire</div>
+<p>Le portugais est parlé par plus de 260 millions de personnes dans le monde, dont nos voisins angolais. Dans ce cours, tu vas apprendre à saluer, à te présenter, à compter, à conjuguer et à parler de ta vie quotidienne. Les explications sont en français, les exemples en portugais. Lis à voix haute, fais les exercices, vérifie le corrigé.</p>
+<ul>
+<li>Leçon 1 — Pourquoi apprendre le portugais ?</li>
+<li>Leçon 2 — L'alphabet, la prononciation et l'accentuation</li>
+<li>Leçon 3 — Saluer et se présenter</li>
+<li>Leçon 4 — Les nombres, l'heure et la date</li>
+<li>Leçon 5 — Les articles et le genre des noms</li>
+<li>Leçon 6 — Le présent des verbes réguliers</li>
+<li>Leçon 7 — Les verbes ser et estar</li>
+<li>Leçon 8 — La famille et la description</li>
+<li>Leçon 9 — L'école et la vie quotidienne</li>
+<li>Leçon 10 — La nourriture et les achats</li>
+<li>Leçon 11 — Les pays lusophones : Portugal, Brésil, Angola</li>
+<li>Leçon 12 — Le portugais et la RDC : échanges et opportunités</li>
+</ul>
+<p>Une évaluation finale de 36 questions couvre l'ensemble des leçons.</p>
+</div>
+<div class="sources"><strong>Sources :</strong> CECRL niveau A1, Programme national de langues vivantes (EDIDEPS, 2005), manuels de portugais A1. Wikimedia Commons (fiches des images).</div>
+    `
+},
+{
+    title: "Leçon 1 — Pourquoi apprendre le portugais ?",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Un commerçant congolais veut vendre ses marchandises en Angola. Un étudiant veut poursuivre ses études au Brésil. Quel avantage ont-ils à parler portugais ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Comprendre l'intérêt du portugais en RDC. Situer les pays lusophones. Distinguer portugais européen et portugais brésilien. Prérequis : aucun.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>Le <strong>portugais</strong> est une langue romane, issue du latin, comme le français. Il est parlé par plus de 260 millions de locuteurs dans le monde.</p>
+<p><strong>Pays lusophones :</strong> Portugal, Brésil, Angola, Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental. L'Angola est voisin de la RDC.</p>
+<p><strong>Pourquoi l'apprendre ?</strong> Commerce avec l'Angola et les pays lusophones, études au Brésil ou au Portugal, culture (samba, kizomba, semba), ouverture internationale.</p>
+<p><strong>Portugais européen et portugais brésilien :</strong> différences de prononciation et de vocabulaire, mais grammaire globalement commune.</p>
+</div>
+<img src="images/LangueVivante1_1.jpg" alt="Carte des pays lusophones" data-image-id="LangueVivante1_1" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et repères</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Situer sur une carte : Portugal, Brésil, Angola, Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental. Comparer le portugais et le français : beaucoup de mots se ressemblent (escola / école, família / famille, água / eau).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un commerçant de Kinshasa se rend à Luanda pour vendre du café. S'il parle portugais, il peut négocier directement, comprendre les prix, éviter les intermédiaires.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois pays lusophones.</p>
+<details><summary>Corrigé</summary>
+<p>Portugal, Brésil, Angola (3 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le portugais est une langue mondiale et utile pour la RDC ; c'est une langue romane proche du français.</p></div>
+
+<div class="sources"><strong>Sources :</strong> CECRL niveau A1, Programme national de langues vivantes (EDIDEPS).</div>
+    `
+},
+{
+    title: "Leçon 2 — L'alphabet, la prononciation et l'accentuation",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment prononce-t-on Olá, obrigado, Brasil ? Le portugais se prononce-t-il comme le français ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Connaître l'alphabet portugais. Prononcer les lettres et les groupes de lettres. Placer l'accent tonique.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p>L'alphabet portugais compte <strong>23 lettres</strong> (sans K, W, Y en usage traditionnel, mais ces lettres sont aujourd'hui admises pour les noms propres).</p>
+<p><strong>Prononciation (approximative, portugais européen) :</strong></p>
+<ul>
+<li>A = [a] ; E = [é] ou [è] ; I = [i] ; O = [o] ou [ou] ; U = [ou].</li>
+<li>C = [k] devant a, o, u ; [s] devant e, i (cinco = [sinkou]).</li>
+<li>G = [g] devant a, o, u ; [j] devant e, i (gente = [jénte]).</li>
+<li>H = muet (hotel = [otèl]).</li>
+<li>ÃO = diphtongue nasale, proche de [ãou] (não = [nãou]).</li>
+</ul>
+<p><strong>Accentuation :</strong> les accents écrits (á, é, í, ó, ú, ã, õ) indiquent la voyelle tonique et la prononciation. L'accent peut changer le sens (avô = grand-père / avó = grand-mère).</p>
+</div>
+<img src="images/LangueVivante1_2.jpg" alt="Alphabet portugais" data-image-id="LangueVivante1_2" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Lire à voix haute, syllabe par syllabe, en respectant les accents. Comparer avec le français : certains sons sont proches, d'autres différents (nasales, r roulé). Ne pas confondre avô (grand-père) et avó (grand-mère).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Olá se prononce [olá] ; obrigado [obrigadou] ; Brasil [brazil] ; Angola [angola]. Não [nãou] est une nasale.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Comment prononce-t-on não ?</p>
+<details><summary>Corrigé</summary>
+<p>[nãou] (nasale).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La prononciation portugaise s'apprend par la pratique ; les accents changent la prononciation et parfois le sens.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 3 — Saluer et se présenter",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment dit-on bonjour, comment tu t'appelles, je m'appelle Amani en portugais ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Saluer selon le moment de la journée. Dire son nom, son âge, son pays. Demander ces informations.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Salutations :</strong></p>
+<ul>
+<li>Olá! = Bonjour / Salut.</li>
+<li>Bom dia! = Bonjour (matin).</li>
+<li>Boa tarde! = Bon après-midi.</li>
+<li>Boa noite! = Bonsoir / Bonne nuit.</li>
+<li>Adeus! = Au revoir. Até logo! = À bientôt.</li>
+</ul>
+<p><strong>Se présenter :</strong></p>
+<ul>
+<li>Como te chamas? = Comment tu t'appelles ?</li>
+<li>Chamo-me Amani. = Je m'appelle Amani.</li>
+<li>Tenho doze anos. = J'ai douze ans.</li>
+<li>Sou congolês / congolesa. = Je suis congolais / congolaise.</li>
+<li>Sou de Kinshasa. = Je suis de Kinshasa.</li>
+</ul>
+</div>
+<img src="images/LangueVivante1_3.jpg" alt="Poignée de main, salutation" data-image-id="LangueVivante1_3" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Utiliser bom dia le matin, boa tarde l'après-midi, boa noite le soir. Dire tenho ... anos pour l'âge. Distinguer le registre formel (o senhor, a senhora) et informel (tu). En portugais, on utilise você (Brésil) ou tu (Portugal, Angola).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Amani : « Olá! Bom dia! » — Grace : « Olá! Bom dia! » — Amani : « Como te chamas? » — Grace : « Chamo-me Grace. E tu? » — Amani : « Chamo-me Amani. Tenho treze anos. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Comment dit-on bonjour le matin ?</p>
+<details><summary>Corrigé</summary>
+<p>Bom dia!</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les salutations et la présentation sont les premières compétences de communication.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 4 — Les nombres, l'heure et la date",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment compter en portugais ? Comment dire il est 8 heures ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Compter de 0 à 100. Dire l'heure. Dire la date.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Nombres :</strong> 0 zero ; 1 um ; 2 dois ; 3 três ; 4 quatro ; 5 cinco ; 6 seis ; 7 sete ; 8 oito ; 9 nove ; 10 dez ; 11 onze ; 12 doze ; 13 treze ; 15 quinze ; 20 vinte ; 21 vinte e um ; 30 trinta ; 40 quarenta ; 50 cinquenta ; 100 cem.</p>
+<p><strong>Heure :</strong> Que horas são? — É uma hora. — São duas horas. — São oito e meia (8 h 30). — São cinco para as três (3 h moins 5).</p>
+<p><strong>Date :</strong> Hoje é segunda-feira. — É o primeiro de junho.</p>
+</div>
+<img src="images/LangueVivante1_4.jpg" alt="Horloge analogique" data-image-id="LangueVivante1_4" onerror="this.style.display='none'">
+<img src="images/LangueVivante1_5.jpg" alt="Calendrier" data-image-id="LangueVivante1_5" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>É uma hora (1 h) ; São ... horas (2 h et plus). Jours : segunda, terça, quarta, quinta, sexta, sábado, domingo. Mois : janeiro, fevereiro, março, abril, maio, junho, julho, agosto, setembro, outubro, novembro, dezembro.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>São duas horas e meia. = Il est deux heures et demie. Hoje é sexta-feira, oito de outubro. = Aujourd'hui, c'est vendredi 8 octobre.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Écris en portugais : 15, 40, 100.</p>
+<details><summary>Corrigé</summary>
+<p>quinze, quarenta, cem.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les nombres, l'heure et la date sont indispensables à la vie quotidienne.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 5 — Les articles et le genre des noms",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi dit-on o livro (le livre) mais a casa (la maison) ? Comment savoir si un nom est masculin ou féminin ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Distinguer les articles définis et indéfinis. Reconnaître le genre des noms. Accorder les articles.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Articles définis :</strong> o (m. sing.), a (f. sing.), os (m. plur.), as (f. plur.).</p>
+<p><strong>Articles indéfinis :</strong> um (m.), uma (f.).</p>
+<p><strong>Genre :</strong> généralement, -o = masculin (livro, gato), -a = féminin (casa, mesa). Exceptions : o dia, a mão, o mapa.</p>
+<p><strong>Pluriel :</strong> +s (voyelle) ou +es (consonne) : livro → livros ; professor → professores.</p>
+</div>
+<img src="images/LangueVivante1_6.jpg" alt="Livre et maison" data-image-id="LangueVivante1_6" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Pour choisir l'article : identifier le genre et le nombre du nom. Règle générale : -o = masculin, -a = féminin. L'article s'accorde toujours avec le nom.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>O mercado de Kinshasa é grande. As crianças brincam na rua. Uma mulher vende mangas.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Complète : ___ casa ; ___ livro ; ___ meninas.</p>
+<details><summary>Corrigé</summary>
+<p>a ; o ; as.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Les articles s'accordent en genre et en nombre avec les noms ; leur maîtrise est essentielle.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 6 — Le présent des verbes réguliers",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment dire je parle, tu parles, il parle en portugais ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Conjuguer les verbes réguliers en -ar, -er, -ir. Utiliser le présent dans des phrases simples.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>-ar (falar) :</strong> falo, falas, fala, falamos, falais, falam.</p>
+<p><strong>-er (comer) :</strong> como, comes, come, comemos, comeis, comem.</p>
+<p><strong>-ir (partir) :</strong> parto, partes, parte, partimos, partis, partem.</p>
+<p><strong>Verbes fréquents :</strong> falar (parler), estudar (étudier), trabalhar (travailler), comer (manger), beber (boire), partir (partir), dormir (dormir).</p>
+</div>
+<img src="images/LangueVivante1_7.jpg" alt="Conjugaison portugaise" data-image-id="LangueVivante1_7" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Trouver le radical (infinitif sans -ar, -er, -ir), ajouter les terminaisons. En portugais, le sujet est souvent omis car la terminaison indique la personne.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Eu falo português. Tu estudas em Kinshasa. Ele trabalha no mercado. Nós comemos arroz.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Conjugue falar au présent.</p>
+<details><summary>Corrigé</summary>
+<p>falo, falas, fala, falamos, falais, falam.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le présent des verbes réguliers est la base de la communication en portugais.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 7 — Les verbes ser et estar",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« En portugais, il existe deux verbes pour dire être : ser et estar. Pourquoi ? Comment choisir ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Distinguer ser et estar. Conjuguer les deux verbes au présent. Utiliser le bon verbe selon la situation.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Ser</strong> (être permanent : identité, origine, profession) : sou, és, é, somos, sois, são.</p>
+<p><strong>Estar</strong> (être temporaire : état, lieu) : estou, estás, está, estamos, estais, estão.</p>
+<p>Exemples : Sou congolês. / Estou cansado. / Estamos em Kinshasa.</p>
+</div>
+<img src="images/LangueVivante1_8.jpg" alt="Ser et estar" data-image-id="LangueVivante1_8" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Se demander si la caractéristique est permanente (ser) ou temporaire (estar). Sou estudante (identité) / Estou na escola (lieu).</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Amani é congolês (identité). Amani está em Kinshasa (lieu). Grace é alta (caractéristique). Grace está cansada (état).</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Complète : Eu ___ em casa. Ele ___ congolês.</p>
+<details><summary>Corrigé</summary>
+<p>estou (lieu) ; é (identité).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Ser et estar se distinguent par le caractère permanent ou temporaire de l'état.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 8 — La famille et la description",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment présenter sa famille en portugais ? Comment décrire un ami ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Nommer les membres de la famille. Décrire une personne avec des adjectifs. Placer correctement l'adjectif.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Famille :</strong> pai (père), mãe (mère), irmão (frère), irmã (sœur), avô (grand-père), avó (grand-mère), tio (oncle), tia (tante), primo (cousin), prima (cousine).</p>
+<p><strong>Adjectifs :</strong> alto (grand), baixo (petit), jovem (jeune), velho (vieux), bonito (beau), simpático (sympathique), inteligente (intelligent).</p>
+<p>L'adjectif s'accorde en genre et en nombre avec le nom : um menino alto / uma menina alta. Il se place généralement après le nom.</p>
+</div>
+<img src="images/LangueVivante1_9.jpg" alt="Famille africaine" data-image-id="LangueVivante1_9" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Pour décrire : utiliser ser (caractéristique permanente) + adjectif. L'adjectif s'accorde avec le nom : alto / alta / altos / altas.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>A minha família é grande. O meu pai é alto e simpático. A minha irmã é jovem e inteligente.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Complète : A minha irmã é ___ (grand).</p>
+<details><summary>Corrigé</summary>
+<p>alta (accord au féminin).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La famille et la description sont des thèmes essentiels pour se présenter et échanger.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 9 — L'école et la vie quotidienne",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment parler de son école en portugais ? Comment décrire sa journée ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Nommer les objets de l'école et les matières. Décrire sa routine. Dire l'heure de l'école.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>École :</strong> escola, sala de aula, professor / professora, aluno / aluna, livro, caderno, caneta, lápis, quadro.</p>
+<p><strong>Matières :</strong> português, matemática, história, geografia, ciências, inglês, educação física.</p>
+<p><strong>Routine :</strong> acordar (se lever), tomar banho, tomar o pequeno-almoço (prendre le petit-déjeuner), ir à escola, estudar, voltar para casa, jantar, dormir.</p>
+</div>
+<img src="images/LangueVivante1_10.jpg" alt="Salle de classe en Afrique" data-image-id="LangueVivante1_10" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Pour décrire une routine : utiliser le présent et des indicateurs de temps (de manhã, à tarde, à noite). Exemple : De manhã, vou à escola.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>A minha escola é grande. Eu estudo português e matemática. De manhã, tomo o pequeno-almoço e vou à escola.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Comment dit-on livre et cahier ?</p>
+<details><summary>Corrigé</summary>
+<p>livro ; caderno.</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le vocabulaire de l'école et de la routine permet de parler de sa vie quotidienne.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 10 — La nourriture et les achats",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Comment acheter du pain au marché en portugais ? Comment demander le prix ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Nommer les aliments. Commander et acheter. Demander le prix.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Aliments :</strong> pão (pain), arroz (riz), feijão (haricots), peixe (poisson), carne (viande), frango (poulet), mandioca (manioc), banana, manga, ananas, água (eau), leite (lait), café (café).</p>
+<p><strong>Achats :</strong> Quanto custa? (Combien ça coûte ?) — Quero comprar... (Je veux acheter...) — Um quilo de..., meio quilo de...</p>
+<p><strong>Monnaie :</strong> kwanza (Angola), real (Brésil), euro (Portugal).</p>
+</div>
+<img src="images/LangueVivante1_11.jpg" alt="Marché africain" data-image-id="LangueVivante1_11" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et règles</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Utiliser quero ou gostaria de. Demander le prix : Quanto custa ? Négocier : É muito caro, Pode baixar o preço ?</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Client : « Bom dia! Quanto custa o arroz? » — Vendeur : « Um quilo custa dois mil kwanzas. » — Client : « Quero dois quilos, por favor. »</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Comment demande-t-on le prix ?</p>
+<details><summary>Corrigé</summary>
+<p>Quanto custa? / Quanto é?</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le vocabulaire de la nourriture et des achats permet de communiquer au marché et dans les commerces.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Manuels de portugais A1.</div>
+    `
+},
+{
+    title: "Leçon 11 — Les pays lusophones : Portugal, Brésil, Angola",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Où parle-t-on portugais ? Quelles sont les grandes cultures lusophones ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Situer les principaux pays lusophones. Connaître quelques traits culturels. Comprendre la diversité de la lusophonie.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Portugal :</strong> pays d'Europe, capitale Lisbonne. Culture : fado, football, azulejos.</p>
+<p><strong>Brésil :</strong> pays d'Amérique du Sud, capitale Brasília, plus de 200 millions d'habitants. Culture : samba, carnaval, capoeira.</p>
+<p><strong>Angola :</strong> pays d'Afrique australe, capitale Luanda, voisin de la RDC. Culture : semba, kuduro. Le portugais est la langue officielle.</p>
+<p>Autres pays : Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental.</p>
+</div>
+<img src="images/LangueVivante1_12.jpg" alt="Drapeau du Portugal" data-image-id="LangueVivante1_12" onerror="this.style.display='none'">
+<img src="images/LangueVivante1_13.jpg" alt="Drapeau du Brésil" data-image-id="LangueVivante1_13" onerror="this.style.display='none'">
+<img src="images/LangueVivante1_14.jpg" alt="Drapeau de l'Angola" data-image-id="LangueVivante1_14" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et repères</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Situer les pays sur une carte. Comparer les cultures : musique, danse, cuisine, littérature.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>La kizomba, danse angolaise, est populaire à Kinshasa. La samba brésilienne est connue mondialement. La lusophonie est diverse et métissée.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite trois pays lusophones et leurs capitales.</p>
+<details><summary>Corrigé</summary>
+<p>Portugal (Lisbonne), Brésil (Brasília), Angola (Luanda).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>La lusophonie est diverse ; elle relie l'Europe, l'Amérique du Sud et l'Afrique.</p></div>
+
+<div class="sources"><strong>Sources :</strong> CPLP, Instituto Camões.</div>
+    `
+},
+{
+    title: "Leçon 12 — Le portugais et la RDC : échanges et opportunités",
+    content: `
+<div class="bloc cas"><div class="bloc-label">Situation</div><p>« Pourquoi un jeune Congolais a-t-il intérêt à apprendre le portugais ? Quelles opportunités cela ouvre-t-il ? »</p></div>
+
+<h3>1. Objectifs</h3>
+<div class="bloc theorie"><div class="bloc-label">Objectifs</div>
+<p>Comprendre les liens entre la RDC et le monde lusophone. Identifier les opportunités économiques et culturelles. Réfléchir à l'utilité du portugais.</p>
+</div>
+
+<h3>2. Contenu</h3>
+<div class="bloc theorie"><div class="bloc-label">Théorie</div>
+<p><strong>Liens :</strong> la RDC partage une frontière avec l'Angola ; des communautés lusophones vivent en RDC (Kinshasa, Kongo-Central) ; échanges commerciaux.</p>
+<p><strong>Opportunités économiques :</strong> commerce avec l'Angola et le Brésil, emplois dans les entreprises lusophones, tourisme.</p>
+<p><strong>Opportunités académiques :</strong> études au Brésil ou au Portugal, bourses, coopération universitaire.</p>
+<p><strong>Opportunités culturelles :</strong> musique, danse, littérature, sport.</p>
+</div>
+<img src="images/LangueVivante1_15.jpg" alt="Frontière RDC-Angola" data-image-id="LangueVivante1_15" onerror="this.style.display='none'">
+<img src="images/LangueVivante1_16.jpg" alt="Jeunes étudiants en Afrique" data-image-id="LangueVivante1_16" onerror="this.style.display='none'">
+
+<h3>3. Méthodes et repères</h3>
+<div class="bloc theorie"><div class="bloc-label">Méthode</div>
+<p>Identifier les secteurs où le portugais est utile : commerce, tourisme, éducation, culture. Se renseigner sur les possibilités d'études et de travail.</p>
+</div>
+
+<div class="bloc exemple"><div class="bloc-label">Exemple</div>
+<p>Un jeune Congolais qui parle portugais peut travailler comme guide touristique, traducteur, commerçant ou étudiant au Brésil.</p>
+</div>
+
+<div class="bloc theorie"><div class="bloc-label">Exercices</div>
+<p><strong>Ex. 1 :</strong> Cite deux opportunités offertes par le portugais en RDC.</p>
+<details><summary>Corrigé</summary>
+<p>Le commerce avec l'Angola et les études au Brésil (2 au choix).</p>
+</details>
+</div>
+
+<div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le portugais est une langue utile pour la RDC, à la fois sur le plan économique, académique et culturel.</p></div>
+
+<div class="sources"><strong>Sources :</strong> Programme national de langues vivantes (EDIDEPS).</div>
+    `
+},
+{
+    title: "Évaluation finale — Seconde langue vivante (Portugais) 1re secondaire",
+    content: `
+<div class="bloc theorie"><div class="bloc-label">Évaluation</div>
+<p>Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées.</p>
+</div>
+<div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+    <div id="quizResult" class="quiz-result"></div>
+</div>
+    `
+}
+];
+
+const questions = [
+{ text: "Le portugais est une langue :", options: ["Romane", "Germanique", "Slave"], correct: 0 },
+{ text: "Le portugais est parlé par environ :", options: ["10 millions de personnes", "260 millions de personnes", "1 milliard de personnes"], correct: 1 },
+{ text: "L'alphabet portugais compte :", options: ["26 lettres", "21 lettres", "23 lettres"], correct: 2 },
+{ text: "Le tilde (~) indique :", options: ["La nasalité", "L'accent tonique", "Le pluriel"], correct: 0 },
+{ text: "Avô signifie :", options: ["Grand-mère", "Grand-père", "Père"], correct: 1 },
+{ text: "Bom dia signifie :", options: ["Bonsoir", "Au revoir", "Bonjour (matin)"], correct: 2 },
+{ text: "Chamo-me Amani signifie :", options: ["Je m'appelle Amani", "J'ai douze ans", "Je suis de Kinshasa"], correct: 0 },
+{ text: "Tenho doze anos signifie :", options: ["Je suis né en douze", "J'ai douze ans", "Je suis douze"], correct: 1 },
+{ text: "15 en portugais se dit :", options: ["Cinquenta", "Cinco", "Quinze"], correct: 2 },
+{ text: "100 en portugais se dit :", options: ["Cem", "Mil", "Dez"], correct: 0 },
+{ text: "São duas horas e meia signifie :", options: ["Il est midi et demi", "Il est deux heures et demie", "Il est deux heures moins le quart"], correct: 1 },
+{ text: "Lundi se dit :", options: ["Domingo", "Sábado", "Segunda-feira"], correct: 2 },
+{ text: "L'article défini masculin singulier est :", options: ["O", "A", "Os"], correct: 0 },
+{ text: "L'article défini féminin singulier est :", options: ["O", "A", "As"], correct: 1 },
+{ text: "Uma casa signifie :", options: ["La maison", "Les maisons", "Une maison"], correct: 2 },
+{ text: "Falar appartient au groupe :", options: ["-ar", "-er", "-ir"], correct: 0 },
+{ text: "La 1re personne du singulier de falar est :", options: ["Fala", "Falo", "Falamos"], correct: 1 },
+{ text: "Comer signifie :", options: ["Boire", "Dormir", "Manger"], correct: 2 },
+{ text: "Ser exprime :", options: ["L'identité permanente", "L'état temporaire", "Le lieu"], correct: 0 },
+{ text: "Estar exprime :", options: ["L'identité", "L'état temporaire", "La profession"], correct: 1 },
+{ text: "Eu ___ congolês (identité) :", options: ["estou", "é", "sou"], correct: 2 },
+{ text: "Eu ___ em casa (lieu) :", options: ["estou", "sou", "é"], correct: 0 },
+{ text: "Irmão signifie :", options: ["Sœur", "Frère", "Père"], correct: 1 },
+{ text: "Avó signifie :", options: ["Grand-père", "Tante", "Grand-mère"], correct: 2 },
+{ text: "A minha irmã é alta. signifie :", options: ["Ma sœur est grande", "Mon frère est grand", "Ma sœur est petite"], correct: 0 },
+{ text: "Escola signifie :", options: ["Maison", "École", "Marché"], correct: 1 },
+{ text: "Livro signifie :", options: ["Cahier", "Stylo", "Livre"], correct: 2 },
+{ text: "Pão signifie :", options: ["Pain", "Riz", "Poisson"], correct: 0 },
+{ text: "Quanto custa? signifie :", options: ["Où est-ce ?", "Combien ça coûte ?", "Quand ?"], correct: 1 },
+{ text: "Quero comprar arroz. signifie :", options: ["Je mange du riz", "Je vends du riz", "Je veux acheter du riz"], correct: 2 },
+{ text: "La capitale du Portugal est :", options: ["Lisbonne", "Brasília", "Luanda"], correct: 0 },
+{ text: "La capitale du Brésil est :", options: ["Rio de Janeiro", "Brasília", "São Paulo"], correct: 1 },
+{ text: "La capitale de l'Angola est :", options: ["Kinshasa", "Maputo", "Luanda"], correct: 2 },
+{ text: "Un pays lusophone voisin de la RDC est :", options: ["L'Angola", "Le Brésil", "Le Portugal"], correct: 0 },
+{ text: "Un avantage du portugais pour un Congolais est :", options: ["La possibilité d'aller aux États-Unis", "Le commerce avec l'Angola", "L'apprentissage du chinois"], correct: 1 },
+{ text: "La lusophonie désigne :", options: ["Les pays d'Afrique", "Les pays d'Europe", "L'ensemble des pays de langue portugaise"], correct: 2 }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"LangueVivante1","base":"audio_files/","available":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"count":14,"sizeMo":12,"sizes":{"1":646080,"2":1072896,"3":1194624,"4":911040,"5":1031040,"6":885888,"7":796608,"8":810048,"9":881088,"10":791808,"11":784896,"12":862464,"13":880320,"14":137472},"fallback":{"1":[["fr","Sommaire, Seconde langue vivante (Portugais) 1re secondaire. Sommaire. Le portugais est parlé par plus de 260 millions de personnes dans le monde, dont nos voisins angolais. Dans ce cours, tu vas apprendre à saluer, à te présenter, à compter, à conjuguer et à parler de ta vie quotidienne. Les explications sont en français, les exemples en portugais. Lis à voix haute, fais les exercices, vérifie le corrigé. Leçon 1, Pourquoi apprendre le portugais? Leçon 2, L'alphabet, la prononciation et l'accentuation. Leçon 3, Saluer et se présenter. Leçon 4, Les nombres, l'heure et la date. Leçon 5, Les articles et le genre des noms. Leçon 6, Le présent des verbes réguliers. Leçon 7, Les verbes ser et estar. Leçon 8, La famille et la description. Leçon 9, L'école et la vie quotidienne. Leçon 10, La nourriture et les achats. Leçon 11, Les pays lusophones: Portugal, Brésil, Angola. Leçon 12, Le portugais et la R D C: échanges et opportunités. Une évaluation finale de 36 questions couvre l'ensemble des leçons."]],"2":[["fr","Leçon 1, Pourquoi apprendre le portugais? Situation. « Un commerçant congolais veut vendre ses marchandises en Angola. Un étudiant veut poursuivre ses études au Brésil. Quel avantage ont-ils à parler portugais? ». 1. Objectifs. Objectifs. Comprendre l'intérêt du portugais en R D C. Situer les pays lusophones. Distinguer portugais européen et portugais brésilien. Prérequis: aucun. 2. Contenu. Théorie. Le portugais est une langue romane, issue du latin, comme le français. Il est parlé par plus de 260 millions de locuteurs dans le monde. Pays lusophones: Portugal, Brésil, Angola, Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental. L'Angola est voisin de la R D C. Pourquoi l'apprendre? Commerce avec l'Angola et les pays lusophones, études au Brésil ou au Portugal, culture (samba, kizomba, semba), ouverture internationale. Portugais européen et portugais brésilien: différences de prononciation et de vocabulaire, mais grammaire globalement commune. 3. Méthodes et repères. Méthode. Situer sur une carte: Portugal, Brésil, Angola, Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental. Comparer le portugais et le français: beaucoup de mots se ressemblent (escola ou école, família ou famille, água ou eau). Exemple. Un commerçant de Kinshasa se rend à Luanda pour vendre du café. S'il parle portugais, il peut négocier directement, comprendre les prix, éviter les intermédiaires. Exercices. Ex. 1: Cite trois pays lusophones. Corrigé. Portugal, Brésil, Angola (3 au choix). À retenir. Le portugais est une langue mondiale et utile pour la R D C; c'est une langue romane proche du français."]],"3":[["fr","Leçon 2, L'alphabet, la prononciation et l'accentuation. Situation. « Comment prononce-t-on Olá, obrigado, Brasil? Le portugais se prononce-t-il comme le français? ». 1. Objectifs. Objectifs. Connaître l'alphabet portugais. Prononcer les lettres et les groupes de lettres. Placer l'accent tonique. 2. Contenu. Théorie. L'alphabet portugais compte 23 lettres (sans K, W, Y en usage traditionnel, mais ces lettres sont aujourd'hui admises pour les noms propres). Prononciation (approximative, portugais européen): A égale [a]; E égale [é] ou [è]; I égale [i]; O égale [o] ou [ou]; U égale [ou]. C égale [k] devant a, o, u; [s] devant e, i (cinco égale [sinkou]). G égale [g] devant a, o, u; [j] devant e, i (gente égale [jénte]). H égale muet (hotel égale [otèl]). ÃO égale diphtongue nasale, proche de [ãou] (não égale [nãou]). Accentuation: les accents écrits (á, é, í, ó, ú, ã, õ) indiquent la voyelle tonique et la prononciation. L'accent peut changer le sens (avô égale grand-père ou avó égale grand-mère). 3. Méthodes et règles. Méthode. Lire à voix haute, syllabe par syllabe, en respectant les accents. Comparer avec le français: certains sons sont proches, d'autres différents (nasales, r roulé). Ne pas confondre avô (grand-père) et avó (grand-mère). Exemple. Olá se prononce [olá]; obrigado [obrigadou]; Brasil [brazil]; Angola [angola]. Não [nãou] est une nasale. Exercices. Ex. 1: Comment prononce-t-on não? Corrigé. [nãou] (nasale). À retenir. La prononciation portugaise s'apprend par la pratique; les accents changent la prononciation et parfois le sens."]],"4":[["fr","Leçon 3, Saluer et se présenter. Situation. « Comment dit-on bonjour, comment tu t'appelles, je m'appelle Amani en portugais? ». 1. Objectifs. Objectifs. Saluer selon le moment de la journée. Dire son nom, son âge, son pays. Demander ces informations. 2. Contenu. Théorie. Salutations: Olá! égale Bonjour ou Salut. Bom dia! égale Bonjour (matin). Boa tarde! égale Bon après-midi. Boa noite! égale Bonsoir ou Bonne nuit. Adeus! égale Au revoir. Até logo! égale À bientôt. Se présenter: Como te chamas? égale Comment tu t'appelles? Chamo-me Amani. égale Je m'appelle Amani. Tenho doze anos. égale J'ai douze ans. Sou congolês ou congolesa. égale Je suis congolais ou congolaise. Sou de Kinshasa. égale Je suis de Kinshasa. 3. Méthodes et règles. Méthode. Utiliser bom dia le matin, boa tarde l'après-midi, boa noite le soir. Dire tenho... anos pour l'âge. Distinguer le registre formel (o senhor, a senhora) et informel (tu). En portugais, on utilise você (Brésil) ou tu (Portugal, Angola). Exemple. Amani: « Olá! Bom dia! », Grace: « Olá! Bom dia! », Amani: « Como te chamas? », Grace: « Chamo-me Grace. E tu? », Amani: « Chamo-me Amani. Tenho treze anos. ». Exercices. Ex. 1: Comment dit-on bonjour le matin? Corrigé. Bom dia! À retenir. Les salutations et la présentation sont les premières compétences de communication."]],"5":[["fr","Leçon 4, Les nombres, l'heure et la date. Situation. « Comment compter en portugais? Comment dire il est 8 heures? ». 1. Objectifs. Objectifs. Compter de 0 à 100. Dire l'heure. Dire la date. 2. Contenu. Théorie. Nombres: 0 zero; 1 um; 2 dois; 3 três; 4 quatro; 5 cinco; 6 seis; 7 sete; 8 oito; 9 nove; 10 dez; 11 onze; 12 doze; 13 treze; 15 quinze; 20 vinte; 21 vinte e um; 30 trinta; 40 quarenta; 50 cinquenta; 100 cem. Heure: Que horas são?, É uma hora., São duas horas., São oito e meia (8 heures 30)., São cinco para as três (3 heures moins 5). Date: Hoje é segunda-feira., É o primeiro de junho. 3. Méthodes et règles. Méthode. É uma hora (1 heures); São... horas (2 heures et plus). Jours: segunda, terça, quarta, quinta, sexta, sábado, domingo. Mois: janeiro, fevereiro, março, abril, maio, junho, julho, agosto, setembro, outubro, novembro, dezembro. Exemple. São duas horas e meia. égale Il est deux heures et demie. Hoje é sexta-feira, oito de outubro. égale Aujourd'hui, c'est vendredi 8 octobre. Exercices. Ex. 1: Écris en portugais: 15, 40, 100. Corrigé. quinze, quarenta, cem. À retenir. Les nombres, l'heure et la date sont indispensables à la vie quotidienne."]],"6":[["fr","Leçon 5, Les articles et le genre des noms. Situation. « Pourquoi dit-on o livro (le livre) mais a casa (la maison)? Comment savoir si un nom est masculin ou féminin? ». 1. Objectifs. Objectifs. Distinguer les articles définis et indéfinis. Reconnaître le genre des noms. Accorder les articles. 2. Contenu. Théorie. Articles définis: o (m. sing.), a (f. sing.), os (m. plur.), as (f. plur.). Articles indéfinis: um (m.), uma (f.). Genre: généralement, -o égale masculin (livro, gato), -a égale féminin (casa, mesa). Exceptions: o dia, a mão, o mapa. Pluriel: plus s (voyelle) ou plus es (consonne): livro, donc livros; professor, donc professores. 3. Méthodes et règles. Méthode. Pour choisir l'article: identifier le genre et le nombre du nom. Règle générale: -o égale masculin, -a égale féminin. L'article s'accorde toujours avec le nom. Exemple. O mercado de Kinshasa é grande. As crianças brincam na rua. Uma mulher vende mangas. Exercices. Ex. 1: Complète: ___ casa; ___ livro; ___ meninas. Corrigé. a; o; as. À retenir. Les articles s'accordent en genre et en nombre avec les noms; leur maîtrise est essentielle."]],"7":[["fr","Leçon 6, Le présent des verbes réguliers. Situation. « Comment dire je parle, tu parles, il parle en portugais? ». 1. Objectifs. Objectifs. Conjuguer les verbes réguliers en -ar, -er, -ir. Utiliser le présent dans des phrases simples. 2. Contenu. Théorie. -ar (falar): falo, falas, fala, falamos, falais, falam. -er (comer): como, comes, come, comemos, comeis, comem. -ir (partir): parto, partes, parte, partimos, partis, partem. Verbes fréquents: falar (parler), estudar (étudier), trabalhar (travailler), comer (manger), beber (boire), partir (partir), dormir (dormir). 3. Méthodes et règles. Méthode. Trouver le radical (infinitif sans -ar, -er, -ir), ajouter les terminaisons. En portugais, le sujet est souvent omis car la terminaison indique la personne. Exemple. Eu falo português. Tu estudas em Kinshasa. Ele trabalha no mercado. Nós comemos arroz. Exercices. Ex. 1: Conjugue falar au présent. Corrigé. falo, falas, fala, falamos, falais, falam. À retenir. Le présent des verbes réguliers est la base de la communication en portugais."]],"8":[["fr","Leçon 7, Les verbes ser et estar. Situation. « En portugais, il existe deux verbes pour dire être: ser et estar. Pourquoi? Comment choisir? ». 1. Objectifs. Objectifs. Distinguer ser et estar. Conjuguer les deux verbes au présent. Utiliser le bon verbe selon la situation. 2. Contenu. Théorie. Ser (être permanent: identité, origine, profession): sou, és, é, somos, sois, são. Estar (être temporaire: état, lieu): estou, estás, está, estamos, estais, estão. Exemples: Sou congolês. ou Estou cansado. ou Estamos em Kinshasa. 3. Méthodes et règles. Méthode. Se demander si la caractéristique est permanente (ser) ou temporaire (estar). Sou estudante (identité) ou Estou na escola (lieu). Exemple. Amani é congolês (identité). Amani está em Kinshasa (lieu). Grace é alta (caractéristique). Grace está cansada (état). Exercices. Ex. 1: Complète: Eu ___ em casa. Ele ___ congolês. Corrigé. estou (lieu); é (identité). À retenir. Ser et estar se distinguent par le caractère permanent ou temporaire de l'état."]],"9":[["fr","Leçon 8, La famille et la description. Situation. « Comment présenter sa famille en portugais? Comment décrire un ami? ». 1. Objectifs. Objectifs. Nommer les membres de la famille. Décrire une personne avec des adjectifs. Placer correctement l'adjectif. 2. Contenu. Théorie. Famille: pai (père), mãe (mère), irmão (frère), irmã (sœur), avô (grand-père), avó (grand-mère), tio (oncle), tia (tante), primo (cousin), prima (cousine). Adjectifs: alto (grand), baixo (petit), jovem (jeune), velho (vieux), bonito (beau), simpático (sympathique), inteligente (intelligent). L'adjectif s'accorde en genre et en nombre avec le nom: um menino alto ou uma menina alta. Il se place généralement après le nom. 3. Méthodes et règles. Méthode. Pour décrire: utiliser ser (caractéristique permanente) plus adjectif. L'adjectif s'accorde avec le nom: alto ou alta ou altos ou altas. Exemple. A minha família é grande. O meu pai é alto e simpático. A minha irmã é jovem e inteligente. Exercices. Ex. 1: Complète: A minha irmã é ___ (grand). Corrigé. alta (accord au féminin). À retenir. La famille et la description sont des thèmes essentiels pour se présenter et échanger."]],"10":[["fr","Leçon 9, L'école et la vie quotidienne. Situation. « Comment parler de son école en portugais? Comment décrire sa journée? ». 1. Objectifs. Objectifs. Nommer les objets de l'école et les matières. Décrire sa routine. Dire l'heure de l'école. 2. Contenu. Théorie. École: escola, sala de aula, professor ou professora, aluno ou aluna, livro, caderno, caneta, lápis, quadro. Matières: português, matemática, história, geografia, ciências, inglês, educação física. Routine: acordar (se lever), tomar banho, tomar o pequeno-almoço (prendre le petit-déjeuner), ir à escola, estudar, voltar para casa, jantar, dormir. 3. Méthodes et règles. Méthode. Pour décrire une routine: utiliser le présent et des indicateurs de temps (de manhã, à tarde, à noite). Exemple: De manhã, vou à escola. Exemple. A minha escola é grande. Eu estudo português e matemática. De manhã, tomo o pequeno-almoço e vou à escola. Exercices. Ex. 1: Comment dit-on livre et cahier? Corrigé. livro; caderno. À retenir. Le vocabulaire de l'école et de la routine permet de parler de sa vie quotidienne."]],"11":[["fr","Leçon 10, La nourriture et les achats. Situation. « Comment acheter du pain au marché en portugais? Comment demander le prix? ». 1. Objectifs. Objectifs. Nommer les aliments. Commander et acheter. Demander le prix. 2. Contenu. Théorie. Aliments: pão (pain), arroz (riz), feijão (haricots), peixe (poisson), carne (viande), frango (poulet), mandioca (manioc), banana, manga, ananas, água (eau), leite (lait), café (café). Achats: Quanto custa? (Combien ça coûte?), Quero comprar... (Je veux acheter...), Um quilo de..., meio quilo de... Monnaie: kwanza (Angola), real (Brésil), euro (Portugal). 3. Méthodes et règles. Méthode. Utiliser quero ou gostaria de. Demander le prix: Quanto custa? Négocier: É muito caro, Pode baixar o preço? Exemple. Client: « Bom dia! Quanto custa o arroz? », Vendeur: « Um quilo custa dois mil kwanzas. », Client: « Quero dois quilos, por favor. ». Exercices. Ex. 1: Comment demande-t-on le prix? Corrigé. Quanto custa? ou Quanto é? À retenir. Le vocabulaire de la nourriture et des achats permet de communiquer au marché et dans les commerces."]],"12":[["fr","Leçon 11, Les pays lusophones: Portugal, Brésil, Angola. Situation. « Où parle-t-on portugais? Quelles sont les grandes cultures lusophones? ». 1. Objectifs. Objectifs. Situer les principaux pays lusophones. Connaître quelques traits culturels. Comprendre la diversité de la lusophonie. 2. Contenu. Théorie. Portugal: pays d'Europe, capitale Lisbonne. Culture: fado, football, azulejos. Brésil: pays d'Amérique du Sud, capitale Brasília, plus de 200 millions d'habitants. Culture: samba, carnaval, capoeira. Angola: pays d'Afrique australe, capitale Luanda, voisin de la R D C. Culture: semba, kuduro. Le portugais est la langue officielle. Autres pays: Mozambique, Cap-Vert, Guinée-Bissau, São Tomé-et-Príncipe, Timor oriental. 3. Méthodes et repères. Méthode. Situer les pays sur une carte. Comparer les cultures: musique, danse, cuisine, littérature. Exemple. La kizomba, danse angolaise, est populaire à Kinshasa. La samba brésilienne est connue mondialement. La lusophonie est diverse et métissée. Exercices. Ex. 1: Cite trois pays lusophones et leurs capitales. Corrigé. Portugal (Lisbonne), Brésil (Brasília), Angola (Luanda). À retenir. La lusophonie est diverse; elle relie l'Europe, l'Amérique du Sud et l'Afrique."]],"13":[["fr","Leçon 12, Le portugais et la R D C: échanges et opportunités. Situation. « Pourquoi un jeune Congolais a-t-il intérêt à apprendre le portugais? Quelles opportunités cela ouvre-t-il? ». 1. Objectifs. Objectifs. Comprendre les liens entre la R D C et le monde lusophone. Identifier les opportunités économiques et culturelles. Réfléchir à l'utilité du portugais. 2. Contenu. Théorie. Liens: la R D C partage une frontière avec l'Angola; des communautés lusophones vivent en R D C (Kinshasa, Kongo-Central); échanges commerciaux. Opportunités économiques: commerce avec l'Angola et le Brésil, emplois dans les entreprises lusophones, tourisme. Opportunités académiques: études au Brésil ou au Portugal, bourses, coopération universitaire. Opportunités culturelles: musique, danse, littérature, sport. 3. Méthodes et repères. Méthode. Identifier les secteurs où le portugais est utile: commerce, tourisme, éducation, culture. Se renseigner sur les possibilités d'études et de travail. Exemple. Un jeune Congolais qui parle portugais peut travailler comme guide touristique, traducteur, commerçant ou étudiant au Brésil. Exercices. Ex. 1: Cite deux opportunités offertes par le portugais en R D C. Corrigé. Le commerce avec l'Angola et les études au Brésil (2 au choix). À retenir. Le portugais est une langue utile pour la R D C, à la fois sur le plan économique, académique et culturel."]],"14":[["fr","Évaluation finale, Seconde langue vivante (Portugais) 1re secondaire. Évaluation. Choisis la bonne réponse. 1 point par bonne réponse. À partir de 25 points, tu as réussi. En dessous, revois les leçons indiquées."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

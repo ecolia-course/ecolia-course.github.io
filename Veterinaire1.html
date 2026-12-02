@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="vert">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ECOLIA — Veterinaire</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">ECOLIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Vétérinaire et Zootechnie — initiation à l'élevage et à la santé animale";
+
+const slides = [
+{
+    title: "Sommaire — Vétérinaire et Zootechnie",
+    content: `
+        <div class="bloc resume">
+            <h3>Présentation générale du cours</h3>
+            <p><strong>Titre :</strong> Vétérinaire et Zootechnie — initiation à l'élevage et à la santé animale.</p>
+            <p><strong>Niveau / domaine :</strong> 1re année, domaine agricole.</p>
+        </div>
+
+        <div class="bloc cas">
+            <h3>Note de positionnement</h3>
+            <p>La Zootechnie est <strong>officiellement inscrite en 1re année Agriculture générale</strong> (programme EPST, Édition 2025). L'option Vétérinaire est l'une des six filières de l'enseignement technique agricole. Ce cours suit le programme de Zootechnie avec une <strong>initiation à la santé animale adaptée au niveau 1re année</strong> : les contenus vétérinaires avancés (chirurgie, pharmacologie) sont exclus ; l'accent est mis sur l'observation, l'hygiène et la prophylaxie de base.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs généraux</h3>
+            <ul>
+                <li>Comprendre l'importance de l'élevage en RDC.</li>
+                <li>Connaître les principales espèces élevées.</li>
+                <li>Identifier les besoins alimentaires et les règles d'hygiène.</li>
+                <li>Comprendre la reproduction et la prophylaxie de base.</li>
+                <li>Adopter une attitude respectueuse du bien-être animal.</li>
+            </ul>
+            <h3>Compétences visées</h3>
+            <ul>
+                <li>Décrire une espèce animale et ses besoins.</li>
+                <li>Calculer une ration simple.</li>
+                <li>Appliquer des règles d'hygiène dans un élevage.</li>
+                <li>Expliquer le cycle de reproduction d'une espèce.</li>
+                <li>Identifier les signes de maladie et les mesures prophylactiques de base.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Organisation des leçons</h3>
+            <ul>
+                <li><strong>Leçon 1 :</strong> L'élevage en RDC : importance et place dans l'économie.</li>
+                <li><strong>Leçon 2 :</strong> Les principales espèces élevées : poules, lapins, chèvres, porcs, bovins.</li>
+                <li><strong>Leçon 3 :</strong> L'alimentation et l'habitat des animaux.</li>
+                <li><strong>Leçon 4 :</strong> La reproduction et la conduite d'élevage.</li>
+                <li><strong>Leçon 5 :</strong> Hygiène, prophylaxie et bien-être animal.</li>
+                <li><strong>Évaluation finale :</strong> 36 questions à choix multiple.</li>
+            </ul>
+            <p><strong>Prérequis :</strong> facteurs du milieu (cours 88) ; notions de biologie animale.</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Contextualisation RDC</h3>
+            <p>Élevage familial de poules et de lapins ; petit élevage de chèvres et de porcs ; bovins dans les savanes du Katanga et du Kivu ; maladies fréquentes (peste porcine africaine, Newcastle) ; rôle des agents vétérinaires de proximité.</p>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Limites documentaires</h3>
+            <ul>
+                <li>Les fiches de Zootechnie 1re année et de Zootechnie spéciale (4e année Vétérinaire) ont été consultées.</li>
+                <li>Le programme intégral de l'option Vétérinaire pour la 1re n'a pas été identifié.</li>
+                <li>L'adaptation au niveau 12-14 ans est une sélection prudente.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Plan d'images du cours</h3>
+            <table class="tableau-plan">
+                <thead>
+                    <tr><th>Identifiant</th><th>Leçon</th><th>Contenu visuel</th><th>Utilité</th><th>Emplacement</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Veterinaire1_L1_01</td><td>L1</td><td>Petit élevage familial (poules, chèvres)</td><td>Contexte RDC</td><td>Slide 1, bloc cas</td></tr>
+                    <tr><td>Veterinaire1_L2_01</td><td>L2</td><td>Planche des espèces (poule, lapin, chèvre, porc, bovin)</td><td>Diversité</td><td>Slide 2, bloc théorie</td></tr>
+                    <tr><td>Veterinaire1_L3_01</td><td>L3</td><td>Plan de poulailler et de clapier</td><td>Habitat</td><td>Slide 3, bloc exercice</td></tr>
+                    <tr><td>Veterinaire1_L4_01</td><td>L4</td><td>Cycle de reproduction du lapin</td><td>Reproduction</td><td>Slide 4, bloc théorie</td></tr>
+                    <tr><td>Veterinaire1_L5_01</td><td>L5</td><td>Affiche hygiène et prophylaxie</td><td>Prévention</td><td>Slide 5, bloc résumé</td></tr>
+                </tbody>
+            </table>
+            <p>Identifiants stables et cohérents avec le HTML.</p>
+        </div>
+    `
+},
+{
+    title: "Leçon 1 — L'élevage en RDC : importance et place dans l'économie",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Dans un village, une famille élève quelques poules et deux chèvres. Un voisin dit que l'élevage ne rapporte rien. Quels sont les avantages réels de ce petit élevage pour la famille et la communauté ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Définir l'élevage et la zootechnie.</li>
+                <li>Expliquer le rôle de l'élevage dans l'économie et l'alimentation.</li>
+                <li>Identifier les principaux systèmes d'élevage.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>L'<strong>élevage</strong> fournit des protéines (viande, œufs, lait), des revenus et de la fumure pour les cultures. En RDC, l'élevage familial domine, mais il fait face à des contraintes (maladies, alimentation, marché). La <strong>zootechnie</strong> est la science qui permet d'améliorer ces élevages.</p>
+            <ul>
+                <li><strong>élevage familial :</strong> petits effectifs, souvent pour la famille et le marché local ;</li>
+                <li><strong>élevage semi-intensif :</strong> combinaison de pâturage et d'alimentation apportée ;</li>
+                <li><strong>élevage intensif :</strong> animaux en bâtiment, alimentation contrôlée.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="Veterinaire1_L1_01">
+                <div class="image-cadre">[ Image Veterinaire1_L1_01 : petit élevage familial (poules, chèvres) ]</div>
+                <figcaption>L'élevage familial est un levier de sécurité alimentaire.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Élevage :</strong> activité d'élevage d'animaux domestiques.</li>
+                <li><strong>Zootechnie :</strong> science de l'élevage.</li>
+                <li><strong>Système d'élevage :</strong> organisation de l'élevage.</li>
+                <li><strong>Protéines animales :</strong> protéines issues des animaux.</li>
+                <li><strong>Sécurité alimentaire :</strong> accès à une nourriture suffisante.</li>
+                <li><strong>Revenus ruraux :</strong> revenus issus de l'agriculture et de l'élevage.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Poulets de chair et poules pondeuses.</li>
+                <li>Lapins.</li>
+                <li>Chèvres.</li>
+                <li>Porcs.</li>
+                <li>Bovins dans les savanes.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Liste trois avantages de l'élevage familial.</li>
+                <li>Cite deux contraintes.</li>
+                <li>Identifie le système d'élevage dominant dans ton milieu.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Protéines, revenus, fumure.</p>
+                <p><strong>2.</strong> Exemples : maladies, coût de l'alimentation.</p>
+                <p><strong>3.</strong> Réponse variable selon le milieu.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>L'élevage est un levier de sécurité alimentaire et de revenus.</li>
+                <li>La zootechnie améliore les élevages.</li>
+                <li>Il existe plusieurs systèmes d'élevage.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Zootechnie, 1re année Agriculture générale (Édition 2025).</li>
+                <li>Curriculum Vétérinaire (BSF).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 2 — Les principales espèces élevées : poules, lapins, chèvres, porcs, bovins",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un jeune veut se lancer dans l'élevage mais hésite entre poules, lapins et chèvres. Quels critères doit-il considérer pour choisir ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Identifier les principales espèces élevées en RDC.</li>
+                <li>Connaître leurs caractéristiques.</li>
+                <li>Associer une espèce à un système d'élevage adapté.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Chaque espèce a des exigences et des atouts :</p>
+            <ul>
+                <li><strong>poule :</strong> peu coûteuse et rapide à produire ;</li>
+                <li><strong>lapin :</strong> prolifique et valorise les fourrages ;</li>
+                <li><strong>chèvre :</strong> rustique, adaptée aux zones sèches ;</li>
+                <li><strong>porc :</strong> produit beaucoup de viande, alimentation riche ;</li>
+                <li><strong>bovin :</strong> demande plus d'espace et de capital.</li>
+            </ul>
+
+            <figure class="bloc-image" data-image-id="Veterinaire1_L2_01">
+                <div class="image-cadre">[ Image Veterinaire1_L2_01 : planche des espèces (poule, lapin, chèvre, porc, bovin) ]</div>
+                <figcaption>Chaque espèce a ses atouts et ses contraintes.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Espèce :</strong> groupe d'animaux qui se reproduisent entre eux.</li>
+                <li><strong>Race :</strong> variété au sein d'une espèce.</li>
+                <li><strong>Prolificité :</strong> capacité à produire beaucoup de petits.</li>
+                <li><strong>Rusticité :</strong> capacité à s'adapter à des conditions difficiles.</li>
+                <li><strong>Production :</strong> ce que l'animal fournit.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Poules locales et poulets de chair.</li>
+                <li>Lapins.</li>
+                <li>Chèvres de la savane.</li>
+                <li>Porcs.</li>
+                <li>Bovins du Katanga.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Associe cinq espèces à un atout et une contrainte.</li>
+                <li>Propose l'espèce la plus adaptée à un petit élevage familial.</li>
+                <li>Justifie ton choix.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Poule : rapide, mais sensible aux maladies ; lapin : prolifique, mais fragile ; chèvre : rustique, mais destructive ; porc : beaucoup de viande, mais alimentation coûteuse ; bovin : production importante, mais capital élevé.</p>
+                <p><strong>2.</strong> La poule ou le lapin convient souvent à un petit élevage.</p>
+                <p><strong>3.</strong> Justification par les ressources disponibles.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Le choix de l'espèce dépend des ressources, de l'espace et du marché.</li>
+                <li>Chaque espèce a ses atouts et contraintes.</li>
+                <li>La diversité est possible en élevage.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Zootechnie, 1re année (espèces et races).</li>
+                <li>Manuel de Zootechnie spéciale.</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 3 — L'alimentation et l'habitat des animaux",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un éleveur donne uniquement du maïs à ses poules. Elles pondent peu et sont maigres. Que manque-t-il dans leur alimentation ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Distinguer les types d'aliments.</li>
+                <li>Comprendre les besoins alimentaires d'une espèce.</li>
+                <li>Concevoir un habitat simple.</li>
+                <li>Calculer une ration simple.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Une ration équilibrée associe :</p>
+            <ul>
+                <li><strong>énergie</strong> (maïs, manioc) ;</li>
+                <li><strong>protéines</strong> (tourteaux, farine de poisson) ;</li>
+                <li><strong>minéraux</strong> (coquilles d'œufs broyées) ;</li>
+                <li><strong>eau propre</strong>.</li>
+            </ul>
+            <p>Le maïs seul est déséquilibré. L'habitat doit protéger des intempéries et des prédateurs, avec une densité adaptée.</p>
+
+            <figure class="bloc-image" data-image-id="Veterinaire1_L3_01">
+                <div class="image-cadre">[ Image Veterinaire1_L3_01 : plan de poulailler et de clapier ]</div>
+                <figcaption>Un bon habitat protège et facilite l'élevage.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Ration alimentaire :</strong> quantité et qualité d'aliments donnés.</li>
+                <li><strong>Aliments énergétiques :</strong> maïs, manioc.</li>
+                <li><strong>Aliments protéiques :</strong> tourteaux, farine de poisson.</li>
+                <li><strong>Minéraux :</strong> coquilles, sel.</li>
+                <li><strong>Poulailler :</strong> habitat des poules.</li>
+                <li><strong>Clapier :</strong> habitat des lapins.</li>
+                <li><strong>Densité :</strong> nombre d'animaux par unité de surface.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Ration poule pondeuse (maïs, tourteau, coquilles).</li>
+                <li>Clapier en bambou.</li>
+                <li>Poulailler en matériaux locaux.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Calcule une ration simple pour 10 poules.</li>
+                <li>Dessine le plan d'un clapier ou d'un poulailler simple.</li>
+                <li>Indique deux éléments d'un bon habitat.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Exemple : 1 kg de maïs + 200 g de tourteau + coquilles broyées.</p>
+                <p><strong>2.</strong> Le plan doit prévoir un abri, une litière et une protection.</p>
+                <p><strong>3.</strong> Protection contre les intempéries et les prédateurs.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>Une alimentation équilibrée est la clé d'un élevage productif.</li>
+                <li>L'habitat protège et facilite l'élevage.</li>
+                <li>Le calcul de ration évite le gaspillage.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Zootechnie, 1re année (alimentation, habitat).</li>
+                <li>Fiches de Zootechnie, 2e année (rations).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 4 — La reproduction et la conduite d'élevage",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Un éleveur de lapins veut augmenter son troupeau mais ne sait pas quand mettre les femelles au mâle ni combien de temps dure la gestation. Où trouver ces informations ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Comprendre le cycle de reproduction d'une espèce.</li>
+                <li>Connaître les principes de la conduite d'élevage.</li>
+                <li>Identifier les pratiques d'amélioration.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>Chaque espèce a un rythme de reproduction :</p>
+            <ul>
+                <li><strong>lapine :</strong> gestation courte (environ 30 jours) et plusieurs portées par an ;</li>
+                <li><strong>poule :</strong> pond selon la lumière et l'alimentation ;</li>
+                <li><strong>chèvre et bovin :</strong> gestation plus longue.</li>
+            </ul>
+            <p>La <strong>conduite d'élevage</strong> organise les accouplements, les naissances et le <strong>sevrage</strong> pour optimiser la production.</p>
+
+            <figure class="bloc-image" data-image-id="Veterinaire1_L4_01">
+                <div class="image-cadre">[ Image Veterinaire1_L4_01 : cycle de reproduction du lapin ]</div>
+                <figcaption>La maîtrise de la reproduction est essentielle.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Cycle de reproduction :</strong> ensemble des étapes de la reproduction.</li>
+                <li><strong>Maturité sexuelle :</strong> âge où l'animal peut se reproduire.</li>
+                <li><strong>Gestation :</strong> période de la grossesse.</li>
+                <li><strong>Mise bas :</strong> accouchement.</li>
+                <li><strong>Sevrage :</strong> passage du lait à l'alimentation solide.</li>
+                <li><strong>Sélection :</strong> choix des reproducteurs.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Élevage de lapins avec plusieurs portées par an.</li>
+                <li>Poules pondeuses.</li>
+                <li>Chèvres et bovins (gestation plus longue).</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Construis un calendrier simple de reproduction pour un élevage de lapins.</li>
+                <li>Compare avec la poule.</li>
+                <li>Indique deux pratiques pour améliorer la reproduction.</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Calendrier : accouplement, gestation (30 jours), mise bas, sevrage.</p>
+                <p><strong>2.</strong> La poule pond sans gestation (œufs).</p>
+                <p><strong>3.</strong> Exemples : choisir de bons reproducteurs, assurer une bonne alimentation.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La maîtrise de la reproduction est essentielle pour la rentabilité.</li>
+                <li>Chaque espèce a son rythme.</li>
+                <li>La conduite d'élevage organise les étapes.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Zootechnie, 1re année (reproduction).</li>
+                <li>Fiches de Zootechnie spéciale (conduite).</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Leçon 5 — Hygiène, prophylaxie et bien-être animal",
+    content: `
+        <div class="bloc cas">
+            <h3>Situation de départ</h3>
+            <p>Dans un poulailler, plusieurs poules sont abattues et d'autres ont les plumes hérissées. L'éleveur ne sait pas quoi faire. Quelles sont les premières mesures à prendre ?</p>
+        </div>
+
+        <div class="bloc theorie">
+            <h3>Objectifs spécifiques</h3>
+            <ul>
+                <li>Appliquer les règles d'hygiène dans un élevage.</li>
+                <li>Comprendre la prophylaxie.</li>
+                <li>Identifier les signes de maladie et les mesures à prendre.</li>
+                <li>Respecter le bien-être animal.</li>
+            </ul>
+
+            <h3>Explication</h3>
+            <p>La prévention est plus efficace et moins coûteuse que le traitement :</p>
+            <ul>
+                <li><strong>hygiène :</strong> nettoyage, désinfection, eau propre ;</li>
+                <li><strong>prophylaxie :</strong> vaccination, quarantaine des nouveaux animaux ;</li>
+                <li><strong>bien-être animal :</strong> espace, eau, alimentation.</li>
+            </ul>
+            <p>Face à des signes de maladie, l'éleveur isole les animaux et appelle un professionnel.</p>
+
+            <figure class="bloc-image" data-image-id="Veterinaire1_L5_01">
+                <div class="image-cadre">[ Image Veterinaire1_L5_01 : affiche hygiène et prophylaxie ]</div>
+                <figcaption>La prévention protège l'élevage.</figcaption>
+            </figure>
+
+            <h3>Notions et définitions</h3>
+            <ul>
+                <li><strong>Hygiène de l'élevage :</strong> propreté et prévention.</li>
+                <li><strong>Prophylaxie :</strong> prévention des maladies.</li>
+                <li><strong>Vaccination :</strong> protection contre une maladie.</li>
+                <li><strong>Quarantaine :</strong> isolement des nouveaux animaux.</li>
+                <li><strong>Signes de maladie :</strong> abattement, manque d'appétit.</li>
+                <li><strong>Bien-être animal :</strong> respect des besoins des animaux.</li>
+                <li><strong>Biosécurité :</strong> ensemble des mesures contre les maladies.</li>
+            </ul>
+        </div>
+
+        <div class="bloc exemple">
+            <h3>Exemples concrets</h3>
+            <ul>
+                <li>Peste porcine africaine et Newcastle.</li>
+                <li>Quarantaine des nouveaux poulets.</li>
+                <li>Nettoyage du poulailler.</li>
+                <li>Respect de la densité.</li>
+            </ul>
+        </div>
+
+        <div class="bloc resume">
+            <h3>Exercice d'application</h3>
+            <ol>
+                <li>Liste cinq règles d'hygiène pour un poulailler.</li>
+                <li>Identifie trois signes de maladie.</li>
+                <li>Propose une mesure pour chacun (isolement, appel au vétérinaire).</li>
+            </ol>
+            <details>
+                <summary>Corrigé</summary>
+                <p><strong>1.</strong> Nettoyage, désinfection, eau propre, litière sèche, protection contre les prédateurs.</p>
+                <p><strong>2.</strong> Abattement, manque d'appétit, plumes hérissées.</p>
+                <p><strong>3.</strong> Isoler les animaux malades ; appeler un professionnel.</p>
+            </details>
+        </div>
+
+        <div class="bloc resume">
+            <h3>À retenir</h3>
+            <ul>
+                <li>La santé de l'élevage repose sur la prévention.</li>
+                <li>L'hygiène protège les animaux.</li>
+                <li>Le bien-être animal améliore la production.</li>
+            </ul>
+        </div>
+
+        <div class="bloc-sources">
+            <h3>Sources utiles</h3>
+            <ul>
+                <li>Fiches de Zootechnie, 1re année (prophylaxie).</li>
+                <li>Curriculum Vétérinaire (BSF).</li>
+                <li>Documents FAO sur la santé animale.</li>
+                <li>Limite : l'adaptation en 1re est une simplification.</li>
+            </ul>
+        </div>
+    `
+},
+{
+    title: "Évaluation finale — Vétérinaire et Zootechnie",
+    content: `
+        <div class="bloc resume">
+            <h3>Évaluation finale</h3>
+            <p>36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide.</p>
+        </div>
+        <div class="quiz-container">
+            <div id="quizQuestions"></div>
+            <button id="submitQuiz" class="quiz-btn-submit">Valider mes réponses</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    `
+}
+];
+
+const questions = [
+    { text: "La zootechnie est la science qui étudie :", options: ["l'élevage des animaux domestiques", "les cultures", "les sols"], correct: 0 },
+    { text: "L'élevage familial est :", options: ["un petit élevage destiné à la famille et au marché local", "un élevage industriel", "un élevage de luxe"], correct: 0 },
+    { text: "La poule est élevée principalement pour :", options: ["les œufs et la viande", "le lait", "la laine"], correct: 0 },
+    { text: "Le lapin est apprécié pour :", options: ["sa prolificité", "sa taille", "sa force"], correct: 0 },
+    { text: "La chèvre est un animal :", options: ["rustique et adapté aux zones sèches", "fragile", "aquatique"], correct: 0 },
+    { text: "Le maïs est un aliment :", options: ["énergétique", "protéique", "minéral"], correct: 0 },
+    { text: "La gestation de la lapine dure environ :", options: ["30 jours", "60 jours", "90 jours"], correct: 0 },
+    { text: "La prophylaxie consiste à :", options: ["prévenir les maladies", "traiter les maladies", "ignorer les maladies"], correct: 0 },
+    { text: "Le sevrage est :", options: ["le passage du lait à l'alimentation solide", "la naissance", "la vente"], correct: 0 },
+    { text: "Le bien-être animal consiste à :", options: ["respecter les besoins des animaux", "les négliger", "les entasser"], correct: 0 },
+    { text: "La quarantaine sert à :", options: ["isoler les nouveaux animaux", "les vacciner", "les vendre"], correct: 0 },
+    { text: "L'habitat d'un poulailler doit être :", options: ["propre et protégé", "ouvert à tous les vents", "sombre"], correct: 0 },
+
+    { text: "Les systèmes d'élevage comprennent :", options: ["uniquement intensif", "familial, semi-intensif et intensif", "uniquement familial"], correct: 1 },
+    { text: "Le porc est élevé principalement pour :", options: ["le lait", "la viande", "la laine"], correct: 1 },
+    { text: "Le tourteau est un aliment :", options: ["énergétique", "protéique", "minéral"], correct: 1 },
+    { text: "Une ration équilibrée doit contenir :", options: ["uniquement du maïs", "énergie, protéines, minéraux et eau", "uniquement de l'herbe"], correct: 1 },
+    { text: "Le poulailler doit protéger contre :", options: ["le soleil", "les prédateurs et les intempéries", "l'air"], correct: 1 },
+    { text: "La vaccination est une mesure :", options: ["curative", "prophylactique", "décorative"], correct: 1 },
+    { text: "Les signes de maladie chez un animal peuvent être :", options: ["la vivacité", "l'abattement et le manque d'appétit", "l'appétit"], correct: 1 },
+    { text: "L'élevage contribue à la sécurité alimentaire en fournissant :", options: ["des céréales", "des protéines animales", "des légumes"], correct: 1 },
+    { text: "Le lapin peut être élevé :", options: ["en cage à poules", "en clapier", "en étable"], correct: 1 },
+    { text: "La densité animale est :", options: ["le poids", "le nombre d'animaux par unité de surface", "la race"], correct: 1 },
+    { text: "Le vétérinaire intervient pour :", options: ["construire les bâtiments", "prévenir et traiter les maladies", "vendre les aliments"], correct: 1 },
+    { text: "L'eau propre est :", options: ["facultative", "indispensable à l'élevage", "inutile"], correct: 1 },
+
+    { text: "L'élevage familial est important car il :", options: ["remplace l'agriculture", "ignore les animaux", "fournit des revenus et des protéines"], correct: 2 },
+    { text: "Le choix de l'espèce dépend :", options: ["du hasard", "de la mode", "des ressources, de l'espace et du marché"], correct: 2 },
+    { text: "Une alimentation déséquilibrée entraîne :", options: ["une amélioration", "aucun effet", "une baisse de production"], correct: 2 },
+    { text: "La reproduction maîtrisée permet :", options: ["de réduire la production", "d'ignorer les cycles", "d'augmenter le troupeau"], correct: 2 },
+    { text: "L'hygiène dans l'élevage vise à :", options: ["décorer", "augmenter le prix", "prévenir les maladies"], correct: 2 },
+    { text: "La peste porcine africaine est une maladie :", options: ["inexistante", "bénigne", "fréquente en RDC"], correct: 2 },
+    { text: "Le bien-être animal améliore :", options: ["le coût", "la solitude", "la production et la santé"], correct: 2 },
+    { text: "La quarantaine est une mesure :", options: ["de vente", "de transport", "de biosécurité"], correct: 2 },
+    { text: "Le calcul de ration évite :", options: ["la reproduction", "l'hygiène", "le gaspillage et la sous-alimentation"], correct: 2 },
+    { text: "Les espèces élevées en RDC comprennent :", options: ["uniquement les bovins", "uniquement les poules", "les poules, lapins, chèvres, porcs et bovins"], correct: 2 },
+    { text: "La conduite d'élevage organise :", options: ["la vente", "la construction", "les accouplements, naissances et sevrages"], correct: 2 },
+    { text: "Face à un animal malade, il faut :", options: ["le vendre", "le laisser", "l'isoler et appeler un professionnel"], correct: 2 }
+];
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "ECOLIA · " + COURSE_TITLE;
+document.title = "ECOLIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+<!-- ECOLIA_IMAGE_LOADER_START -->
+<script>
+(function () {
+  var SITE = "https://ecolia-course.github.io/";
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function abs(u) { return /^(https?:|data:|blob:)/i.test(u) ? u : (NATIVE ? SITE + u.replace(/^(\.\/|\/)+/, "") : u); }
+  function ext(u) { var m = String(u).split("?")[0].match(/\.(jpe?g|png|gif|webp|svg)$/i); return m ? m[1].toLowerCase() : "jpg"; }
+  function hide(img) { img.onerror = null; img.style.display = "none"; }
+  var table = null, queue = [], queued = {}, running = false;
+  function enqueue(full, fn) {
+    if (queued[fn]) return;
+    queued[fn] = 1; queue.push([full, fn]);
+    if (!running) { running = true; setTimeout(next, 2500); }
+  }
+  function next() {
+    if (!queue.length) { running = false; return; }
+    if (!navigator.onLine) { running = false; return; }
+    var q = queue.shift(), t0 = Date.now();
+    try { CoursInterface.download(q[0], q[1]); } catch (e) { return setTimeout(next, 500); }
+    (function wait() {
+      var ok = false;
+      try { ok = !!CoursInterface.exists(q[1]); } catch (e) {}
+      if (ok) setTimeout(next, 1500);
+      else if (Date.now() - t0 > 40000) next();
+      else setTimeout(wait, 700);
+    })();
+  }
+  function exists(fn) { try { return !!CoursInterface.exists(fn); } catch (e) { return false; } }
+  function show(img) {
+    if (!table || img.getAttribute("data-ecolia-done")) return;
+    var id = img.getAttribute("data-image-id");
+    var url = table[id];
+    if (typeof url !== "string" || !url.length) { console.warn("ECOLIA : image absente du JSON :", id); return; }
+    img.setAttribute("data-ecolia-done", "1");
+    if (!NATIVE) { img.onerror = function () { hide(img); }; img.setAttribute("src", url); return; }
+    var full = abs(url), fn = "img_" + id + "." + ext(url);
+    if (exists(fn)) {
+      img.onerror = function () {
+        try { CoursInterface["delete"](fn); } catch (e) {}
+        queued[fn] = 0;
+        img.onerror = function () { hide(img); };
+        img.setAttribute("src", full);
+      };
+      img.setAttribute("src", "https://app.local/cours/" + fn);
+    } else {
+      img.onerror = function () { hide(img); };
+      img.setAttribute("src", full);
+      enqueue(full, fn);
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("img[data-image-id]")) show(root);
+    root.querySelectorAll("img[data-image-id]").forEach(show);
+  }
+  function prefetchAll() {
+    var ids = {};
+    try { JSON.stringify(slides).replace(/data-image-id=\\?"([^"\\]+)/g, function (m, id) { ids[id] = 1; }); } catch (e) {}
+    Object.keys(ids).forEach(function (id) {
+      var url = table[id];
+      if (typeof url !== "string" || !url.length) return;
+      var fn = "img_" + id + "." + ext(url);
+      if (!exists(fn)) enqueue(abs(url), fn);
+    });
+  }
+  function start(tbl) {
+    table = tbl;
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (NATIVE) prefetchAll();
+  }
+  var JSON_URL = NATIVE ? SITE + "images_ecolia.json" : "images_ecolia.json";
+  var KEY = "ecolia_images_json";
+  fetch(JSON_URL, NATIVE ? { cache: "no-cache" } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (table) { if (NATIVE) lsSet(KEY, JSON.stringify(table)); start(table); })
+    .catch(function (e) {
+      var saved = null;
+      if (NATIVE) { try { saved = JSON.parse(lsGet(KEY) || "null"); } catch (x) {} }
+      if (saved) start(saved);
+      else console.warn("ECOLIA : JSON des images indisponible.", e);
+    });
+})();
+</script>
+<!-- ECOLIA_IMAGE_LOADER_END -->
+
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Veterinaire1","base":"audio_files/","available":[1,2,3,4,5,6,7],"count":7,"sizeMo":9,"sizes":{"1":1891968,"2":1317312,"3":1288128,"4":1162560,"5":1171392,"6":1252416,"7":119616},"fallback":{"1":[["fr","Sommaire, Vétérinaire et Zootechnie. Présentation générale du cours. Titre: Vétérinaire et Zootechnie, initiation à l'élevage et à la santé animale. Niveau ou domaine: 1re année, domaine agricole. Note de positionnement. La Zootechnie est officiellement inscrite en 1re année Agriculture générale (programme EPST, Édition 2025). L'option Vétérinaire est l'une des six filières de l'enseignement technique agricole. Ce cours suit le programme de Zootechnie avec une initiation à la santé animale adaptée au niveau 1re année: les contenus vétérinaires avancés (chirurgie, pharmacologie) sont exclus; l'accent est mis sur l'observation, l'hygiène et la prophylaxie de base. Objectifs généraux. Comprendre l'importance de l'élevage en R D C. Connaître les principales espèces élevées. Identifier les besoins alimentaires et les règles d'hygiène. Comprendre la reproduction et la prophylaxie de base. Adopter une attitude respectueuse du bien-être animal. Compétences visées. Décrire une espèce animale et ses besoins. Calculer une ration simple. Appliquer des règles d'hygiène dans un élevage. Expliquer le cycle de reproduction d'une espèce. Identifier les signes de maladie et les mesures prophylactiques de base. Organisation des leçons. Leçon 1: L'élevage en R D C: importance et place dans l'économie. Leçon 2: Les principales espèces élevées: poules, lapins, chèvres, porcs, bovins. Leçon 3: L'alimentation et l'habitat des animaux. Leçon 4: La reproduction et la conduite d'élevage. Leçon 5: Hygiène, prophylaxie et bien-être animal. Évaluation finale: 36 questions à choix multiple. Prérequis: facteurs du milieu (cours 88); notions de biologie animale. Contextualisation R D C. Élevage familial de poules et de lapins; petit élevage de chèvres et de porcs; bovins dans les savanes du Katanga et du Kivu; maladies fréquentes (peste porcine africaine, Newcastle); rôle des agents vétérinaires de proximité. Limites documentaires. Les fiches de Zootechnie 1re année et de Zootechnie spéciale (4e année Vétérinaire) ont été consultées. Le programme intégral de l'option Vétérinaire pour la 1re n'a pas été identifié. L'adaptation au niveau 12-14 ans est une sélection prudente. Plan d'images du cours. Identifiant. Leçon. Contenu visuel. Utilité. Emplacement. Veterinaire1_L1_01. L1. Petit élevage familial (poules, chèvres). Contexte R D C. Slide 1, bloc cas. Veterinaire1_L2_01. L2. Planche des espèces (poule, lapin, chèvre, porc, bovin). Diversité. Slide 2, bloc théorie. Veterinaire1_L3_01. L3. Plan de poulailler et de clapier. Habitat. Slide 3, bloc exercice. Veterinaire1_L4_01. L4. Cycle de reproduction du lapin. Reproduction. Slide 4, bloc théorie. Veterinaire1_L5_01. L5. Affiche hygiène et prophylaxie. Prévention. Slide 5, bloc résumé. Identifiants stables et cohérents avec le HTML."]],"2":[["fr","Leçon 1, L'élevage en R D C: importance et place dans l'économie. Situation de départ. Dans un village, une famille élève quelques poules et deux chèvres. Un voisin dit que l'élevage ne rapporte rien. Quels sont les avantages réels de ce petit élevage pour la famille et la communauté? Objectifs spécifiques. Définir l'élevage et la zootechnie. Expliquer le rôle de l'élevage dans l'économie et l'alimentation. Identifier les principaux systèmes d'élevage. Explication. L'élevage fournit des protéines (viande, œufs, lait), des revenus et de la fumure pour les cultures. En R D C, l'élevage familial domine, mais il fait face à des contraintes (maladies, alimentation, marché). La zootechnie est la science qui permet d'améliorer ces élevages. élevage familial: petits effectifs, souvent pour la famille et le marché local; élevage semi-intensif: combinaison de pâturage et d'alimentation apportée; élevage intensif: animaux en bâtiment, alimentation contrôlée. [ Image Veterinaire1_L1_01: petit élevage familial (poules, chèvres) ]. L'élevage familial est un levier de sécurité alimentaire. Notions et définitions. Élevage: activité d'élevage d'animaux domestiques. Zootechnie: science de l'élevage. Système d'élevage: organisation de l'élevage. Protéines animales: protéines issues des animaux. Sécurité alimentaire: accès à une nourriture suffisante. Revenus ruraux: revenus issus de l'agriculture et de l'élevage. Exemples concrets. Poulets de chair et poules pondeuses. Lapins. Chèvres. Porcs. Bovins dans les savanes. Exercice d'application. Liste trois avantages de l'élevage familial. Cite deux contraintes. Identifie le système d'élevage dominant dans ton milieu. Corrigé. 1. Protéines, revenus, fumure. 2. Exemples: maladies, coût de l'alimentation. 3. Réponse variable selon le milieu. À retenir. L'élevage est un levier de sécurité alimentaire et de revenus. La zootechnie améliore les élevages. Il existe plusieurs systèmes d'élevage. Sources utiles. Fiches de Zootechnie, 1re année Agriculture générale (Édition 2025). Curriculum Vétérinaire (BSF). Limite: l'adaptation en 1re est une simplification."]],"3":[["fr","Leçon 2, Les principales espèces élevées: poules, lapins, chèvres, porcs, bovins. Situation de départ. Un jeune veut se lancer dans l'élevage mais hésite entre poules, lapins et chèvres. Quels critères doit-il considérer pour choisir? Objectifs spécifiques. Identifier les principales espèces élevées en R D C. Connaître leurs caractéristiques. Associer une espèce à un système d'élevage adapté. Explication. Chaque espèce a des exigences et des atouts: poule: peu coûteuse et rapide à produire; lapin: prolifique et valorise les fourrages; chèvre: rustique, adaptée aux zones sèches; porc: produit beaucoup de viande, alimentation riche; bovin: demande plus d'espace et de capital. [ Image Veterinaire1_L2_01: planche des espèces (poule, lapin, chèvre, porc, bovin) ]. Chaque espèce a ses atouts et ses contraintes. Notions et définitions. Espèce: groupe d'animaux qui se reproduisent entre eux. Race: variété au sein d'une espèce. Prolificité: capacité à produire beaucoup de petits. Rusticité: capacité à s'adapter à des conditions difficiles. Production: ce que l'animal fournit. Exemples concrets. Poules locales et poulets de chair. Lapins. Chèvres de la savane. Porcs. Bovins du Katanga. Exercice d'application. Associe cinq espèces à un atout et une contrainte. Propose l'espèce la plus adaptée à un petit élevage familial. Justifie ton choix. Corrigé. 1. Poule: rapide, mais sensible aux maladies; lapin: prolifique, mais fragile; chèvre: rustique, mais destructive; porc: beaucoup de viande, mais alimentation coûteuse; bovin: production importante, mais capital élevé. 2. La poule ou le lapin convient souvent à un petit élevage. 3. Justification par les ressources disponibles. À retenir. Le choix de l'espèce dépend des ressources, de l'espace et du marché. Chaque espèce a ses atouts et contraintes. La diversité est possible en élevage. Sources utiles. Fiches de Zootechnie, 1re année (espèces et races). Manuel de Zootechnie spéciale. Limite: l'adaptation en 1re est une simplification."]],"4":[["fr","Leçon 3, L'alimentation et l'habitat des animaux. Situation de départ. Un éleveur donne uniquement du maïs à ses poules. Elles pondent peu et sont maigres. Que manque-t-il dans leur alimentation? Objectifs spécifiques. Distinguer les types d'aliments. Comprendre les besoins alimentaires d'une espèce. Concevoir un habitat simple. Calculer une ration simple. Explication. Une ration équilibrée associe: énergie (maïs, manioc); protéines (tourteaux, farine de poisson); minéraux (coquilles d'œufs broyées); eau propre. Le maïs seul est déséquilibré. L'habitat doit protéger des intempéries et des prédateurs, avec une densité adaptée. [ Image Veterinaire1_L3_01: plan de poulailler et de clapier ]. Un bon habitat protège et facilite l'élevage. Notions et définitions. Ration alimentaire: quantité et qualité d'aliments donnés. Aliments énergétiques: maïs, manioc. Aliments protéiques: tourteaux, farine de poisson. Minéraux: coquilles, sel. Poulailler: habitat des poules. Clapier: habitat des lapins. Densité: nombre d'animaux par unité de surface. Exemples concrets. Ration poule pondeuse (maïs, tourteau, coquilles). Clapier en bambou. Poulailler en matériaux locaux. Exercice d'application. Calcule une ration simple pour 10 poules. Dessine le plan d'un clapier ou d'un poulailler simple. Indique deux éléments d'un bon habitat. Corrigé. 1. Exemple: 1 kilogrammes de maïs plus 200 grammes de tourteau plus coquilles broyées. 2. Le plan doit prévoir un abri, une litière et une protection. 3. Protection contre les intempéries et les prédateurs. À retenir. Une alimentation équilibrée est la clé d'un élevage productif. L'habitat protège et facilite l'élevage. Le calcul de ration évite le gaspillage. Sources utiles. Fiches de Zootechnie, 1re année (alimentation, habitat). Fiches de Zootechnie, 2e année (rations). Limite: l'adaptation en 1re est une simplification."]],"5":[["fr","Leçon 4, La reproduction et la conduite d'élevage. Situation de départ. Un éleveur de lapins veut augmenter son troupeau mais ne sait pas quand mettre les femelles au mâle ni combien de temps dure la gestation. Où trouver ces informations? Objectifs spécifiques. Comprendre le cycle de reproduction d'une espèce. Connaître les principes de la conduite d'élevage. Identifier les pratiques d'amélioration. Explication. Chaque espèce a un rythme de reproduction: lapine: gestation courte (environ 30 jours) et plusieurs portées par an; poule: pond selon la lumière et l'alimentation; chèvre et bovin: gestation plus longue. La conduite d'élevage organise les accouplements, les naissances et le sevrage pour optimiser la production. [ Image Veterinaire1_L4_01: cycle de reproduction du lapin ]. La maîtrise de la reproduction est essentielle. Notions et définitions. Cycle de reproduction: ensemble des étapes de la reproduction. Maturité sexuelle: âge où l'animal peut se reproduire. Gestation: période de la grossesse. Mise bas: accouchement. Sevrage: passage du lait à l'alimentation solide. Sélection: choix des reproducteurs. Exemples concrets. Élevage de lapins avec plusieurs portées par an. Poules pondeuses. Chèvres et bovins (gestation plus longue). Exercice d'application. Construis un calendrier simple de reproduction pour un élevage de lapins. Compare avec la poule. Indique deux pratiques pour améliorer la reproduction. Corrigé. 1. Calendrier: accouplement, gestation (30 jours), mise bas, sevrage. 2. La poule pond sans gestation (œufs). 3. Exemples: choisir de bons reproducteurs, assurer une bonne alimentation. À retenir. La maîtrise de la reproduction est essentielle pour la rentabilité. Chaque espèce a son rythme. La conduite d'élevage organise les étapes. Sources utiles. Fiches de Zootechnie, 1re année (reproduction). Fiches de Zootechnie spéciale (conduite). Limite: l'adaptation en 1re est une simplification."]],"6":[["fr","Leçon 5, Hygiène, prophylaxie et bien-être animal. Situation de départ. Dans un poulailler, plusieurs poules sont abattues et d'autres ont les plumes hérissées. L'éleveur ne sait pas quoi faire. Quelles sont les premières mesures à prendre? Objectifs spécifiques. Appliquer les règles d'hygiène dans un élevage. Comprendre la prophylaxie. Identifier les signes de maladie et les mesures à prendre. Respecter le bien-être animal. Explication. La prévention est plus efficace et moins coûteuse que le traitement: hygiène: nettoyage, désinfection, eau propre; prophylaxie: vaccination, quarantaine des nouveaux animaux; bien-être animal: espace, eau, alimentation. Face à des signes de maladie, l'éleveur isole les animaux et appelle un professionnel. [ Image Veterinaire1_L5_01: affiche hygiène et prophylaxie ]. La prévention protège l'élevage. Notions et définitions. Hygiène de l'élevage: propreté et prévention. Prophylaxie: prévention des maladies. Vaccination: protection contre une maladie. Quarantaine: isolement des nouveaux animaux. Signes de maladie: abattement, manque d'appétit. Bien-être animal: respect des besoins des animaux. Biosécurité: ensemble des mesures contre les maladies. Exemples concrets. Peste porcine africaine et Newcastle. Quarantaine des nouveaux poulets. Nettoyage du poulailler. Respect de la densité. Exercice d'application. Liste cinq règles d'hygiène pour un poulailler. Identifie trois signes de maladie. Propose une mesure pour chacun (isolement, appel au vétérinaire). Corrigé. 1. Nettoyage, désinfection, eau propre, litière sèche, protection contre les prédateurs. 2. Abattement, manque d'appétit, plumes hérissées. 3. Isoler les animaux malades; appeler un professionnel. À retenir. La santé de l'élevage repose sur la prévention. L'hygiène protège les animaux. Le bien-être animal améliore la production. Sources utiles. Fiches de Zootechnie, 1re année (prophylaxie). Curriculum Vétérinaire (BSF). Documents FAO sur la santé animale. Limite: l'adaptation en 1re est une simplification."]],"7":[["fr","Évaluation finale, Vétérinaire et Zootechnie. Évaluation finale. 36 questions à choix multiple. Une seule réponse est correcte par question. Choisis la réponse qui te semble juste, puis valide."]]}};
+  var CACHE = "ecolia-cours-v1";                       // même cache que l'application
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  // Réparation du quiz : certains cours stockent les choix sous "opts" (ou autre) au lieu de "options"
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;           // APK ECOLIA : pont Java "CoursInterface" (fichiers dans le dossier de l'application)
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+
+    // ---------- éléments de l'interface ----------
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }   // dans la barre du haut : ne scrolle jamais
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+
+    var audio = new Audio();            // un seul élément Audio, réutilisé (exigé par les navigateurs mobiles)
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };   // none | partial | full
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+
+    function cur() {
+      try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {}
+      return 0;
+    }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {   // dans l'APK la page est sur https://app.local : une adresse relative doit pointer vers le site
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+
+    // ====================================================================
+    //  Stockage hors ligne : 2 moteurs, même interface
+    //    - APK : fichiers du dossier de l'application (CoursInterface), servis par https://app.local/cours/
+    //    - Web : Cache Storage du navigateur (même cache que l'application web)
+    // ====================================================================
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {                                   // fichier complet ? (taille exacte connue à la génération)
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () {
+          var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok);
+        },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) {
+          try { CoursInterface.delete(nameN(n)); } catch (e) {}
+          writeOk(readOk().filter(function (x) { return x !== n; }));
+          return Promise.resolve();
+        }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }   // ancien contenu invalide
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) {
+          return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); })
+            .then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; });
+        },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+
+    // ====================================================================
+    //  Bannière : invitation, confirmations, progression
+    // ====================================================================
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer);
+      bnMode = mode;
+      txtEl.textContent = text;
+      actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; }
+      else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial"
+        ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet."
+        : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner },
+        { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") {                  // met à jour sans recréer les boutons (sinon un appui peut être perdu)
+            txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%";
+          } else {
+            showBanner("progress", msg, [
+              { label: "Annuler", fn: function () { dl.cancel = true; } }
+            ], Math.round(done / total * 100));
+          }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez."
+            : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER);
+        refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+
+    // ====================================================================
+    //  Voix intégrée au téléphone (hors ligne, sans limite)
+    // ====================================================================
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {                  // morceaux courts : évite l'arrêt des longs textes sur Chrome
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);   // laisse cancel() se terminer
+      else speakFrom(tk);                                          // sinon tout de suite (exigé par iOS)
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+
+    // ====================================================================
+    //  Lecture
+    // ====================================================================
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);      // st.ci conservé : la reprise repart de la phrase en cours
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;   // lecture impossible : voix du téléphone
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }   // hors ligne et non téléchargé
+        if (store && dl.state !== "none") {                     // téléchargé : lecture locale, sans réseau
+          store.get(i + 1)
+            .then(function (b) {
+              if (tok !== st.playTok) return;
+              if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+              else startAudio(u, tok);
+            }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);                              // sinon lecture en ligne (appel immédiat, exigé par iOS)
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false;
+      st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll();
+      audio.removeAttribute("data-src");
+      freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();       // l'invitation n'apparaît qu'à la première slide
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);   // enchaînement automatique
+      else st.auto = false;                                         // changement manuel : on coupe tout
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () {
+      if (st.mode === "mp3" && playVoice()) return;            // fichier introuvable / hors ligne : voix du téléphone
+      setIcon(false); st.auto = false;
+    });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+
+    // ---------- démarrage ----------
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);   // suit la slide affichée
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>
