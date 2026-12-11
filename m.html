@@ -15,6 +15,7 @@
         .status { text-align: center; font-weight: bold; color: #38bdf8; margin: 10px 0; }
         .output { white-space: pre-wrap; line-height: 1.5; font-size: 14px; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; max-height: 400px; overflow-y: auto; }
         audio { width: 100%; margin-top: 10px; display: none; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -66,7 +67,7 @@
                     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
                 });
                 
-                // Format Opus ultra-léger (~8 Mo/heure)
+                // Format Opus ultra-léger (~8 Mo/heure), supporté par Groq (webm) [citation:1][citation:15]
                 const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
                     ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 24000 } 
                     : {};
@@ -120,31 +121,36 @@
 
             try {
                 // Étape A : Whisper Large v3 Turbo (Multilingue + Timestamps)
+                // CORRECTION : URL officielle de l'API Groq [citation:1][citation:15]
                 const formData = new FormData();
                 formData.append('file', audioBlob, 'cours.webm');
                 formData.append('model', 'whisper-large-v3-turbo');
                 formData.append('response_format', 'verbose_json');
+                formData.append('timestamp_granularities[]', 'segment');
                 // Prompt pour guider l'IA sur le contexte universitaire et le mélange de langues
                 formData.append('prompt', 'Cours universitaire à Kinshasa en français avec possibles expressions en lingala, swahili ou anglais. Transcription fidèle.');
 
-                const transRes = await fetch('https://groq.com', {
+                const transRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${key}` },
                     body: formData
                 });
 
-                if (!transRes.ok) throw new Error(await transRes.text());
+                if (!transRes.ok) {
+                    const errText = await transRes.text();
+                    throw new Error(`Transcription (${transRes.status}): ${errText}`);
+                }
                 const transData = await transRes.json();
 
                 // Formatage avec Timestamps
                 let formattedRaw = "";
-                if (transData.segments) {
+                if (transData.segments && transData.segments.length > 0) {
                     transData.segments.forEach(seg => {
                         const time = new Date(seg.start * 1000).toISOString().substr(14, 5);
                         formattedRaw += `[${time}] ${seg.text.trim()}\n`;
                     });
                 } else {
-                    formattedRaw = transData.text;
+                    formattedRaw = transData.text || "(Aucun texte transcrit)";
                 }
 
                 document.getElementById('resultCard').style.display = 'block';
@@ -153,7 +159,8 @@
                 // Étape B : Analyse intelligente (Blagues, Digressions, Structuration)
                 status.innerText = "🧠 L'IA structure le cours et repère les digressions...";
 
-                const chatRes = await fetch('https://groq.com', {
+                // CORRECTION : URL officielle de l'API Chat Completions
+                const chatRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${key}`,
@@ -176,9 +183,19 @@
                     })
                 });
 
+                // AJOUT : Vérification des erreurs pour le chat
+                if (!chatRes.ok) {
+                    const errText = await chatRes.text();
+                    throw new Error(`Analyse IA (${chatRes.status}): ${errText}`);
+                }
+
                 const chatData = await chatRes.json();
-                document.getElementById('smartText').innerText = chatData.choices[0].message.content;
-                status.innerText = "✅ Terminé !";
+                if (chatData.choices && chatData.choices[0] && chatData.choices[0].message) {
+                    document.getElementById('smartText').innerText = chatData.choices[0].message.content;
+                    status.innerText = "✅ Terminé !";
+                } else {
+                    throw new Error("Réponse IA invalide : structure inattendue.");
+                }
 
             } catch (err) {
                 status.innerText = "❌ Erreur";
