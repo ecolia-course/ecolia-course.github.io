@@ -3,43 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proto Cours IA - Kinshasa</title>
+    <title>Proto Cours IA - Test g4f</title>
     <style>
-        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 15px; max-width: 600px; margin: auto; }
-        .card { background: #1e293b; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; }
-        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; margin-top: 5px; }
-        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
-        .btn-rec { background: #ef4444; color: white; }
-        .btn-stop { background: #f59e0b; color: black; display: none; }
-        .btn-ai { background: #10b981; color: white; display: none; }
-        .status { text-align: center; font-weight: bold; color: #38bdf8; margin: 10px 0; }
-        .output { white-space: pre-wrap; line-height: 1.5; font-size: 14px; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; max-height: 400px; overflow-y: auto; }
-        audio { width: 100%; margin-top: 10px; display: none; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        :root {
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            max-width: 600px;
+            margin: auto;
+            line-height: 1.5;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            border: 1px solid var(--border);
+        }
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: var(--text);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .btn-rec {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-rec:hover {
+            background: var(--danger-hover);
+        }
+        .btn-stop {
+            background: #f59e0b;
+            color: #1e293b;
+            display: none;
+        }
+        .btn-ai {
+            background: var(--success);
+            color: white;
+            display: none;
+        }
+        .btn-ai:hover {
+            background: #059669;
+        }
+        .status {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 12px 0;
+            padding: 8px;
+            background: #eef2ff;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .output {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 14px;
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            max-height: 300px;
+            overflow-y: auto;
+            color: var(--text);
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+            border-radius: 8px;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
     </style>
 </head>
 <body>
-
-    <div class="card">
-        <label>Clé API Groq (Gratuite) :</label>
-        <input type="password" id="apiKey" placeholder="Collez votre clé gsk_... ici">
-        <small style="color: #94a3b8;">Sauvegardée uniquement sur votre téléphone.</small>
-    </div>
 
     <div class="card">
         <button id="btnStart" class="btn-rec">🎙️ Démarrer l'enregistrement</button>
         <button id="btnStop" class="btn-stop">⏹️ Arrêter le cours</button>
         <div id="status" class="status">Prêt à enregistrer</div>
         <audio id="audioPlayer" controls></audio>
-        <button id="btnProcess" class="btn-ai">⚡ Transcrire & Analyser le cours</button>
+        <button id="btnProcess" class="btn-ai">⚡ Transcrire via g4f (sans clé)</button>
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
-        <h3>📝 Transcription brute (avec Timestamps)</h3>
+        <h3>📝 Transcription brute</h3>
         <div id="rawText" class="output"></div>
-        
-        <h3>🧠 Analyse IA (Cours nettoyé, Blagues & Digressions)</h3>
-        <div id="smartText" class="output"></div>
     </div>
 
     <script>
@@ -49,25 +131,19 @@
         let timerInterval;
         let seconds = 0;
 
-        const apiKeyInput = document.getElementById('apiKey');
         const btnStart = document.getElementById('btnStart');
         const btnStop = document.getElementById('btnStop');
         const btnProcess = document.getElementById('btnProcess');
         const status = document.getElementById('status');
         const audioPlayer = document.getElementById('audioPlayer');
 
-        // Charger la clé sauvegardée
-        apiKeyInput.value = localStorage.getItem('groq_key') || '';
-        apiKeyInput.addEventListener('change', () => localStorage.setItem('groq_key', apiKeyInput.value.trim()));
-
-        // 1. ENREGISTREMENT AUDIO COMPRESSÉ
+        // 1. ENREGISTREMENT AUDIO
         btnStart.onclick = async () => {
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ 
                     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
                 });
                 
-                // Format Opus ultra-léger (~8 Mo/heure), supporté par Groq (webm) [citation:1][citation:15]
                 const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
                     ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 24000 } 
                     : {};
@@ -82,7 +158,7 @@
                     audioPlayer.style.display = 'block';
                     btnProcess.style.display = 'block';
                     const sizeKo = (audioBlob.size / 1024).toFixed(1);
-                    status.innerText = `Audio prêt (${sizeKo} Ko) - Hors-ligne OK`;
+                    status.innerText = `✅ Audio prêt (${sizeKo} Ko)`;
                 };
 
                 mediaRecorder.start(1000);
@@ -99,7 +175,7 @@
                 }, 1000);
 
             } catch (err) {
-                alert("Erreur micro : Autorisez l'accès au microphone. (" + err.message + ")");
+                alert("Erreur micro : " + err.message);
             }
         };
 
@@ -111,95 +187,41 @@
             btnStart.style.display = 'block';
         };
 
-        // 2. TRANSCRIPTION + ANALYSE INTELLIGENTE
+        // 2. TRANSCRIPTION VIA G4F (SANS CLÉ)
         btnProcess.onclick = async () => {
-            const key = apiKeyInput.value.trim();
-            if (!key) return alert("Entrez votre clé API Groq d'abord !");
+            if (!audioBlob) return alert("Enregistrez d'abord un audio.");
 
             btnProcess.disabled = true;
-            status.innerText = "⏳ Envoi et transcription rapide...";
+            status.innerText = "⏳ Envoi à g4f (Pollinations)...";
 
             try {
-                // Étape A : Whisper Large v3 Turbo (Multilingue + Timestamps)
-                // CORRECTION : URL officielle de l'API Groq [citation:1][citation:15]
                 const formData = new FormData();
                 formData.append('file', audioBlob, 'cours.webm');
-                formData.append('model', 'whisper-large-v3-turbo');
-                formData.append('response_format', 'verbose_json');
-                formData.append('timestamp_granularities[]', 'segment');
-                // Prompt pour guider l'IA sur le contexte universitaire et le mélange de langues
-                formData.append('prompt', 'Cours universitaire à Kinshasa en français avec possibles expressions en lingala, swahili ou anglais. Transcription fidèle.');
+                // Le modèle peut varier selon le fournisseur ; 'whisper-1' est un standard courant.
+                formData.append('model', 'whisper-1');
 
-                const transRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+                // Route publique de g4f, sans authentification[reference:1]
+                const res = await fetch('https://g4f.space/api/pollinations/audio/transcriptions', {
                     method: 'POST',
-                    headers: { 'Authorization': `Bearer ${key}` },
                     body: formData
                 });
 
-                if (!transRes.ok) {
-                    const errText = await transRes.text();
-                    throw new Error(`Transcription (${transRes.status}): ${errText}`);
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`g4f (${res.status}): ${errText}`);
                 }
-                const transData = await transRes.json();
 
-                // Formatage avec Timestamps
-                let formattedRaw = "";
-                if (transData.segments && transData.segments.length > 0) {
-                    transData.segments.forEach(seg => {
-                        const time = new Date(seg.start * 1000).toISOString().substr(14, 5);
-                        formattedRaw += `[${time}] ${seg.text.trim()}\n`;
-                    });
-                } else {
-                    formattedRaw = transData.text || "(Aucun texte transcrit)";
-                }
+                const data = await res.json();
+                // La structure de réponse peut varier : on cherche le texte.
+                const texte = data.text || data.transcription || (data.choices && data.choices[0]?.message?.content) || "Aucun texte retourné.";
 
                 document.getElementById('resultCard').style.display = 'block';
-                document.getElementById('rawText').innerText = formattedRaw;
-
-                // Étape B : Analyse intelligente (Blagues, Digressions, Structuration)
-                status.innerText = "🧠 L'IA structure le cours et repère les digressions...";
-
-                // CORRECTION : URL officielle de l'API Chat Completions
-                const chatRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${key}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        model: 'llama-3.3-70b-versatile',
-                        messages: [
-                            {
-                                role: 'system',
-                                content: `Tu es un assistant académique expert pour étudiants universitaires en RDC. Analyse cette transcription de cours (qui peut mélanger français, lingala, swahili ou anglais). 
-                                Fais 3 choses :
-                                1. COURS STRUCTURÉ : Rédige les explications importantes clairement en français académique.
-                                2. BLAGUES & DIGRESSIONS : Liste entre crochets les moments où le professeur a fait une blague, raconté une anecdote personnelle ou parlé hors-sujet (avec le code temps).
-                                3. TRADUCTION DES PASSAGES LOCAUX : Si le prof a utilisé du lingala ou autre langue pour illustrer, explique brièvement le sens dans le contexte du cours.`
-                            },
-                            { role: 'user', content: formattedRaw }
-                        ],
-                        temperature: 0.3
-                    })
-                });
-
-                // AJOUT : Vérification des erreurs pour le chat
-                if (!chatRes.ok) {
-                    const errText = await chatRes.text();
-                    throw new Error(`Analyse IA (${chatRes.status}): ${errText}`);
-                }
-
-                const chatData = await chatRes.json();
-                if (chatData.choices && chatData.choices[0] && chatData.choices[0].message) {
-                    document.getElementById('smartText').innerText = chatData.choices[0].message.content;
-                    status.innerText = "✅ Terminé !";
-                } else {
-                    throw new Error("Réponse IA invalide : structure inattendue.");
-                }
+                document.getElementById('rawText').innerText = texte;
+                status.innerText = "✅ Transcription terminée";
 
             } catch (err) {
-                status.innerText = "❌ Erreur";
-                alert("Erreur : " + err.message);
+                status.innerText = "❌ Échec";
+                alert("Erreur g4f : " + err.message);
             } finally {
                 btnProcess.disabled = false;
             }
