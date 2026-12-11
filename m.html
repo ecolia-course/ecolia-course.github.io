@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proto Cours IA - Kinshasa</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 15px; max-width: 600px; margin: auto; }
+        .card { background: #1e293b; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; }
+        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; margin-top: 5px; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-rec { background: #ef4444; color: white; }
+        .btn-stop { background: #f59e0b; color: black; display: none; }
+        .btn-ai { background: #10b981; color: white; display: none; }
+        .status { text-align: center; font-weight: bold; color: #38bdf8; margin: 10px 0; }
+        .output { white-space: pre-wrap; line-height: 1.5; font-size: 14px; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; max-height: 400px; overflow-y: auto; }
+        audio { width: 100%; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <label>Clé API Groq (Gratuite) :</label>
+        <input type="password" id="apiKey" placeholder="Collez votre clé gsk_... ici">
+        <small style="color: #94a3b8;">Sauvegardée uniquement sur votre téléphone.</small>
+    </div>
+
+    <div class="card">
+        <button id="btnStart" class="btn-rec">🎙️ Démarrer l'enregistrement</button>
+        <button id="btnStop" class="btn-stop">⏹️ Arrêter le cours</button>
+        <div id="status" class="status">Prêt à enregistrer</div>
+        <audio id="audioPlayer" controls></audio>
+        <button id="btnProcess" class="btn-ai">⚡ Transcrire & Analyser le cours</button>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+        <h3>📝 Transcription brute (avec Timestamps)</h3>
+        <div id="rawText" class="output"></div>
+        
+        <h3>🧠 Analyse IA (Cours nettoyé, Blagues & Digressions)</h3>
+        <div id="smartText" class="output"></div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBlob;
+        let timerInterval;
+        let seconds = 0;
+
+        const apiKeyInput = document.getElementById('apiKey');
+        const btnStart = document.getElementById('btnStart');
+        const btnStop = document.getElementById('btnStop');
+        const btnProcess = document.getElementById('btnProcess');
+        const status = document.getElementById('status');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        // Charger la clé sauvegardée
+        apiKeyInput.value = localStorage.getItem('groq_key') || '';
+        apiKeyInput.addEventListener('change', () => localStorage.setItem('groq_key', apiKeyInput.value.trim()));
+
+        // 1. ENREGISTREMENT AUDIO COMPRESSÉ
+        btnStart.onclick = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
+                });
+                
+                // Format Opus ultra-léger (~8 Mo/heure)
+                const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
+                    ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 24000 } 
+                    : {};
+                
+                mediaRecorder = new MediaRecorder(stream, options);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    audioPlayer.src = URL.createObjectURL(audioBlob);
+                    audioPlayer.style.display = 'block';
+                    btnProcess.style.display = 'block';
+                    const sizeKo = (audioBlob.size / 1024).toFixed(1);
+                    status.innerText = `Audio prêt (${sizeKo} Ko) - Hors-ligne OK`;
+                };
+
+                mediaRecorder.start(1000);
+                btnStart.style.display = 'none';
+                btnStop.style.display = 'block';
+                btnProcess.style.display = 'none';
+                
+                seconds = 0;
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+                    const secs = String(seconds % 60).padStart(2, '0');
+                    status.innerText = `🔴 Enregistrement : ${mins}:${secs}`;
+                }, 1000);
+
+            } catch (err) {
+                alert("Erreur micro : Autorisez l'accès au microphone. (" + err.message + ")");
+            }
+        };
+
+        btnStop.onclick = () => {
+            mediaRecorder.stop();
+            mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            clearInterval(timerInterval);
+            btnStop.style.display = 'none';
+            btnStart.style.display = 'block';
+        };
+
+        // 2. TRANSCRIPTION + ANALYSE INTELLIGENTE
+        btnProcess.onclick = async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) return alert("Entrez votre clé API Groq d'abord !");
+
+            btnProcess.disabled = true;
+            status.innerText = "⏳ Envoi et transcription rapide...";
+
+            try {
+                // Étape A : Whisper Large v3 Turbo (Multilingue + Timestamps)
+                const formData = new FormData();
+                formData.append('file', audioBlob, 'cours.webm');
+                formData.append('model', 'whisper-large-v3-turbo');
+                formData.append('response_format', 'verbose_json');
+                // Prompt pour guider l'IA sur le contexte universitaire et le mélange de langues
+                formData.append('prompt', 'Cours universitaire à Kinshasa en français avec possibles expressions en lingala, swahili ou anglais. Transcription fidèle.');
+
+                const transRes = await fetch('https://groq.com', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${key}` },
+                    body: formData
+                });
+
+                if (!transRes.ok) throw new Error(await transRes.text());
+                const transData = await transRes.json();
+
+                // Formatage avec Timestamps
+                let formattedRaw = "";
+                if (transData.segments) {
+                    transData.segments.forEach(seg => {
+                        const time = new Date(seg.start * 1000).toISOString().substr(14, 5);
+                        formattedRaw += `[${time}] ${seg.text.trim()}\n`;
+                    });
+                } else {
+                    formattedRaw = transData.text;
+                }
+
+                document.getElementById('resultCard').style.display = 'block';
+                document.getElementById('rawText').innerText = formattedRaw;
+
+                // Étape B : Analyse intelligente (Blagues, Digressions, Structuration)
+                status.innerText = "🧠 L'IA structure le cours et repère les digressions...";
+
+                const chatRes = await fetch('https://groq.com', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${key}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.3-70b-versatile',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: `Tu es un assistant académique expert pour étudiants universitaires en RDC. Analyse cette transcription de cours (qui peut mélanger français, lingala, swahili ou anglais). 
+                                Fais 3 choses :
+                                1. COURS STRUCTURÉ : Rédige les explications importantes clairement en français académique.
+                                2. BLAGUES & DIGRESSIONS : Liste entre crochets les moments où le professeur a fait une blague, raconté une anecdote personnelle ou parlé hors-sujet (avec le code temps).
+                                3. TRADUCTION DES PASSAGES LOCAUX : Si le prof a utilisé du lingala ou autre langue pour illustrer, explique brièvement le sens dans le contexte du cours.`
+                            },
+                            { role: 'user', content: formattedRaw }
+                        ],
+                        temperature: 0.3
+                    })
+                });
+
+                const chatData = await chatRes.json();
+                document.getElementById('smartText').innerText = chatData.choices[0].message.content;
+                status.innerText = "✅ Terminé !";
+
+            } catch (err) {
+                status.innerText = "❌ Erreur";
+                alert("Erreur : " + err.message);
+            } finally {
+                btnProcess.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
