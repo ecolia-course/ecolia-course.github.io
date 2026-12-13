@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CoursNote — Relais Étudiant</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 600px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; }
+    .badge { font-size: 0.75rem; background: var(--card); padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    input[type="text"] {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 1rem; margin-bottom: 12px;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: none; border-radius: 10px; padding: 14px; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; color: white; transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-rec { background: var(--danger); }
+    .btn-stop { background: #475569; }
+    .btn-clean { background: var(--primary); margin-top: 10px; width: 100%; }
+    .btn-share { background: var(--success); margin-top: 10px; width: 100%; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 10px; text-align: center; }
+    textarea {
+      width: 100%; height: 240px; background: #0f172a; color: var(--text);
+      border: 1px solid #334155; border-radius: 10px; padding: 12px;
+      font-size: 0.95rem; line-height: 1.5; resize: vertical;
+    }
+    audio { width: 100%; margin-top: 12px; display: none; }
+    .info-size { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CoursNote PWA</h1>
+    <span class="badge" id="netStatus">Hors ligne prêt</span>
+  </header>
+
+  <div class="card">
+    <input type="text" id="courseTitle" placeholder="Titre du cours (ex: Droit Civil - L1)" />
+    <div class="controls">
+      <button id="btnStart" class="btn-rec">Enregistrer</button>
+      <button id="btnStop" class="btn-stop" disabled>Arrêter</button>
+    </div>
+    <p class="status" id="statusText">Prêt. Placez le téléphone près du baffle.</p>
+    <audio id="audioPlayer" controls></audio>
+  </div>
+
+  <div class="card">
+    <textarea id="transcriptArea" placeholder="Le texte du cours apparaîtra ici..."></textarea>
+    <div class="info-size" id="sizeInfo">Taille texte : 0 Ko</div>
+    <button id="btnClean" class="btn-clean">Nettoyer les hésitations (euh, bon...)</button>
+    <button id="btnShare" class="btn-share">Partager le texte à la promo</button>
+  </div>
+
+  <script>
+    // 1. Enregistrement du Service Worker pour le mode PWA hors ligne
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    const btnStart = document.getElementById('btnStart');
+    const btnStop = document.getElementById('btnStop');
+    const btnClean = document.getElementById('btnClean');
+    const btnShare = document.getElementById('btnShare');
+    const statusText = document.getElementById('statusText');
+    const transcriptArea = document.getElementById('transcriptArea');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const sizeInfo = document.getElementById('sizeInfo');
+    const courseTitle = document.getElementById('courseTitle');
+
+    let mediaRecorder;
+    let audioChunks = [];
+    let recognition;
+    let isRecording = false;
+    let wakeLock = null;
+
+    // Empêcher l'écran de s'éteindre pendant le cours
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    // Configuration de la reconnaissance vocale native (Android & iOS)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'fr-FR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            const phrase = event.results[i][0].transcript.trim();
+            transcriptArea.value += (transcriptArea.value ? ' ' : '') + phrase + '.';
+            updateSize();
+          }
+        }
+      };
+
+      // Relance automatique si iOS ou Android coupe l'écoute après un silence
+      recognition.onend = () => {
+        if (isRecording) {
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+    }
+
+    // Démarrer l'enregistrement audio + texte
+    btnStart.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+          audioPlayer.src = URL.createObjectURL(blob);
+          audioPlayer.style.display = 'block';
+        };
+
+        mediaRecorder.start(1000);
+        isRecording = true;
+        await requestWakeLock();
+
+        if (recognition) {
+          try { recognition.start(); } catch (e) {}
+          statusText.textContent = 'Enregistrement + transcription en cours...';
+        } else {
+          statusText.textContent = 'Enregistrement audio local en cours...';
+        }
+
+        btnStart.disabled = true;
+        btnStop.disabled = false;
+      } catch (err) {
+        statusText.textContent = 'Erreur micro : autorisez le microphone.';
+      }
+    };
+
+    // Arrêter l'enregistrement
+    btnStop.onclick = () => {
+      isRecording = false;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      }
+      if (recognition) recognition.stop();
+      if (wakeLock) wakeLock.release().catch(() => {});
+
+      btnStart.disabled = false;
+      btnStop.disabled = true;
+      statusText.textContent = 'Cours enregistré. Prêt à nettoyer ou partager.';
+    };
+
+    // Nettoyage léger des tics de langage en JS pur (0 data)
+    btnClean.onclick = () => {
+      let txt = transcriptArea.value;
+      txt = txt.replace(/\b(euh|hum|bah|voilà|enfin bref|donc euh|bon)\b/gi, '');
+      txt = txt.replace(/\s{2,}/g, ' ').replace(/\s+\./g, '.').trim();
+      transcriptArea.value = txt;
+      updateSize();
+      statusText.textContent = 'Texte nettoyé.';
+    };
+
+    // Partage ultra-léger (WhatsApp, Bluetooth, Copier)
+    btnShare.onclick = async () => {
+      const title = courseTitle.value.trim() || 'Notes de cours';
+      const content = `${title}\n\n${transcriptArea.value}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: title, text: content });
+        } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(content);
+        statusText.textContent = 'Texte copié ! Collez-le dans le groupe de promo.';
+      }
+    };
+
+    function updateSize() {
+      const bytes = new Blob([transcriptArea.value]).size;
+      sizeInfo.textContent = `Taille texte : ${(bytes / 1024).toFixed(1)} Ko`;
+    }
+    transcriptArea.oninput = updateSize;
+  </script>
+</body>
+</html>
